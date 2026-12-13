@@ -6636,7 +6636,8 @@
 
     async function toggleCommunityLike(postId) {
       if (!communityRequireLogin()) return;
-      const key = communityUserKey();
+      const key = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
+      if (!key) return;
       const existing = publicCommunitySnapshot.galleryLikes && publicCommunitySnapshot.galleryLikes[postId] && publicCommunitySnapshot.galleryLikes[postId][key];
       try {
         if (existing) await window.__FIREBASE_PUBLIC_REMOVE__('galleryLikes/' + postId + '/' + key);
@@ -6654,7 +6655,7 @@
       const value = String(input && input.value || '').trim();
       if (!value || value.length > 180) return;
       const id = 'comment_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      const comment = { id, author: communityDisplayName(), text: value, createdAt: Date.now() };
+      const comment = { id, ownerUid: (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '', author: communityDisplayName(), text: value, createdAt: Date.now() };
       const submit = event.submitter;
       if (submit) submit.disabled = true;
       try {
@@ -6681,11 +6682,15 @@
       }
       if (!confirm('Удалить эту публикацию и связанные лайки и комментарии?')) return;
       try {
-        await Promise.all([
-          window.__FIREBASE_PUBLIC_REMOVE__('galleryPosts/' + postId),
-          window.__FIREBASE_PUBLIC_REMOVE__('galleryLikes/' + postId),
-          window.__FIREBASE_PUBLIC_REMOVE__('galleryComments/' + postId)
-        ]);
+        const likes = asObject(publicCommunitySnapshot.galleryLikes && publicCommunitySnapshot.galleryLikes[postId]);
+        const comments = asObject(publicCommunitySnapshot.galleryComments && publicCommunitySnapshot.galleryComments[postId]);
+        for (const key of Object.keys(likes)) {
+          await window.__FIREBASE_PUBLIC_REMOVE__('galleryLikes/' + postId + '/' + key);
+        }
+        for (const key of Object.keys(comments)) {
+          await window.__FIREBASE_PUBLIC_REMOVE__('galleryComments/' + postId + '/' + key);
+        }
+        await window.__FIREBASE_PUBLIC_REMOVE__('galleryPosts/' + postId);
         communitySetStatus('Публикация удалена. У всех пользователей она исчезнет автоматически.');
       } catch (error) {
         console.error('SHOPDROX gallery delete failed:', error);
