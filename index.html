@@ -6549,6 +6549,7 @@
       const post = {
         id,
         ownerKey: communityUserKey(),
+        ownerUid: (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '',
         author: communityDisplayName(),
         title: String(document.getElementById('sdx-post-title')?.value || '').trim().slice(0, 70),
         caption: String(document.getElementById('sdx-post-caption')?.value || '').trim().slice(0, 240),
@@ -6611,7 +6612,7 @@
             <div class="sdx-gallery-author">
               <img src="${escapeHtml(avatar || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 rx=%2240%22 fill=%22%233b1b68%22/%3E%3Ctext x=%2240%22 y=%2252%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22%3E%3F%3C/text%3E%3C/svg%3E')}" alt="" loading="lazy">
               <div><strong>${escapeHtml(post.author || 'Игрок')}</strong><small>${escapeHtml(new Date(Number(post.createdAt || Date.now())).toLocaleString('ru-RU'))}</small></div>
-              ${isAdminSession() ? `<button type="button" class="sdx-delete-post" onclick="deleteCommunityPost('${escapeHtml(post.id)}')">Удалить</button>` : ''}
+              ${communityCanDeletePost(post) ? `<button type="button" class="sdx-delete-post" onclick="deleteCommunityPost('${escapeHtml(post.id)}')">Удалить</button>` : ''}
             </div>
             ${post.title ? `<h3>${escapeHtml(post.title)}</h3>` : ''}
             <img class="sdx-gallery-image" src="${escapeHtml(post.image || '')}" alt="Публикация сообщества" loading="lazy">
@@ -6665,8 +6666,19 @@
       } finally { if (submit) submit.disabled = false; }
     }
 
+    function communityCanDeletePost(post) {
+      if (!post) return false;
+      if (isAdminSession()) return true;
+      const uid = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid;
+      return Boolean(uid && post.ownerUid && post.ownerUid === uid) || String(post.ownerKey || '') === communityUserKey();
+    }
+
     async function deleteCommunityPost(postId) {
-      if (!isAdminSession()) return;
+      const post = asArray(publicCommunitySnapshot.galleryPosts).find(item => item && String(item.id) === String(postId));
+      if (!communityCanDeletePost(post)) {
+        communitySetStatus('Удалить публикацию может только её автор или администратор.', true);
+        return;
+      }
       if (!confirm('Удалить эту публикацию и связанные лайки и комментарии?')) return;
       try {
         await Promise.all([
@@ -6674,9 +6686,10 @@
           window.__FIREBASE_PUBLIC_REMOVE__('galleryLikes/' + postId),
           window.__FIREBASE_PUBLIC_REMOVE__('galleryComments/' + postId)
         ]);
+        communitySetStatus('Публикация удалена. У всех пользователей она исчезнет автоматически.');
       } catch (error) {
         console.error('SHOPDROX gallery delete failed:', error);
-        communitySetStatus('Не удалось удалить публикацию из Firebase.', true);
+        communitySetStatus('Не удалось удалить публикацию из Firebase. Проверьте правила Realtime Database.', true);
       }
     }
 
