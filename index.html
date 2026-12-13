@@ -6685,28 +6685,64 @@
       if (!el) return;
       const now = Date.now();
       const presence = publicCommunitySnapshot.presence || {};
-      const online = Object.values(presence).filter(item => item && Number(item.lastSeen || 0) > now - 65000).length;
+      const online = Object.values(presence).filter(item => item && Number(item.lastSeen || 0) > now - 70000).length;
       el.textContent = String(online);
     }
 
     async function startOnlinePresence() {
-      if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') return;
+      const el = document.getElementById('sdx-online-count');
+      if (el) el.textContent = '…';
+      if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function' || typeof window.__FIREBASE_PUBLIC_ON_VALUE__ !== 'function') {
+        if (el) el.textContent = '!';
+        console.error('SHOPDROX presence: Firebase public functions unavailable');
+        return;
+      }
       try {
-        sdxOnlineSessionId = 'visit_' + Math.random().toString(36).slice(2, 12);
-        const updatePresence = () => window.__FIREBASE_PUBLIC_SET__('presence/' + sdxOnlineSessionId, {
-          lastSeen: Date.now(),
-          name: state.googleUser ? communityDisplayName() : 'Гость'
-        }).catch(error => console.warn('SHOPDROX presence update failed:', error));
+        if (!sdxOnlineSessionId) sdxOnlineSessionId = 'visit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        const updatePresence = async () => {
+          await window.__FIREBASE_PUBLIC_SET__('presence/' + sdxOnlineSessionId, {
+            lastSeen: Date.now(),
+            name: state.googleUser ? communityDisplayName() : 'Гость'
+          });
+        };
         await updatePresence();
+        if (!window.__SDX_PRESENCE_LISTENER_STARTED__) {
+          window.__SDX_PRESENCE_LISTENER_STARTED__ = true;
+          window.__FIREBASE_PUBLIC_ON_VALUE__((snap) => {
+            const val = snap && typeof snap.val === 'function' ? snap.val() : {};
+            publicCommunitySnapshot = {
+              ...publicCommunitySnapshot,
+              presence: val && val.presence || {}
+            };
+            renderOnlineCount();
+          }, (error) => {
+            console.error('SHOPDROX presence listener failed:', error);
+            if (el) el.textContent = '!';
+            el && (el.title = 'Не удалось прочитать статус онлайн из Firebase: ' + (error.message || error.code || 'ошибка'));
+          });
+        }
         if (sdxOnlineHeartbeat) clearInterval(sdxOnlineHeartbeat);
-        sdxOnlineHeartbeat = setInterval(updatePresence, 25000);
+        sdxOnlineHeartbeat = setInterval(() => {
+          updatePresence().catch(error => {
+            console.error('SHOPDROX presence update failed:', error);
+            const node = document.getElementById('sdx-online-count');
+            if (node) {
+              node.textContent = '!';
+              node.title = 'Firebase отклонил запись онлайн: ' + (error.message || error.code || 'ошибка');
+            }
+          });
+        }, 25000);
         window.addEventListener('pagehide', () => {
           if (sdxOnlineSessionId && typeof window.__FIREBASE_PUBLIC_REMOVE__ === 'function') {
             window.__FIREBASE_PUBLIC_REMOVE__('presence/' + sdxOnlineSessionId).catch(() => {});
           }
         }, { once: true });
       } catch (error) {
-        console.warn('SHOPDROX presence unavailable:', error);
+        console.error('SHOPDROX presence startup failed:', error);
+        if (el) {
+          el.textContent = '!';
+          el.title = 'Ошибка счётчика онлайн: ' + (error.message || error.code || 'неизвестная ошибка');
+        }
       }
     }
 
