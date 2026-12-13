@@ -2187,6 +2187,7 @@
     .sdx-delete-post { border:1px solid rgba(248,113,113,.4); border-radius:8px; background:rgba(127,29,29,.25); color:#fecaca; padding:5px 8px; cursor:pointer; font-size:.7rem; }
     .sdx-gallery-card h3 { font-size:.9rem; margin:4px 0 9px; }
     .sdx-gallery-image { display:block; width:100%; max-height:440px; aspect-ratio:4/3; object-fit:contain; background:#05040a; border-radius:11px; }
+    .sdx-download-image { display:inline-flex; margin-top:8px; padding:6px 10px; border:1px solid rgba(168,85,247,.38); border-radius:8px; color:#e9d5ff; background:rgba(76,29,149,.2); font-size:.74rem; font-weight:800; }
     .sdx-gallery-caption { color:#e2e8f0; font-size:.82rem; line-height:1.45; margin:9px 2px; overflow-wrap:anywhere; }
     .sdx-gallery-actions { display:flex; align-items:center; gap:16px; padding:9px 2px; color:#cbd5e1; font-size:.8rem; }
     .sdx-like-btn { border:1px solid rgba(244,114,182,.35); border-radius:9px; padding:5px 10px; color:#f9a8d4; background:rgba(131,24,67,.16); cursor:pointer; font-weight:800; }
@@ -6614,6 +6615,7 @@
             </div>
             ${post.title ? `<h3>${escapeHtml(post.title)}</h3>` : ''}
             <img class="sdx-gallery-image" src="${escapeHtml(post.image || '')}" alt="Публикация сообщества" loading="lazy">
+            <a class="sdx-download-image" href="${escapeHtml(post.image || '')}" download="SHOPDROX-${escapeHtml(post.id || 'avatar')}.jpg">⬇ Скачать изображение</a>
             ${post.caption ? `<p class="sdx-gallery-caption">${escapeHtml(post.caption)}</p>` : ''}
             <div class="sdx-gallery-actions">
               <button type="button" class="sdx-like-btn ${liked ? 'liked' : ''}" onclick="toggleCommunityLike('${escapeHtml(post.id)}')">♥ <span>${Object.keys(postLikes).filter(k => postLikes[k]).length}</span></button>
