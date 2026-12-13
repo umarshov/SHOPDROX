@@ -3319,7 +3319,7 @@
     window.__FIREBASE_ON_VALUE__ = (cb) => onValue(ref(db, 'siteState'), cb);
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
-    window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb) => onValue(ref(db, 'publicCommunity'), cb);
+    window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity'), cb, onError);
 
     function formatAuthError(err) {
       const code = err && err.code ? String(err.code) : '';
