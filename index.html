@@ -170,12 +170,12 @@
       display: block;
     }
 
-    /* Winter snowfall stays behind the shop interface */
+    /* Foreground snowfall: visible over the header, game tiles, product cards and page content. */
     #snow-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2;
+      z-index: 10000;
       overflow: hidden;
       contain: strict;
     }
@@ -7502,7 +7502,7 @@
 
       const isMobile = window.innerWidth < 768;
       // Keep the decorative snowfall lightweight, especially on phones.
-      const count = isMobile ? 20 : 38;
+      const count = isMobile ? 28 : 58;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -7510,7 +7510,7 @@
         const sizePx = i % 9 === 0 ? 21 + (i % 4) * 2 : 9 + (i % 8) * 1.7;
         flake.style.fontSize = `${sizePx}px`;
         flake.style.left = `${((i * 37) % 100)}%`;
-        flake.style.opacity = String(0.48 + ((i * 13) % 46) / 100);
+        flake.style.opacity = String(0.58 + ((i * 13) % 39) / 100);
         const fallDuration = 11 + (i % 8) * 1.7;
         flake.style.setProperty('--snow-duration', `${fallDuration}s`);
         flake.style.animationDuration = `${fallDuration}s`;
