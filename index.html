@@ -5454,7 +5454,7 @@
           <div class="items-grid">
             ${arr.map(it => `
               <div class="item-box ${selectedGameItemIdx === it._idx ? 'selected-item' : ''}" data-item-idx="${it._idx}" onclick="selectGameItemCard(${it._idx})">
-                <img src="${escapeHtml(it.img || getDefaultItemArtwork(game, it))}" alt="${escapeHtml(it.name)}" onerror="this.onerror=null;this.src='${escapeHtml(game.img)}';">
+                <img src="${escapeHtml(it.img || getDefaultItemArtwork(game, it))}" alt="${escapeHtml(it.name)}" onerror="this.onerror=null;this.src='${escapeHtml(['pubg','ff','standoff2'].includes(String(game.id)) ? game.img : getDefaultItemArtwork(game, it))}';">
                 <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(it.name)}</div>
                 <div class="item-price">${parsePriceNumber(it.price) > 0 ? formatDualPrice(it) : '<span style="color:#fbbf24;">Цена не установлена</span>'}</div>
                 <div style="display:flex; gap:6px; justify-content:center; margin-top:auto;">
