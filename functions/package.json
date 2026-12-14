@@ -1,7 +1,7 @@
 {
   "name": "shopdrox-functions",
   "private": true,
-  "description": "SHOPDROX Firebase backend integrations",
+  "description": "SHOPDROX secure AI support backend",
   "main": "index.js",
   "engines": {
     "node": "22"

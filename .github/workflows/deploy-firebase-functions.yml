@@ -50,10 +50,27 @@ jobs:
           npm install --global firebase-tools
           npm install --prefix functions
 
-      - name: Deploy Firebase Functions
+      - name: Store Gemini key in Secret Manager and deploy functions
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_PROJECT: donat-shop-tj
         shell: bash
         run: |
           set -euo pipefail
+
+          if [[ -z "$GEMINI_API_KEY" ]]; then
+            echo "Missing GitHub Actions secret: GEMINI_API_KEY"
+            exit 1
+          fi
+
+          if ! gcloud secrets describe GEMINI_API_KEY --project="$FIREBASE_PROJECT" >/dev/null 2>&1; then
+            gcloud secrets create GEMINI_API_KEY \
+              --replication-policy="automatic" \
+              --project="$FIREBASE_PROJECT"
+          fi
+
+          printf '%s' "$GEMINI_API_KEY" | gcloud secrets versions add GEMINI_API_KEY \
+            --data-file=- \
+            --project="$FIREBASE_PROJECT"
+
           firebase deploy --only functions --project "$FIREBASE_PROJECT"
