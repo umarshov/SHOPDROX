@@ -876,6 +876,45 @@
       line-height: 1.5;
     }
 
+    .main-about {
+      margin-top: 1rem;
+      padding: clamp(1rem, 2.4vw, 1.5rem);
+      border: 1px solid rgba(168, 85, 247, .28);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 5% 0%, rgba(124, 58, 237, .16), transparent 38%),
+        linear-gradient(145deg, rgba(15, 18, 34, .97), rgba(8, 12, 22, .96));
+      box-shadow: 0 12px 34px rgba(0,0,0,.28);
+    }
+    .main-about-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:1rem; }
+    .main-about-mark {
+      display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px;
+      border-radius:13px; background:rgba(168,85,247,.16); border:1px solid rgba(192,132,252,.3);
+      font-size:1.25rem;
+    }
+    .main-about h2 { margin:0; color:#fff; font-size:1.12rem; font-weight:900; }
+    .main-about-intro { margin:.3rem 0 0; color:var(--text-muted); font-size:.82rem; line-height:1.6; }
+    .main-about-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.7rem; }
+    .main-about-step {
+      min-width:0; padding:.85rem; border-radius:13px; background:rgba(255,255,255,.035);
+      border:1px solid rgba(148,163,184,.16);
+    }
+    .main-about-step-num { color:#c4b5fd; font-size:.72rem; font-weight:900; letter-spacing:.08em; }
+    .main-about-step strong { display:block; margin:.32rem 0 .24rem; color:#f8fafc; font-size:.83rem; }
+    .main-about-step p { margin:0; color:var(--text-muted); font-size:.75rem; line-height:1.5; }
+    .main-about-foot {
+      margin-top:.85rem; padding:.8rem .9rem; border-radius:12px;
+      background:rgba(34,197,94,.055); border:1px solid rgba(34,197,94,.18);
+      color:#cbd5e1; font-size:.77rem; line-height:1.55;
+    }
+    .main-about-foot a { color:#86efac; font-weight:800; text-decoration:none; }
+    @media(max-width:850px) { .main-about-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:480px) {
+      .main-about { padding:.9rem; border-radius:14px; }
+      .main-about-steps { grid-template-columns:1fr; gap:.55rem; }
+      .main-about-step { padding:.75rem; }
+    }
+
     .right-menu-list { display: flex; flex-direction: column; gap: 4px; }
 
     .right-menu-btn {
@@ -2428,6 +2467,44 @@
         <div class="main-bottom-note" id="main-page-bottom-note">
           <strong>SHOPDROX — Главная:</strong> выбирайте игру в каталоге, проверяйте реквизиты получателя перед оплатой и изучайте правила возврата, оферту и политику защиты данных перед оформлением заказа.
         </div>
+
+        <section class="main-about" aria-labelledby="main-about-title">
+          <div class="main-about-head">
+            <div class="main-about-mark" aria-hidden="true">✦</div>
+            <div>
+              <h2 id="main-about-title">О SHOPDROX — пополняйте игры удобно</h2>
+              <p class="main-about-intro">SHOPDROX — игровой каталог, где можно выбрать нужную игру, посмотреть доступные товары и оформить заказ в несколько простых шагов. Здесь собраны предложения для разных игр и игровых сервисов.</p>
+            </div>
+          </div>
+
+          <div class="main-about-steps" aria-label="Как оформить заказ">
+            <article class="main-about-step">
+              <span class="main-about-step-num">ШАГ 01</span>
+              <strong>Выберите игру</strong>
+              <p>Найдите нужную игру в каталоге выше или воспользуйтесь поиском. Откройте её страницу.</p>
+            </article>
+            <article class="main-about-step">
+              <span class="main-about-step-num">ШАГ 02</span>
+              <strong>Выберите товар</strong>
+              <p>Посмотрите доступные наборы, валюту или другие предложения и внимательно проверьте цену и описание.</p>
+            </article>
+            <article class="main-about-step">
+              <span class="main-about-step-num">ШАГ 03</span>
+              <strong>Укажите данные</strong>
+              <p>Введите игровой ID или другие данные, которые запрашивает форма. Перепроверьте их перед продолжением.</p>
+            </article>
+            <article class="main-about-step">
+              <span class="main-about-step-num">ШАГ 04</span>
+              <strong>Оплатите и проверьте заказ</strong>
+              <p>Выберите доступный способ оплаты на странице оформления и следуйте показанным инструкциям. Статус заказа смотрите в личном кабинете.</p>
+            </article>
+          </div>
+
+          <div class="main-about-foot">
+            <strong>Важно:</strong> перед оплатой сверяйте игру, товар, сумму и ID получателя. Не отправляйте никому пароль от игрового аккаунта или коды подтверждения. Если нужна помощь с оформлением, напишите в поддержку:
+            <a href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">@protocol_x7</a>.
+          </div>
+        </section>
       </div>
       <div class="sub-view" id="view-GAME">
         <section class="section-box">
