@@ -2354,6 +2354,33 @@
       .btn-red, .btn-green, .btn-ghost { padding-left: 10px; padding-right: 10px; }
     }
 
+  
+    /* Shared instructions shown at the bottom of every game's page. */
+    .game-guide-box {
+      margin-top: 1rem;
+      padding: 1.15rem;
+      border: 1px solid rgba(148,163,184,.2);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(15,23,42,.92), rgba(17,24,39,.78));
+    }
+    .game-guide-kicker { color:#86efac; font-size:.68rem; font-weight:900; letter-spacing:1.2px; }
+    .game-guide-box h2 { margin:.35rem 0 .25rem; font-size:1.12rem; font-weight:900; color:#f8fafc; }
+    .game-guide-intro { margin:0 0 .9rem; color:var(--text-muted); font-size:.82rem; }
+    .game-guide-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin:0; padding:0; list-style:none; counter-reset:guide; }
+    .game-guide-steps li { counter-increment:guide; min-width:0; padding:.8rem; border:1px solid rgba(148,163,184,.14); border-radius:12px; background:rgba(2,6,23,.35); }
+    .game-guide-steps li::before { content:counter(guide); display:inline-grid; place-items:center; width:23px; height:23px; margin-right:7px; border-radius:8px; color:#052e16; background:#86efac; font-size:.75rem; font-weight:900; }
+    .game-guide-steps strong { color:#f8fafc; font-size:.84rem; }
+    .game-guide-steps span { display:block; margin-top:.45rem; color:#cbd5e1; font-size:.78rem; line-height:1.55; }
+    .game-guide-warning { margin-top:.8rem; padding:.75rem .85rem; border-radius:11px; border:1px solid rgba(251,191,36,.25); background:rgba(120,53,15,.13); color:#fde68a; font-size:.78rem; line-height:1.55; }
+    .game-guide-support { margin-top:.7rem; color:var(--text-muted); font-size:.8rem; }
+    .game-guide-support a { color:#86efac; font-weight:800; text-decoration:none; }
+    @media (max-width:700px) {
+      .game-guide-box { margin-top:.8rem; padding:.9rem; border-radius:14px; }
+      .game-guide-steps { grid-template-columns:minmax(0,1fr); gap:.5rem; }
+      .game-guide-steps li { padding:.72rem; }
+      .game-guide-steps span { font-size:.8rem; }
+    }
+
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -2666,6 +2693,21 @@
               <button type="button" class="btn-ghost" style="width:100%;" onclick="switchTopSection('WALLET')">Пополнить баланс</button>
             </aside>
           </div>
+
+          <section class="game-guide-box" id="game-guide-box" aria-labelledby="game-guide-title">
+            <div class="game-guide-kicker">SHOPDROX · ПОШАГОВАЯ ИНСТРУКЦИЯ</div>
+            <h2 id="game-guide-title">Как пополнить игру</h2>
+            <p class="game-guide-intro">Следуйте инструкции ниже, чтобы оформить заказ правильно.</p>
+            <ol class="game-guide-steps">
+              <li><strong>Укажите игровые данные.</strong><span>Введите ID игрока или игровой тег в поле выше. Если сайт показывает дополнительные поля, заполните и их. Нажмите «Проверить», если эта функция доступна.</span></li>
+              <li><strong>Выберите товар.</strong><span>Найдите нужный пакет пополнения и внимательно проверьте его название, количество и цену.</span></li>
+              <li><strong>Выберите оплату.</strong><span>В блоке заказа выберите доступный способ оплаты. Если у вас есть промокод, введите его и проверьте, применилась ли скидка.</span></li>
+              <li><strong>Оформите заказ.</strong><span>Нажмите «Оплатить заказ» и следуйте показанным на сайте инструкциям. Не закрывайте страницу с важными данными заказа.</span></li>
+              <li><strong>Проверьте результат.</strong><span>Сохраните номер или подтверждение заказа и проверьте его статус в личном кабинете. Если возникла проблема, обратитесь в поддержку.</span></li>
+            </ol>
+            <div class="game-guide-warning"><strong>Важно:</strong> перед оплатой ещё раз проверьте ID, дополнительные данные, выбранную игру и товар. Никому не сообщайте пароль от игрового аккаунта и коды подтверждения — для пополнения они не нужны.</div>
+            <div class="game-guide-support">Нужна помощь? <a href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">@protocol_x7 — поддержка SHOPDROX</a></div>
+          </section>
         </section>
       </div>
 
