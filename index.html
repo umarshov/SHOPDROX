@@ -3321,7 +3321,6 @@
             <div style="padding:0.65rem 0.7rem;">
               <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:4px;">Описание</div>
               <div id="acc-modal-desc" style="font-size:0.84rem; white-space:pre-line;">—</div>
-              <div id="acc-modal-delivery" style="font-size:0.82rem; white-space:pre-line; margin-top:10px; color:#86efac;"></div>
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -5272,7 +5271,7 @@
         kind: 'ACCOUNT_SALE',
         accId: acc.id,
         gameName: acc.gameName,
-        itemName: `Аккаунт (${acc.level})`,
+        itemName: `${acc.saleType || 'Продажа'} аккаунта (${acc.level})`,
         priceStr: acc.price,
         priceNum: parsePriceNumber(acc.price),
         defaultId: (state.googleUser && state.googleUser.email) || '',
@@ -5408,6 +5407,9 @@
         kind: pendingCheckout.kind,
         gameName: pendingCheckout.gameName,
         itemName: pendingCheckout.itemName,
+        deliveryInfo: pendingCheckout.kind === 'ACCOUNT_SALE'
+          ? (asArray(state.accounts).find(a => String(a.id) === String(pendingCheckout.accId))?.buyerInfo || '')
+          : '',
         priceStr: formatTjs(pricing.finalAmt),
         priceNum: pricing.finalAmt,
         referralDiscountApplied: usedRefDiscount,
@@ -5474,6 +5476,7 @@
           ${o.referralDiscountApplied ? '<div style="font-size:0.74rem; color:#4ade80;">Применена реферальная скидка 5%</div>' : ''}
           ${o.promoCode === 'DROX5' && Number(o.promoDiscountAmt) > 0 ? '<div style="font-size:0.74rem;color:#86efac;">Промокод DROX5: скидка 2% (−' + formatTjs(o.promoDiscountAmt) + ')</div>' : ''}
           <div style="font-size:0.76rem; color:#4ade80;">Статус: ${escapeHtml(o.status || 'Принят')}</div>
+          ${o.deliveryInfo && /оплачен|подтвержд/i.test(String(o.status || '')) ? '<div style="margin-top:8px;padding:9px;border:1px solid rgba(34,197,94,.35);border-radius:9px;background:rgba(34,197,94,.08);font-size:.82rem;white-space:pre-line;"><strong>Информация после оплаты:</strong> '+escapeHtml(o.deliveryInfo)+'</div>' : ''}
           <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(o.date || '')}</div>
         </div>
       `).join('');
@@ -6337,7 +6340,6 @@
       setTxt('acc-modal-binds', bindsList);
       setTxt('acc-modal-extras', extrasList);
       setTxt('acc-modal-desc', [acc.shortDescRu, acc.descRu || acc.desc, acc.shortDescEn ? '\n\nEnglish: ' + acc.shortDescEn : '', acc.descEn ? '\n' + acc.descEn : ''].filter(Boolean).join(''));
-      setTxt('acc-modal-delivery', acc.buyerInfo ? 'Информация после оплаты: ' + acc.buyerInfo : '');
       const buyBtn = document.getElementById('acc-modal-buy-btn');
       if (buyBtn) buyBtn.onclick = () => { closeAccDetailModal(); openAccountCheckout(acc.id); };
       const chatBtn = document.getElementById('acc-detail-open-chat-btn');
