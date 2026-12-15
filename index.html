@@ -6082,8 +6082,10 @@
     function renderAccGameFilterTabs() {
       const bar = document.getElementById('acc-game-category-tabs');
       if (!bar) return;
-      // Показываем названия всех игр в разделе продажи аккаунтов.
-      const tabs = asArray(state.games).map(g => ({ id: g.id, name: g.name }));
+      // В разделе продажи аккаунтов скрываем Steam и Telegram Stars.
+      const tabs = asArray(state.games)
+        .filter(g => !['steam', 'tgstars'].includes(String(g.id || '').toLowerCase()))
+        .map(g => ({ id: g.id, name: g.name }));
       bar.innerHTML = tabs.map(t => `
         <button type="button" class="tab-btn ${selectedAccGameFilter === t.id ? 'active' : ''}" onclick="setAccGameFilter('${escapeHtml(t.id)}')">${escapeHtml(t.name)}</button>
       `).join('');
