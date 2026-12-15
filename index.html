@@ -6235,7 +6235,7 @@
       const mainImg = (document.getElementById('acc-img')?.value || '').trim();
       const extra1 = (document.getElementById('acc-pub-extra1')?.value || '').trim();
       const extra2 = (document.getElementById('acc-pub-extra2')?.value || '').trim();
-      const filterTags = ['acc-pub-filter-1', 'acc-pub-filter-2', 'acc-pub-filter-3']
+      const filterTags = ['acc-pub-filter-1', 'acc-pub-filter-2', 'acc-pub-filter-3', 'acc-pub-rank']
         .map(id => (document.getElementById(id)?.value || '').trim()).filter(Boolean);
       const binds = Array.from(document.querySelectorAll('#acc-publish-form .acc-pub-bind:checked')).map(c => c.value);
       const shortDescRu = (document.getElementById('acc-short-ru')?.value || '').trim();
