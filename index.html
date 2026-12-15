@@ -3624,71 +3624,20 @@
     }
 
     const GAME_ACCOUNT_SPECS = {
-      pubg: {
-        sel1Options: ['Все категории PUBG', 'Prime', 'Prime Plus', 'Royale Pass', 'Коллекция'],
-        sel2Options: ['Все предметы PUBG', 'Мифические предметы', '1+ мифик', '3+ мифика', '5+ мификов', '10+ мификов', 'Evo оружие', 'Прокачанное Evo', 'Редкие скины', 'Скины авто'],
-        sel3Options: ['Все ранги PUBG', 'Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Корона', 'Ас', 'Завоеватель']
-      },
-      ff: {
-        sel1Options: ['Все категории Free Fire', 'Премиум', 'Сеты', 'Коллекция', 'Редкие наборы'],
-        sel2Options: ['Все предметы Free Fire', 'Evo оружие', 'Evo уровень 1+', 'Evo уровень 3+', 'Evo уровень 5+', 'Редкие скины', 'Редкие эмоции'],
-        sel3Options: ['Все уровни Free Fire', 'Уровень 50+', 'Уровень 60+', 'Уровень 70+', 'Уровень 80+', 'Уровень 90+', 'Уровень 100+', 'Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Героик', 'Мастер']
-      },
-      mlbb: {
-        sel1Options: ['Все категории MLBB', 'Премиум', 'Коллектор', 'Эпические скины', 'Лимитированные скины'],
-        sel2Options: ['Все коллекции MLBB', 'Редкие облики', 'Коллекция героев', 'Фулл эмблемы'],
-        sel3Options: ['Все ранги MLBB', 'Эпик', 'Легенда', 'Мифический', 'Мифическая слава']
-      },
-      standoff2: {
-        sel1Options: ['Все категории Standoff 2', 'Премиум инвентарь', 'Ножи', 'Перчатки', 'Арканы'],
-        sel2Options: ['Все предметы Standoff 2', 'StatTrack', 'Редкие скины', 'Коллекция'],
-        sel3Options: ['Все звания Standoff 2', 'Сильвер', 'Голд', 'Рейнджер', 'Феникс', 'Мастер', 'Элита', 'Легенда']
-      },
-      genshin: {
-        sel1Options: ['Все категории Genshin', 'Премиум аккаунт', 'Редкие персонажи', 'Редкое оружие'],
-        sel2Options: ['Все коллекции Genshin', '5★ персонажи', '5★ оружие', 'Много созвездий'],
-        sel3Options: ['Все ранги Genshin', 'AR 45+', 'AR 50+', 'AR 55+', 'AR 60']
-      },
-      coc: {
-        sel1Options: ['Все категории CoC', 'Премиум база', 'Прокачанная база', 'Редкие декорации'],
-        sel2Options: ['Все улучшения CoC', 'Прокачанные герои', 'Максимальные стены', 'Редкие предметы'],
-        sel3Options: ['Все уровни ратуши', 'ТХ 10–12', 'ТХ 13–14', 'ТХ 15', 'ТХ 16', 'ТХ 17']
-      },
-      roblox: {
-        sel1Options: ['Все категории Roblox', 'Premium', 'Robux', 'Редкие предметы', 'Редкие питомцы'],
-        sel2Options: ['Все предметы Roblox', 'Limited', 'Редкие аксессуары', 'Прокачанные игры'],
-        sel3Options: ['Все уровни Roblox', 'Начальный', 'Средний', 'Высокий', 'Максимальный']
-      },
-      steam: {
-        sel1Options: ['Все категории Steam', 'Premium аккаунт', 'Много игр', 'Редкие игры'],
-        sel2Options: ['Весь инвентарь Steam', 'Предметы CS2', 'Редкие значки', 'Карточки'],
-        sel3Options: ['Все уровни Steam', 'Уровень 10+', 'Уровень 20+', 'Уровень 30+', 'Уровень 50+', 'Уровень 100+']
-      },
-      bs: {
-        sel1Options: ['Все категории Brawl Stars', 'Премиум аккаунт', 'Редкие скины', 'Большая коллекция'],
-        sel2Options: ['Все бойцы Brawl Stars', 'Все бойцы', 'Гиперзаряды', 'Редкие бойцы'],
-        sel3Options: ['Все уровни Brawl Stars', 'Мало кубков', 'Много кубков', '30 000+', '50 000+']
-      },
-      cr: {
-        sel1Options: ['Все категории Clash Royale', 'Премиум аккаунт', 'Редкие эмоции', 'Большая коллекция'],
-        sel2Options: ['Все карты Clash Royale', 'Эволюции', 'Максимальные карты', 'Редкие карты'],
-        sel3Options: ['Все ранги Clash Royale', 'Арена 15+', 'Арена 20+', 'Лига Чемпионов', '9000+ кубков']
-      },
-      arena: {
-        sel1Options: ['Все категории Arena Breakout', 'Премиум склад', 'Редкие предметы', 'Прокачанный аккаунт'],
-        sel2Options: ['Всё снаряжение Arena Breakout', 'Редкое оружие', 'Редкая броня', 'Редкие контейнеры'],
-        sel3Options: ['Все ранги Arena Breakout', 'Эксперт', 'Элитный', 'Мастер', 'Ас']
-      },
-      blood: {
-        sel1Options: ['Все категории Blood Strike', 'Премиум аккаунт', 'Редкие скины', 'Большая коллекция'],
-        sel2Options: ['Всё оружие Blood Strike', 'Evo оружие', 'Легендарные скины', 'Прокачанное оружие'],
-        sel3Options: ['Все ранги Blood Strike', 'Алмаз', 'Мастер', 'Легенда']
-      },
-      supersus: {
-        sel1Options: ['Все категории Super Sus', 'Премиум аккаунт', 'Редкие облики', 'Большая коллекция'],
-        sel2Options: ['Все предметы Super Sus', 'Редкие облики', 'Золотые звёзды', 'Коллекция'],
-        sel3Options: ['Все ранги Super Sus', 'Высокий ранг', 'Максимальный уровень']
-      }
+      pubg: { levelLabel:'Уровень аккаунта', rankLabel:'Ранг PUBG', platformOptions:['Android','iOS','Android / iOS'], sel1Options:['Все категории PUBG','Prime','Prime Plus','Royale Pass','Коллекция'], sel2Options:['Все предметы PUBG','Мифические предметы','1+ мифик','3+ мифика','5+ мификов','10+ мификов','Evo оружие','Прокачанное Evo','Редкие скины','Скины авто'], sel3Options:['Все ранги PUBG','Бронза','Серебро','Золото','Платина','Алмаз','Корона','Ас','Завоеватель'], mythicsLabel:'Мифические скины', weaponsLabel:'Evo / прокачанные оружия', killchatLabel:'Киллчат / эффекты', carsLabel:'Спорткары / транспорт', passLabel:'Prime / Royale Pass', mythicOptions:['Не указано','Нет','1–2','3–5','6–10','10+','Большая коллекция'], weaponOptions:['Не указано','Нет','1 оружие','2–3 оружия','4+ оружия','Максимальная прокачка'], passOptions:['Не указано','Нет','Prime','Prime Plus','Royale Pass','Elite Pass'] },
+      ff: { levelLabel:'Уровень Free Fire', rankLabel:'Ранг Free Fire', platformOptions:['Android','iOS','Android / iOS'], sel1Options:['Все категории Free Fire','Премиум','Сеты','Коллекция','Редкие наборы','Elite Pass'], sel2Options:['Все предметы Free Fire','Evo оружие','Evo уровень 1+','Evo уровень 3+','Evo уровень 5+','Редкие скины','Редкие эмоции','Питомцы'], sel3Options:['Все ранги Free Fire','Бронза','Серебро','Золото','Платина','Алмаз','Героик','Мастер','Грандмастер'], mythicsLabel:'Редкие / мифические скины', weaponsLabel:'Evo оружие и уровень прокачки', killchatLabel:'Kill Effect / эффекты', carsLabel:'Транспорт / скины транспорта', passLabel:'Elite Pass / Booyah Pass', mythicOptions:['Не указано','Нет','1–2','3–5','6–10','10+','Большая коллекция'], weaponOptions:['Не указано','Нет','1 Evo','2–3 Evo','4+ Evo','Максимальная прокачка'], passOptions:['Не указано','Нет','Elite Pass','Booyah Pass','Коллекция пропусков'] },
+      coc: { levelLabel:'Уровень аккаунта / ратуша', rankLabel:'Лига / ранг', platformOptions:['Android','iOS','Android / iOS'], sel1Options:['Все категории Clash of Clans','Премиум база','Прокачанная база','Редкие декорации','Максимальная база'], sel2Options:['Все улучшения CoC','Уровень ратуши','Прокачанные герои','Максимальные стены','Редкие предметы','Питомцы героев'], sel3Options:['Все уровни ратуши','ТХ 10','ТХ 11','ТХ 12','ТХ 13','ТХ 14','ТХ 15','ТХ 16','ТХ 17','Легендарная лига'], mythicsLabel:'Редкие декорации', weaponsLabel:'Герои / прокачка', killchatLabel:'Особые эффекты / декорации', carsLabel:'Редкие предметы базы', passLabel:'Gold Pass / Event Pass', mythicOptions:['Не указано','Нет','Есть','Несколько','Коллекция'], weaponOptions:['Не указано','Не прокачаны','Средняя прокачка','Высокий уровень','Максимальная прокачка'], passOptions:['Не указано','Нет','Gold Pass','Event Pass','Gold Pass + Event Pass'] },
+      roblox: { levelLabel:'Уровень / прогресс аккаунта', rankLabel:'Ранг / уровень в игре', platformOptions:['PC','Android','iOS','Xbox','Все платформы'], sel1Options:['Все категории Roblox','Premium','Robux на аккаунте','Редкие Limited','Редкие питомцы','Большая коллекция'], sel2Options:['Все предметы Roblox','Limited','Редкие аксессуары','Редкие питомцы','Прокачанные игры','Gamepasses'], sel3Options:['Все уровни Roblox','Начальный','Средний','Высокий','Максимальный','Топовый инвентарь'], mythicsLabel:'Редкие Limited / предметы', weaponsLabel:'Прокачка игр / питомцы', killchatLabel:'Особые эффекты / анимации', carsLabel:'Транспорт / редкие модели', passLabel:'Roblox Premium', mythicOptions:['Не указано','Нет','1–2 предмета','3–5 предметов','6–10 предметов','10+','Большая коллекция'], weaponOptions:['Не указано','Начальная','Средняя','Высокая','Максимальная'], passOptions:['Не указано','Нет','Premium','Premium 450','Premium 1000','Premium 2200'] },
+      standoff2: { levelLabel:'Уровень аккаунта', rankLabel:'Звание Standoff 2', platformOptions:['Android','iOS'], sel1Options:['Все категории Standoff 2','Премиум инвентарь','Ножи','Перчатки','Арканы','Редкие предметы'], sel2Options:['Все предметы Standoff 2','StatTrack','Редкие скины','Ножи','Перчатки','Коллекция'], sel3Options:['Все звания Standoff 2','Сильвер','Голд','Рейнджер','Феникс','Мастер','Элита','Легенда'], mythicsLabel:'Редкие скины / арканы', weaponsLabel:'StatTrack / прокачанные предметы', killchatLabel:'Редкие эффекты', carsLabel:'Редкие предметы инвентаря', passLabel:'Пропуск / подписка', mythicOptions:['Не указано','Нет','1–2','3–5','6–10','10+','Коллекция'], weaponOptions:['Не указано','Нет','1–2 предмета','3–5 предметов','6+ предметов'], passOptions:['Не указано','Нет','Есть','Уточнить в описании'] },
+      steam: { levelLabel:'Уровень Steam', rankLabel:'Уровень профиля / статус', platformOptions:['PC'], sel1Options:['Все категории Steam','Premium аккаунт','Много игр','Редкие игры','Высокий уровень Steam'], sel2Options:['Весь инвентарь Steam','Предметы CS2','Редкие значки','Карточки','Редкие профили','Игры в библиотеке'], sel3Options:['Все уровни Steam','Уровень 10+','Уровень 20+','Уровень 30+','Уровень 50+','Уровень 100+'], mythicsLabel:'Редкие предметы инвентаря', weaponsLabel:'Инвентарь / предметы CS2', killchatLabel:'Значки / оформление профиля', carsLabel:'Редкие предметы', passLabel:'Подписки / Premium', mythicOptions:['Не указано','Нет','Есть','Небольшая коллекция','Большая коллекция'], weaponOptions:['Не указано','Пустой инвентарь','Базовый','Средний','Богатый инвентарь'], passOptions:['Не указано','Нет','Steam Premium','Подписки — указать ниже'] },
+      mlbb: { levelLabel:'Уровень аккаунта', rankLabel:'Ранг Mobile Legends', platformOptions:['Android','iOS'], sel1Options:['Все категории Mobile Legends','Премиум','Коллектор','Эпические скины','Лимитированные скины','Большая коллекция'], sel2Options:['Все коллекции MLBB','Редкие облики','Коллекция героев','Фулл эмблемы','Коллекционные скины'], sel3Options:['Все ранги MLBB','Воин','Элита','Мастер','Грандмастер','Эпик','Легенда','Мифический','Мифическая слава','Мифическое бессмертие'], mythicsLabel:'Редкие / коллекционные скины', weaponsLabel:'Герои / эмблемы', killchatLabel:'Эффекты / возвраты', carsLabel:'Редкие предметы', passLabel:'Starlight / пропуски', mythicOptions:['Не указано','Нет','1–5','6–10','11–20','20+','Большая коллекция'], weaponOptions:['Не указано','Мало героев','Средняя коллекция','Много героев','Все герои / фулл эмблемы'], passOptions:['Не указано','Нет','Starlight','Starlight Plus','Коллекция пропусков'] },
+      bs: { levelLabel:'Уровень аккаунта', rankLabel:'Ранг / кубки Brawl Stars', platformOptions:['Android','iOS'], sel1Options:['Все категории Brawl Stars','Премиум аккаунт','Редкие скины','Большая коллекция','Максимальный прогресс'], sel2Options:['Все бойцы Brawl Stars','Все бойцы','Гиперзаряды','Редкие бойцы','Легендарные скины'], sel3Options:['Все уровни Brawl Stars','Начальный','Средний','Высокий','30 000+ кубков','50 000+ кубков','70 000+ кубков'], mythicsLabel:'Редкие / мифические скины', weaponsLabel:'Бойцы / гиперзаряды', killchatLabel:'Эффекты / значки', carsLabel:'Редкие предметы', passLabel:'Brawl Pass / Plus', mythicOptions:['Не указано','Нет','1–5','6–10','11–20','20+','Большая коллекция'], weaponOptions:['Не указано','Мало бойцов','Средняя коллекция','Много бойцов','Все бойцы','Много гиперзарядов'], passOptions:['Не указано','Нет','Brawl Pass','Brawl Pass Plus'] },
+      cr: { levelLabel:'Уровень короля / аккаунта', rankLabel:'Арена / лига Clash Royale', platformOptions:['Android','iOS'], sel1Options:['Все категории Clash Royale','Премиум аккаунт','Редкие эмоции','Большая коллекция','Максимальные карты'], sel2Options:['Все карты Clash Royale','Эволюции','Максимальные карты','Редкие карты','Башенные облики','Эмоции'], sel3Options:['Все арены Clash Royale','Арена 15+','Арена 16+','Арена 17+','Арена 18+','Арена 20+','Лига Чемпионов','9000+ кубков'], mythicsLabel:'Редкие эмоции / облики', weaponsLabel:'Карты / эволюции', killchatLabel:'Эффекты / башенные облики', carsLabel:'Редкие предметы', passLabel:'Pass Royale', mythicOptions:['Не указано','Нет','1–5','6–10','11–20','20+','Большая коллекция'], weaponOptions:['Не указано','Без эволюций','1 эволюция','2–4 эволюции','5+ эволюций','Максимальные карты'], passOptions:['Не указано','Нет','Pass Royale','Diamond Pass'] },
+      arena: { levelLabel:'Уровень аккаунта', rankLabel:'Ранг Arena Breakout', platformOptions:['Android','iOS','PC'], sel1Options:['Все категории Arena Breakout','Премиум склад','Редкие предметы','Прокачанный аккаунт','Большой капитал'], sel2Options:['Всё снаряжение Arena Breakout','Редкое оружие','Редкая броня','Редкие контейнеры','Ключи / кейсы','Экипировка'], sel3Options:['Все ранги Arena Breakout','Новичок','Обычный','Элитный','Эксперт','Мастер','Ас'], mythicsLabel:'Редкие предметы / скины', weaponsLabel:'Оружие / модификации', killchatLabel:'Редкие эффекты', carsLabel:'Транспорт / техника', passLabel:'Премиум / пропуск', mythicOptions:['Не указано','Нет','Есть','Несколько','Коллекция'], weaponOptions:['Не указано','Базовое','Среднее','Продвинутое','Топовая сборка'], passOptions:['Не указано','Нет','Премиум','Пропуск','Другое'] },
+      blood: { levelLabel:'Уровень аккаунта', rankLabel:'Ранг Blood Strike', platformOptions:['Android','iOS','PC'], sel1Options:['Все категории Blood Strike','Премиум аккаунт','Редкие скины','Большая коллекция','Прокачанный аккаунт'], sel2Options:['Всё оружие Blood Strike','Evo оружие','Легендарные скины','Прокачанное оружие','Редкие персонажи'], sel3Options:['Все ранги Blood Strike','Бронза','Серебро','Золото','Платина','Алмаз','Мастер','Легенда'], mythicsLabel:'Мифические / легендарные скины', weaponsLabel:'Evo / прокачанное оружие', killchatLabel:'Kill Effect / эффекты', carsLabel:'Транспорт / редкие предметы', passLabel:'Премиум / боевой пропуск', mythicOptions:['Не указано','Нет','1–2','3–5','6–10','10+','Коллекция'], weaponOptions:['Не указано','Нет','1 оружие','2–3 оружия','4+ оружия','Максимальная прокачка'], passOptions:['Не указано','Нет','Боевой пропуск','Премиум','Коллекция пропусков'] },
+      supersus: { levelLabel:'Уровень аккаунта', rankLabel:'Ранг Super Sus', platformOptions:['Android','iOS','PC'], sel1Options:['Все категории Super Sus','Премиум аккаунт','Редкие облики','Большая коллекция','Редкие питомцы'], sel2Options:['Все предметы Super Sus','Редкие облики','Золотые звёзды','Коллекция','Редкие эффекты'], sel3Options:['Все ранги Super Sus','Бронза','Серебро','Золото','Платина','Алмаз','Высокий ранг','Максимальный уровень'], mythicsLabel:'Редкие облики / скины', weaponsLabel:'Коллекционные предметы', killchatLabel:'Особые эффекты', carsLabel:'Редкие аксессуары', passLabel:'Премиум / пропуск', mythicOptions:['Не указано','Нет','1–2','3–5','6–10','10+','Коллекция'], weaponOptions:['Не указано','Небольшая','Средняя','Большая','Полная коллекция'], passOptions:['Не указано','Нет','Премиум','Пропуск','Другое'] },
+      genshin: { levelLabel:'Уровень приключений (AR)', rankLabel:'Ранг приключений', platformOptions:['PC','Android','iOS','PlayStation'], sel1Options:['Все категории Genshin Impact','Премиум аккаунт','Редкие персонажи','Редкое оружие','Большая коллекция'], sel2Options:['Все коллекции Genshin','5★ персонажи','5★ оружие','Много созвездий','Редкие скины'], sel3Options:['Все ранги Genshin','AR 45+','AR 50+','AR 55+','AR 56+','AR 60'], mythicsLabel:'Редкие персонажи / скины', weaponsLabel:'5★ оружие / прокачка', killchatLabel:'Созвездия / особые эффекты', carsLabel:'Редкие предметы', passLabel:'Подписка / боевой пропуск', mythicOptions:['Не указано','Нет','1–2','3–5','6–10','10+','Большая коллекция'], weaponOptions:['Не указано','Нет','1–2 оружия','3–5 оружий','6+ оружий','Прокачанная коллекция'], passOptions:['Не указано','Нет','Благословение полой луны','Боевой пропуск','Оба варианта'] },
+      tgstars: { levelLabel:'Не применяется', rankLabel:'Не применяется', platformOptions:['Telegram'], sel1Options:['Telegram Stars / цифровые товары'], sel2Options:['Подарки','Коллекционные предметы'], sel3Options:['Не применяется'], mythicsLabel:'Коллекционные подарки', weaponsLabel:'Коллекционные предметы', killchatLabel:'Особые эффекты', carsLabel:'Редкие подарки', passLabel:'Подписка Telegram Premium', mythicOptions:['Не указано','Нет','Есть','Коллекция'], weaponOptions:['Не указано','Нет','Есть','Коллекция'], passOptions:['Не указано','Нет','Telegram Premium'] }
     };
 
     // Для каждой игры показываются только её собственные параметры.
@@ -6132,18 +6081,48 @@
       const spec = getAccountSpecForGame(gid);
       const rankEl = document.getElementById('acc-pub-rank');
       if (rankEl) {
-        const rankChoices = (spec.sel3Options || []).filter(v => !String(v).startsWith('Все') && !String(v).startsWith('Выберите'));
+        const rankChoices = (spec.sel3Options || []).filter(v => !String(v).startsWith('Все') && !String(v).startsWith('Выберите') && v !== 'Не применяется');
         rankEl.innerHTML = '<option value="">Не указан</option>' + rankChoices.map(v => '<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join('');
       }
+      const labelMap = {
+        'acc-level': spec.levelLabel || 'Уровень / звание',
+        'acc-pub-rank': spec.rankLabel || 'Ранг',
+        'acc-mythics': spec.mythicsLabel || 'Редкие / мифические предметы',
+        'acc-weapons': spec.weaponsLabel || 'Оружие / прокачка',
+        'acc-killchat': spec.killchatLabel || 'Эффекты / особенности',
+        'acc-cars': spec.carsLabel || 'Редкие предметы / транспорт',
+        'acc-prime': spec.passLabel || 'Premium / Pass / подписка'
+      };
+      Object.entries(labelMap).forEach(([id, value]) => {
+        const el = document.querySelector('label[for="'+id+'"]');
+        if (el) el.textContent = value;
+      });
+      const platformEl = document.getElementById('acc-platform');
+      if (platformEl) {
+        const oldPlatform = platformEl.value;
+        const options = spec.platformOptions || ['Android','iOS','PC'];
+        platformEl.innerHTML = '<option value="">Не указана</option>' + options.map(v => '<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join('');
+        if (options.includes(oldPlatform)) platformEl.value = oldPlatform;
+      }
+      const setChoices = (id, choices, fallback) => {
+        const el = document.getElementById(id);
+        if (!el || !choices || !choices.length) return;
+        const previous = el.value;
+        el.innerHTML = choices.map(v => '<option value="'+escapeHtml(v === 'Не указано' ? '' : v)+'">'+escapeHtml(v)+'</option>').join('');
+        if (Array.from(el.options).some(o => o.value === previous)) el.value = previous;
+        else if (fallback !== undefined) el.value = fallback;
+      };
+      setChoices('acc-mythics', spec.mythicOptions);
+      setChoices('acc-weapons', spec.weaponOptions);
+      setChoices('acc-prime', spec.passOptions);
       const l1 = document.getElementById('acc-pub-extra1-label');
       const i1 = document.getElementById('acc-pub-extra1');
       const l2 = document.getElementById('acc-pub-extra2-label');
       const i2 = document.getElementById('acc-pub-extra2');
-      if (l1) l1.textContent = spec.extra1Label;
-      if (i1) i1.placeholder = spec.extra1Placeholder;
-      if (l2) l2.textContent = spec.extra2Label;
-      if (i2) i2.placeholder = spec.extra2Placeholder;
-
+      if (l1) l1.textContent = spec.extra1Label || 'Дополнительный параметр';
+      if (i1) i1.placeholder = spec.extra1Placeholder || 'Укажите дополнительную характеристику';
+      if (l2) l2.textContent = spec.extra2Label || 'Дополнительный параметр';
+      if (i2) i2.placeholder = spec.extra2Placeholder || 'Укажите дополнительную характеристику';
       [
         ['acc-pub-filter-1', spec.sel1Options, 'Без категории'],
         ['acc-pub-filter-2', spec.sel2Options, 'Без предмета'],
@@ -6152,7 +6131,7 @@
         const el = document.getElementById(id);
         if (!el) return;
         const previous = el.value;
-        const choices = (options || []).filter(option => !String(option).startsWith('Все') && !String(option).startsWith('Выберите игру'));
+        const choices = (options || []).filter(option => !String(option).startsWith('Все') && !String(option).startsWith('Выберите'));
         el.innerHTML = '<option value="">'+emptyLabel+'</option>' + choices.map(option => '<option value="'+escapeHtml(option)+'">'+escapeHtml(option)+'</option>').join('');
         if (choices.includes(previous)) el.value = previous;
       });
