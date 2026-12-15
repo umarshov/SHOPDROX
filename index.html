@@ -2768,157 +2768,14 @@
         <section class="section-box">
           <div class="section-top">
             <div class="section-heading">Продажа аккаунтов</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;">
               <button type="button" class="btn-ghost" id="admin-all-acc-chats-btn" style="display:none;" onclick="openAdminAccountsChatHub()">
-                💬 Чаты по аккаунтам (<span id="admin-acc-chats-count-badge">0</span>)
+                💬 Чат <span id="admin-acc-chats-count-badge">0</span>
               </button>
               <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
             </div>
           </div>
-
-          <div class="tabs-bar" id="acc-game-category-tabs" style="margin-top:0; margin-bottom:0.75rem;"></div>
-
-          <div class="acc-filter-panel" id="acc-filter-panel">
-            <div class="acc-filter-grid">
-              <input type="number" id="acc-flt-price-min" class="input-dark" min="0" placeholder="Цена от (TJS)" oninput="renderAccountsList()">
-              <input type="number" id="acc-flt-price-max" class="input-dark" min="0" placeholder="до (TJS)" oninput="renderAccountsList()">
-              <input type="number" id="acc-flt-lvl-min" class="input-dark" min="0" placeholder="Уровень от" oninput="renderAccountsList()">
-              <select id="acc-flt-game-sel-1" class="input-dark" aria-label="Категория аккаунта" onchange="renderAccountsList()"></select>
-              <select id="acc-flt-game-sel-2" class="input-dark" aria-label="Предметы и Evo оружие" onchange="renderAccountsList()"></select>
-              <select id="acc-flt-game-sel-3" class="input-dark" aria-label="Ранг аккаунта" onchange="renderAccountsList()"></select>
-            </div>
-            <div class="acc-bind-bar" id="acc-bind-filter-bar">
-              <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Привязка:</span>
-              <button type="button" class="acc-bind-chip" data-bind="Google" onclick="toggleAccBindFilter('Google')">
-                <span class="acc-bind-badge" style="background:#2563eb;">G</span> Google
-              </button>
-              <button type="button" class="acc-bind-chip" data-bind="Facebook" onclick="toggleAccBindFilter('Facebook')">
-                <span class="acc-bind-badge" style="background:#1d4ed8;">f</span> Facebook
-              </button>
-              <button type="button" class="acc-bind-chip" data-bind="VK" onclick="toggleAccBindFilter('VK')">
-                <span class="acc-bind-badge" style="background:#0284c7;">VK</span> VK
-              </button>
-              <button type="button" class="acc-bind-chip" data-bind="X (Twitter)" onclick="toggleAccBindFilter('X (Twitter)')">
-                <span class="acc-bind-badge" style="background:#111827; border:1px solid #475569;">𝕏</span> X (Twitter)
-              </button>
-              <button type="button" class="acc-bind-chip" data-bind="Apple ID" onclick="toggleAccBindFilter('Apple ID')">
-                <span class="acc-bind-badge" style="background:#374151;"></span> Apple ID
-              </button>
-              <button type="button" class="acc-bind-chip" data-bind="Резервная почта" onclick="toggleAccBindFilter('Резервная почта')">
-                <span class="acc-bind-badge" style="background:#059669;">✉</span> Резервная почта
-              </button>
-              <button type="button" class="btn-ghost" style="padding:0.3rem 0.6rem; font-size:0.72rem; margin-left:auto;" onclick="resetAccFilters()">Сбросить фильтры</button>
-            </div>
-          </div>
-
-          <form onsubmit="addAccountListing(event)" class="admin-panel-box" id="acc-publish-form" style="display:none;">
-            <div style="font-weight:800; margin-bottom:8px;">+ Добавление предложения · SHOPDROX</div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-sale-type">Тип предложения</label><select id="acc-sale-type" class="input-dark"><option value="Продажа">Продажа</option><option value="Аренда">Аренда</option></select></div>
-              <div><label class="label-dark" for="acc-platform">Платформа</label><select id="acc-platform" class="input-dark"><option value="">Не указана</option><option>Android</option><option>iOS</option><option>PC</option><option>Android / iOS</option></select></div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-game">Игра</label><select id="acc-game" class="input-dark" onchange="syncAccFormByGame()"></select></div>
-              <div><label class="label-dark" for="acc-level">Уровень / звание</label><input type="number" id="acc-level" class="input-dark" min="0" placeholder="Например: 65" required></div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-price">Цена (TJS)</label><input type="text" id="acc-price" class="input-dark" placeholder="Например: 180 TJS" required></div>
-              <div><label class="label-dark" for="acc-img">Главное фото (URL)</label><input type="url" id="acc-img" class="input-dark" placeholder="https://..." required></div>
-            </div>
-            <div style="margin:10px 0 14px;padding:12px;border:1px solid rgba(59,130,246,.28);border-radius:12px;background:rgba(15,23,42,.55);">
-              <div style="font-weight:800;margin-bottom:7px;">🎬 Видео аккаунта</div>
-              <label class="label-dark" for="acc-video-file">Загрузить видео с компьютера или телефона</label>
-              <input type="file" id="acc-video-file" class="input-dark" accept="video/*" onchange="handleAccVideoUpload(event)">
-              <div style="font-size:.72rem;color:#94a3b8;margin:5px 0 10px;">Поддерживаемые видеоформаты. Максимальный размер — 100 МБ.</div>
-              <label class="label-dark" for="acc-video-url-input">Или вставить ссылку на видео</label>
-              <input type="url" id="acc-video-url-input" class="input-dark" placeholder="https://... (прямая ссылка на видео)" oninput="document.getElementById('acc-video-url').value=this.value">
-              <input type="hidden" id="acc-video-url">
-              <div id="acc-video-upload-status" role="status" style="font-size:.78rem;color:#93c5fd;margin-top:7px;min-height:1.2em;">Видео необязательно. Оно появится в карточке предложения.</div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" id="acc-pub-extra1-label" for="acc-pub-extra1">Параметр игры #1</label><input type="text" id="acc-pub-extra1" class="input-dark" placeholder=""></div>
-              <div><label class="label-dark" id="acc-pub-extra2-label" for="acc-pub-extra2">Параметр игры #2</label><input type="text" id="acc-pub-extra2" class="input-dark" placeholder=""></div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-pub-filter-1">Категория аккаунта для поиска</label><select id="acc-pub-filter-1" class="input-dark"></select></div>
-              <div><label class="label-dark" for="acc-pub-filter-2">Оружие / предметы для поиска</label><select id="acc-pub-filter-2" class="input-dark"></select></div>
-            </div>
-            <div style="margin-bottom:9px;">
-              <label class="label-dark" for="acc-pub-filter-3">Ранг для поиска</label>
-              <select id="acc-pub-filter-3" class="input-dark"></select>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-mythics">Мифические / редкие скины</label><select id="acc-mythics" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option><option>Большая коллекция</option></select></div>
-              <div><label class="label-dark" for="acc-weapons">Прокачанные оружия / Evo</label><select id="acc-weapons" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>1 оружие</option><option>2–3 оружия</option><option>4+ оружия</option><option>Максимальная прокачка</option></select></div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-killchat">Киллчат / эффекты</label><select id="acc-killchat" class="input-dark"><option value="">Не указано</option><option>Есть</option><option>Нет</option></select></div>
-              <div><label class="label-dark" for="acc-cars">Спорткары / редкий транспорт</label><select id="acc-cars" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>1</option><option>2–3</option><option>4+</option><option>Коллекция</option></select></div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-prime">Prime / Pass / подписка</label><select id="acc-prime" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>Prime</option><option>Prime Plus</option><option>Royale Pass</option><option>Elite Pass</option><option>Другое — указано в описании</option></select></div>
-              <div><label class="label-dark" for="acc-pub-rank">Ранг</label><select id="acc-pub-rank" class="input-dark"></select></div>
-            </div>
-            <div style="margin-bottom:9px;">
-              <label class="label-dark">Привязки аккаунта</label>
-              <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.78rem;">
-                <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" class="acc-pub-bind" value="Google"> Google</label>
-                <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" class="acc-pub-bind" value="Facebook"> Facebook</label>
-                <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" class="acc-pub-bind" value="VK"> VK</label>
-                <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" class="acc-pub-bind" value="X (Twitter)"> X (Twitter)</label>
-                <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" class="acc-pub-bind" value="Apple ID"> Apple ID</label>
-                <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" class="acc-pub-bind" value="Резервная почта"> Резервная почта</label>
-              </div>
-            </div>
-            <div style="margin-bottom:9px;">
-              <label class="label-dark">Дополнительные фото (до 14 ссылок)</label>
-              <div class="form-row-2" id="acc-extra-photos-grid" style="margin-bottom:0;">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 2 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 3 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 4 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 5 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 6 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 7 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 8 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 9 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 10 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 11 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 12 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 13 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 14 (URL)">
-                <input type="url" class="input-dark acc-extra-img" placeholder="Фото 15 (URL)">
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-short-ru">Краткое описание · Русский</label><input id="acc-short-ru" class="input-dark" maxlength="120" placeholder="Например: 8 мификов · Ас · 3 Evo" required></div>
-              <div><label class="label-dark" for="acc-short-en">Short description · English</label><input id="acc-short-en" class="input-dark" maxlength="120" placeholder="Example: 8 mythics · Ace · 3 Evo" required></div>
-            </div>
-            <div class="form-row-2">
-              <div><label class="label-dark" for="acc-desc-ru">Подробное описание · Русский</label><textarea id="acc-desc-ru" rows="4" class="input-dark" placeholder="Состав аккаунта, уровень, ранг, особенности и условия передачи..."></textarea></div>
-              <div><label class="label-dark" for="acc-desc-en">Detailed description · English</label><textarea id="acc-desc-en" rows="4" class="input-dark" placeholder="Account contents, level, rank, features and transfer terms..."></textarea></div>
-            </div>
-            <div style="margin-bottom:9px;">
-              <label class="label-dark" for="acc-buyer-info">Информация покупателю после оплаты</label>
-              <textarea id="acc-buyer-info" rows="3" class="input-dark" placeholder="Инструкция по получению товара..."></textarea>
-            </div>
-            <label class="consent-check-row">
-              <input type="checkbox" id="acc-consent-chk" required>
-              <span>Подтверждаю согласие на обработку данных согласно <a href="#legal" onclick="event.preventDefault(); openLegalModal('privacy')">политике защиты данных</a> и <a href="#legal" onclick="event.preventDefault(); openLegalModal('offer')">оферте</a>.</span>
-            </label>
-            <button type="submit" class="btn-red">Опубликовать аккаунт</button>
-          </form>
-
-          <div class="cards-grid-2" id="accounts-list"></div>
-
-          <div class="acc-rules-bottom-box" id="accounts-safe-deal-rules">
-            <div class="acc-rules-title">Как проходит безопасная покупка аккаунта через SHOPDROX</div>
-            <ol class="acc-rules-list">
-              <li>Сначала пополните баланс. Деньги спишутся и будут лежать на SHOPDROX — продавец их пока не получает.</li>
-              <li>Когда хотите купить аккаунты, обязательно обращайтесь в техподдержку.</li>
-              <li>И админ добавит вас с владельцем аккаунта в отдельную Telegram группу, где вы можете договориться с продавцом о покупке, и админ тоже там будет.</li>
-              <li>И после вашего согласия с двух сторон админ получит все данные об аккаунте и скинет покупателю — после того как покупатель получит данные и изменит все данные, админ после согласия покупателя скинет все деньги продавцу.</li>
-            </ol>
-          </div>
+          <div class="tabs-bar" id="acc-game-category-tabs" style="margin-top:0;margin-bottom:0.75rem;"></div>
         </section>
       </div>
 
@@ -6225,9 +6082,9 @@
     function renderAccGameFilterTabs() {
       const bar = document.getElementById('acc-game-category-tabs');
       if (!bar) return;
-      // Telegram Stars остаётся в общем каталоге, но не участвует в продаже аккаунтов.
-      const accountGames = asArray(state.games).filter(g => String(g.id || '').toLowerCase() !== 'tgstars');
-      const tabs = [{ id: 'ALL', name: 'Все игры' }, ...accountGames.map(g => ({ id: g.id, name: g.name }))];
+      // На первом этапе оставляем только названия двух игр.
+      const accountGames = asArray(state.games).filter(g => ['pubg', 'ff'].includes(String(g.id || '').toLowerCase()));
+      const tabs = accountGames.map(g => ({ id: g.id, name: g.name }));
       bar.innerHTML = tabs.map(t => `
         <button type="button" class="tab-btn ${selectedAccGameFilter === t.id ? 'active' : ''}" onclick="setAccGameFilter('${escapeHtml(t.id)}')">${escapeHtml(t.name)}</button>
       `).join('');
