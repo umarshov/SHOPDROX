@@ -2767,15 +2767,87 @@
       <div class="sub-view" id="view-ACCOUNTS">
         <section class="section-box">
           <div class="section-top">
-            <div class="section-heading">Продажа аккаунтов</div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" class="btn-ghost" id="admin-all-acc-chats-btn" style="display:none;" onclick="openAdminAccountsChatHub()">
-                💬 Чат <span id="admin-acc-chats-count-badge">0</span>
-              </button>
+            <div><div class="section-heading">Маркет аккаунтов</div><div class="sdx-community-subtitle">Продажа и аренда игровых аккаунтов через гаранта</div></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost" id="admin-all-acc-chats-btn" style="display:none;" onclick="openAdminAccountsChatHub()">💬 Чат <span id="admin-acc-chats-count-badge">0</span></button>
               <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
             </div>
           </div>
           <div class="tabs-bar" id="acc-game-category-tabs" style="margin-top:0;margin-bottom:0.75rem;"></div>
+          <div class="section-box" style="margin-top:12px;background:rgba(255,255,255,.025);">
+            <div class="section-heading" style="font-size:1rem;">Фильтры объявлений</div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-flt-sale-type">Тип предложения</label><select id="acc-flt-sale-type" class="input-dark" onchange="renderAccountsList()"><option value="">Продажа и аренда</option><option>Продажа</option><option>Аренда</option></select></div>
+              <div><label class="label-dark" for="acc-flt-platform">Платформа</label><select id="acc-flt-platform" class="input-dark" onchange="renderAccountsList()"><option value="">Все платформы</option><option>Android</option><option>iOS</option><option>Android / iOS</option><option>PC</option><option>PlayStation</option><option>Xbox</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-flt-price-min">Цена от (TJS)</label><input id="acc-flt-price-min" class="input-dark" type="number" min="0" placeholder="Минимум" oninput="renderAccountsList()"></div>
+              <div><label class="label-dark" for="acc-flt-price-max">Цена до (TJS)</label><input id="acc-flt-price-max" class="input-dark" type="number" min="0" placeholder="Максимум" oninput="renderAccountsList()"></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-flt-game-sel-1">Категория / Premium</label><select id="acc-flt-game-sel-1" class="input-dark" onchange="renderAccountsList()"><option value="">Все категории</option></select></div>
+              <div><label class="label-dark" for="acc-flt-game-sel-2">Предметы / коллекция</label><select id="acc-flt-game-sel-2" class="input-dark" onchange="renderAccountsList()"><option value="">Все предметы</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-flt-game-sel-3">Ранг / уровень</label><select id="acc-flt-game-sel-3" class="input-dark" onchange="renderAccountsList()"><option value="">Все ранги</option></select></div>
+              <div><label class="label-dark" for="acc-flt-lvl-min">Минимальный уровень</label><input id="acc-flt-lvl-min" class="input-dark" type="number" min="0" placeholder="Например, 30" oninput="renderAccountsList()"></div>
+            </div>
+            <div id="acc-bind-filter-bar" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="acc-bind-chip" onclick="toggleAccBindFilter('Google')">Google</button>
+              <button type="button" class="acc-bind-chip" onclick="toggleAccBindFilter('Facebook')">Facebook</button>
+              <button type="button" class="acc-bind-chip" onclick="toggleAccBindFilter('Apple')">Apple</button>
+              <button type="button" class="acc-bind-chip" onclick="toggleAccBindFilter('VK')">VK</button>
+              <button type="button" class="acc-bind-chip" onclick="toggleAccBindFilter('Гостевой')">Гостевой</button>
+            </div>
+            <button type="button" class="btn-ghost" style="margin-top:10px;" onclick="resetAccFilters()">Сбросить фильтры</button>
+          </div>
+          <div id="acc-publish-auth-hint" class="empty-msg" style="margin:12px 0;">Войдите через Google, чтобы выставить свой аккаунт на продажу или аренду.</div>
+          <form id="acc-publish-form" class="section-box" style="display:none;margin-top:12px;" onsubmit="addAccountListing(event)">
+            <div class="section-heading">＋ Выставить игровой аккаунт</div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-game">Игра</label><select id="acc-game" class="input-dark" required onchange="syncAccFormByGame()"></select></div>
+              <div><label class="label-dark" for="acc-sale-type">Тип предложения</label><select id="acc-sale-type" class="input-dark" required><option value="Продажа">Продажа</option><option value="Аренда">Аренда</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-platform">Платформа</label><select id="acc-platform" class="input-dark"><option value="">Не указана</option></select></div>
+              <div><label class="label-dark" for="acc-level">Уровень аккаунта</label><input id="acc-level" class="input-dark" maxlength="40" placeholder="Укажите уровень" required></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-pub-rank">Ранг / звание</label><select id="acc-pub-rank" class="input-dark"><option value="">Не указан</option></select></div>
+              <div><label class="label-dark" for="acc-prime">Premium / Pass</label><select id="acc-prime" class="input-dark"><option value="">Не указано</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-pub-filter-1">Категория / Premium-категория</label><select id="acc-pub-filter-1" class="input-dark"><option value="">Не выбрано</option></select></div>
+              <div><label class="label-dark" for="acc-pub-filter-2">Предметы / коллекция</label><select id="acc-pub-filter-2" class="input-dark"><option value="">Не выбрано</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-mythics">Мифики / редкие предметы</label><select id="acc-mythics" class="input-dark"><option value="">Не указано</option></select></div>
+              <div><label class="label-dark" for="acc-weapons">Прокачка оружия</label><select id="acc-weapons" class="input-dark"><option value="">Не указано</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-killchat">Киллчат / эффекты</label><input id="acc-killchat" class="input-dark" maxlength="100" placeholder="Количество или описание"></div>
+              <div><label class="label-dark" for="acc-cars">Спорткары / транспорт</label><input id="acc-cars" class="input-dark" maxlength="100" placeholder="Количество или описание"></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-pub-extra1" id="acc-pub-extra1-label">Дополнительная характеристика</label><input id="acc-pub-extra1" class="input-dark" maxlength="100" placeholder="Укажите значение"></div>
+              <div><label class="label-dark" for="acc-pub-extra2" id="acc-pub-extra2-label">Дополнительная характеристика</label><input id="acc-pub-extra2" class="input-dark" maxlength="100" placeholder="Укажите значение"></div>
+            </div>
+            <div style="margin:10px 0;"><div class="label-dark">Привязки аккаунта</div><label><input class="acc-pub-bind" type="checkbox" value="Google"> Google</label>　<label><input class="acc-pub-bind" type="checkbox" value="Facebook"> Facebook</label>　<label><input class="acc-pub-bind" type="checkbox" value="Apple"> Apple</label>　<label><input class="acc-pub-bind" type="checkbox" value="VK"> VK</label>　<label><input class="acc-pub-bind" type="checkbox" value="Гостевой"> Гостевой</label></div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-short-ru">Короткое описание</label><input id="acc-short-ru" class="input-dark" maxlength="120" placeholder="Главные преимущества аккаунта" required></div>
+              <div><label class="label-dark" for="acc-price">Цена (TJS)</label><input id="acc-price" class="input-dark" type="number" min="1" step="0.01" placeholder="Например, 250" required></div>
+            </div>
+            <div><label class="label-dark" for="acc-desc-ru">Подробное описание</label><textarea id="acc-desc-ru" class="input-dark" rows="4" maxlength="2000" placeholder="Подробно расскажите о состоянии и содержимом аккаунта"></textarea></div>
+            <div><label class="label-dark" for="acc-buyer-info">Сообщение покупателю после оплаты</label><textarea id="acc-buyer-info" class="input-dark" rows="2" maxlength="700" placeholder="Информация, которую покупатель увидит после подтверждения сделки гарантом"></textarea></div>
+            <div style="margin-top:10px;"><label class="label-dark" for="acc-img">Главное фото — ссылка</label><input id="acc-img" class="input-dark" type="url" placeholder="https://..."></div>
+            <div style="margin-top:10px;"><label class="label-dark" for="acc-extra-photo-input">Дополнительные фото — ссылки</label><input id="acc-extra-photo-input" class="input-dark" type="url" placeholder="https://..."><button type="button" class="btn-ghost" onclick="addAccPhotoUrl()">Добавить фото по ссылке</button><div id="acc-extra-photos-grid"></div></div>
+            <div style="margin-top:10px;"><label class="label-dark" for="acc-photo-files">Или загрузить скриншоты из галереи</label><input id="acc-photo-files" class="input-dark" type="file" accept="image/*" multiple onchange="handleAccPhotosUpload(event)"><div id="acc-photo-upload-status" class="sdx-community-subtitle"></div></div>
+            <label class="consent-check-row" style="margin-top:12px;"><input type="checkbox" id="acc-consent-chk" required><span>Подтверждаю, что аккаунт принадлежит мне или у меня есть разрешение на его продажу / аренду. Согласен на проверку сделки гарантом.</span></label>
+            <button type="submit" class="btn-red" style="margin-top:12px;">Опубликовать объявление</button>
+            <div id="acc-publish-status" class="sdx-community-subtitle" style="margin-top:8px;"></div>
+          </form>
+          <div class="section-heading" style="margin-top:16px;">Объявления</div>
+          <div id="accounts-list" class="cards-grid-2"></div>
         </section>
       </div>
 
@@ -3400,6 +3472,32 @@
         console.error('Account video upload failed:', error);
         if (status) status.textContent = 'Не удалось загрузить видео. Проверьте Firebase Storage и правила доступа.';
       }
+    };
+    window.handleAccPhotosUpload = async (event) => {
+      const files=Array.from(event.target.files || []).filter(file => file.type.startsWith('image/')).slice(0,8);
+      const status=document.getElementById('acc-photo-upload-status');
+      if(!files.length) return;
+      if(!auth.currentUser) { if(status) status.textContent='Сначала войдите через Google.'; event.target.value=''; return; }
+      try {
+        if(status) status.textContent='Загружаем скриншоты...';
+        const grid=document.getElementById('acc-extra-photos-grid');
+        for(const file of files) {
+          if(file.size>8*1024*1024) { if(status) status.textContent='Файл '+file.name+' больше 8 МБ — пропущен.'; continue; }
+          const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+          const target=storageRef(storage,'account-photos/'+auth.currentUser.uid+'/'+Date.now()+'-'+safeName);
+          const uploaded=await uploadBytes(target,file,{contentType:file.type});
+          const url=await getDownloadURL(uploaded.ref);
+          const row=document.createElement('div'); row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='6px';
+          const field=document.createElement('input'); field.type='url'; field.className='input-dark acc-extra-img'; field.value=url; field.readOnly=true;
+          const remove=document.createElement('button'); remove.type='button'; remove.className='btn-ghost'; remove.textContent='Убрать'; remove.onclick=()=>row.remove();
+          row.append(field,remove); if(grid) grid.appendChild(row);
+        }
+        if(status) status.textContent='Скриншоты загружены.';
+      } catch(error) {
+        console.error('Account photo upload failed:',error);
+        if(status) status.textContent='Не удалось загрузить фото. Проверьте Firebase Storage Rules.';
+      }
+      event.target.value='';
     };
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
@@ -4181,8 +4279,13 @@
               galleryProfiles: val && val.galleryProfiles || {},
               galleryLikes: val && val.galleryLikes || {},
               galleryComments: val && val.galleryComments || {},
-              presence: val && val.presence || {}
+              presence: val && val.presence || {},
+              accountListings: val && val.accountListings || {}
             };
+            const publicListings=Object.values(publicCommunitySnapshot.accountListings || {}).flatMap(bucket=>Object.values(bucket || {})).filter(Boolean);
+            const mergedListings=new Map(asArray(state.accounts).map(item=>[String(item.id),item]));
+            publicListings.forEach(item=>{ if(item && item.id && !state.deletedAccountIds.includes(String(item.id))) mergedListings.set(String(item.id),item); });
+            state.accounts=Array.from(mergedListings.values());
             applyPublicCommunitySnapshot();
             renderCommunityGallery();
             renderCommunityProfile();
@@ -6084,7 +6187,7 @@
       if (!bar) return;
       // В разделе продажи аккаунтов скрываем Steam и Telegram Stars.
       const tabs = asArray(state.games)
-        .filter(g => !['steam', 'tgstars'].includes(String(g.id || '').toLowerCase()))
+        .filter(g => !['tgstars'].includes(String(g.id || '').toLowerCase()))
         .map(g => ({ id: g.id, name: g.name }));
       bar.innerHTML = tabs.map(t => `
         <button type="button" class="tab-btn ${selectedAccGameFilter === t.id ? 'active' : ''}" onclick="setAccGameFilter('${escapeHtml(t.id)}')">${escapeHtml(t.name)}</button>
@@ -6095,7 +6198,7 @@
       selectedAccGameFilter = id;
       renderAccGameFilterTabs();
       syncAccFilterSelectsByGame();
-      if (isAdminSession()) {
+      if (state.googleUser && state.googleUser.email) {
         const accGameSel = document.getElementById('acc-game');
         if (accGameSel && id !== 'ALL') accGameSel.value = id;
         syncAccFormByGame();
@@ -6105,7 +6208,13 @@
 
     function addAccountListing(e) {
       e.preventDefault();
-      if (!isAdminSession()) return;
+      const seller = state.googleUser && state.googleUser.email;
+      if (!seller || !hasFirebaseAuthUser()) {
+        const hint = document.getElementById('acc-publish-status');
+        if (hint) hint.textContent = 'Сначала войдите через Google.';
+        openGoogleModal();
+        return;
+      }
       const consent = document.getElementById('acc-consent-chk');
       if (consent && !consent.checked) return;
       const gameId = document.getElementById('acc-game')?.value || 'pubg';
@@ -6139,7 +6248,7 @@
         .map(el => el.value.trim())
         .filter(Boolean);
       const photos = [mainImg, ...extraImgs].filter(Boolean);
-      if (!level || !price || !photos.length || !shortDescRu || !shortDescEn) return;
+      if (!level || !price || !photos.length || !shortDescRu) { const st=document.getElementById('acc-publish-status'); if(st) st.textContent='Заполните уровень, цену, короткое описание и добавьте хотя бы одно фото.'; return; }
       const desc = [descRu, descEn ? 'English: ' + descEn : ''].filter(Boolean).join('\n\n') || shortDescRu;
 
       const id = 'acc_' + Date.now();
@@ -6166,13 +6275,35 @@
         descEn,
         buyerInfo,
         desc,
-        sellerEmail: (state.googleUser && state.googleUser.email) || ADMIN_GOOGLE_EMAIL
+        sellerEmail: seller,
+        sellerUid: (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '',
+        status: 'pending_guarantor',
+        createdAt: Date.now()
       });
+      const published = state.accounts[0];
+      const uid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
+      const statusEl = document.getElementById('acc-publish-status');
+      if (uid && typeof window.__FIREBASE_PUBLIC_SET__ === 'function') {
+        window.__FIREBASE_PUBLIC_SET__('accountListings/' + uid + '/' + id, published).then(() => { if(statusEl) statusEl.textContent='Объявление отправлено. Оно ожидает проверки гарантом.'; }).catch(err => { console.error('Account listing publish failed:',err); if(statusEl) statusEl.textContent='Firebase отклонил публикацию. Проверьте правила доступа к publicCommunity/accountListings.'; });
+      } else if (statusEl) statusEl.textContent='Объявление сохранено только в этом браузере: Firebase не подключён.';
       e.target.reset();
+      const photoGrid=document.getElementById('acc-extra-photos-grid'); if(photoGrid) photoGrid.innerHTML='';
       syncAccFormByGame();
       saveState();
       renderStats();
       renderAccountsList();
+    }
+
+    function addAccPhotoUrl() {
+      const input=document.getElementById('acc-extra-photo-input');
+      const value=String(input && input.value || '').trim();
+      if(!value) return;
+      const grid=document.getElementById('acc-extra-photos-grid');
+      if(!grid) return;
+      const row=document.createElement('div'); row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='6px';
+      const field=document.createElement('input'); field.type='url'; field.className='input-dark acc-extra-img'; field.value=value; field.readOnly=true;
+      const remove=document.createElement('button'); remove.type='button'; remove.className='btn-ghost'; remove.textContent='Убрать'; remove.onclick=()=>row.remove();
+      row.append(field,remove); grid.appendChild(row); input.value='';
     }
 
     function deleteAccountListing(accId) {
@@ -6501,7 +6632,8 @@
 
     function renderAccountsList() {
       const pubForm = document.getElementById('acc-publish-form');
-      if (pubForm) pubForm.style.display = isAdminSession() ? 'block' : 'none';
+      if (pubForm) pubForm.style.display = state.googleUser && state.googleUser.email ? 'block' : 'none';
+      const authHint=document.getElementById('acc-publish-auth-hint'); if(authHint) authHint.style.display = state.googleUser && state.googleUser.email ? 'none' : 'block';
       updateAdminAccChatsBadge();
       const box = document.getElementById('accounts-list');
       if (!box) return;
@@ -6525,7 +6657,11 @@
           const binds = Array.isArray(a.binds) ? a.binds : [];
           if (!binds.includes(selectedAccBindFilter)) return false;
         }
-        const combinedMeta = `${a.extra1 || ''} ${a.extra2 || ''} ${a.desc || ''}`.toLowerCase();
+        const saleTypeFilter=document.getElementById('acc-flt-sale-type')?.value || '';
+        const platformFilter=document.getElementById('acc-flt-platform')?.value || '';
+        if (saleTypeFilter && String(a.saleType || 'Продажа') !== saleTypeFilter) return false;
+        if (platformFilter && String(a.platform || '') !== platformFilter) return false;
+        const combinedMeta = `${a.extra1 || ''} ${a.extra2 || ''} ${a.desc || ''} ${a.mythics || ''} ${a.weapons || ''} ${a.killchat || ''} ${a.cars || ''} ${a.prime || ''} ${a.rank || ''} ${a.platform || ''}`.toLowerCase();
         const savedTags = Array.isArray(a.filterTags) ? a.filterTags.map(v => String(v).toLowerCase()) : [];
         const selectedOptions = [s1Val, s2Val, s3Val].filter(v =>
           v && !v.startsWith('Все') && !v.startsWith('Выберите игру')
