@@ -2812,7 +2812,11 @@
           </div>
 
           <form onsubmit="addAccountListing(event)" class="admin-panel-box" id="acc-publish-form" style="display:none;">
-            <div style="font-weight:800; margin-bottom:8px;">+ Выложить аккаунт на продажу</div>
+            <div style="font-weight:800; margin-bottom:8px;">+ Добавление предложения · SHOPDROX</div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-sale-type">Тип предложения</label><select id="acc-sale-type" class="input-dark"><option value="Продажа">Продажа</option><option value="Аренда">Аренда</option></select></div>
+              <div><label class="label-dark" for="acc-platform">Платформа</label><select id="acc-platform" class="input-dark"><option value="">Не указана</option><option>Android</option><option>iOS</option><option>PC</option><option>Android / iOS</option></select></div>
+            </div>
             <div class="form-row-2">
               <div><label class="label-dark" for="acc-game">Игра</label><select id="acc-game" class="input-dark" onchange="syncAccFormByGame()"></select></div>
               <div><label class="label-dark" for="acc-level">Уровень / звание</label><input type="number" id="acc-level" class="input-dark" min="0" placeholder="Например: 65" required></div>
@@ -2832,6 +2836,18 @@
             <div style="margin-bottom:9px;">
               <label class="label-dark" for="acc-pub-filter-3">Ранг для поиска</label>
               <select id="acc-pub-filter-3" class="input-dark"></select>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-mythics">Мифические / редкие скины</label><select id="acc-mythics" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option><option>Большая коллекция</option></select></div>
+              <div><label class="label-dark" for="acc-weapons">Прокачанные оружия / Evo</label><select id="acc-weapons" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>1 оружие</option><option>2–3 оружия</option><option>4+ оружия</option><option>Максимальная прокачка</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-killchat">Киллчат / эффекты</label><select id="acc-killchat" class="input-dark"><option value="">Не указано</option><option>Есть</option><option>Нет</option></select></div>
+              <div><label class="label-dark" for="acc-cars">Спорткары / редкий транспорт</label><select id="acc-cars" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>1</option><option>2–3</option><option>4+</option><option>Коллекция</option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-prime">Prime / Pass / подписка</label><select id="acc-prime" class="input-dark"><option value="">Не указано</option><option>Нет</option><option>Prime</option><option>Prime Plus</option><option>Royale Pass</option><option>Elite Pass</option><option>Другое — указано в описании</option></select></div>
+              <div><label class="label-dark" for="acc-pub-rank">Ранг</label><select id="acc-pub-rank" class="input-dark"></select></div>
             </div>
             <div style="margin-bottom:9px;">
               <label class="label-dark">Привязки аккаунта</label>
@@ -2863,9 +2879,17 @@
                 <input type="url" class="input-dark acc-extra-img" placeholder="Фото 15 (URL)">
               </div>
             </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-short-ru">Краткое описание · Русский</label><input id="acc-short-ru" class="input-dark" maxlength="120" placeholder="Например: 8 мификов · Ас · 3 Evo" required></div>
+              <div><label class="label-dark" for="acc-short-en">Short description · English</label><input id="acc-short-en" class="input-dark" maxlength="120" placeholder="Example: 8 mythics · Ace · 3 Evo" required></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="label-dark" for="acc-desc-ru">Подробное описание · Русский</label><textarea id="acc-desc-ru" rows="4" class="input-dark" placeholder="Состав аккаунта, уровень, ранг, особенности и условия передачи..."></textarea></div>
+              <div><label class="label-dark" for="acc-desc-en">Detailed description · English</label><textarea id="acc-desc-en" rows="4" class="input-dark" placeholder="Account contents, level, rank, features and transfer terms..."></textarea></div>
+            </div>
             <div style="margin-bottom:9px;">
-              <label class="label-dark" for="acc-desc">Описание аккаунта</label>
-              <textarea id="acc-desc" rows="2" class="input-dark" placeholder="Скины, привязки, условия передачи..." required></textarea>
+              <label class="label-dark" for="acc-buyer-info">Информация покупателю после оплаты</label>
+              <textarea id="acc-buyer-info" rows="3" class="input-dark" placeholder="Инструкция по получению товара..."></textarea>
             </div>
             <label class="consent-check-row">
               <input type="checkbox" id="acc-consent-chk" required>
@@ -3297,6 +3321,7 @@
             <div style="padding:0.65rem 0.7rem;">
               <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:4px;">Описание</div>
               <div id="acc-modal-desc" style="font-size:0.84rem; white-space:pre-line;">—</div>
+              <div id="acc-modal-delivery" style="font-size:0.82rem; white-space:pre-line; margin-top:10px; color:#86efac;"></div>
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -6102,6 +6127,11 @@
     function syncAccFormByGame() {
       const gid = document.getElementById('acc-game')?.value || (selectedAccGameFilter !== 'ALL' ? selectedAccGameFilter : 'pubg');
       const spec = getAccountSpecForGame(gid);
+      const rankEl = document.getElementById('acc-pub-rank');
+      if (rankEl) {
+        const rankChoices = (spec.sel3Options || []).filter(v => !String(v).startsWith('Все') && !String(v).startsWith('Выберите'));
+        rankEl.innerHTML = '<option value="">Не указан</option>' + rankChoices.map(v => '<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join('');
+      }
       const l1 = document.getElementById('acc-pub-extra1-label');
       const i1 = document.getElementById('acc-pub-extra1');
       const l2 = document.getElementById('acc-pub-extra2-label');
@@ -6205,12 +6235,28 @@
       const filterTags = ['acc-pub-filter-1', 'acc-pub-filter-2', 'acc-pub-filter-3']
         .map(id => (document.getElementById(id)?.value || '').trim()).filter(Boolean);
       const binds = Array.from(document.querySelectorAll('#acc-publish-form .acc-pub-bind:checked')).map(c => c.value);
-      const desc = (document.getElementById('acc-desc')?.value || '').trim();
+      const shortDescRu = (document.getElementById('acc-short-ru')?.value || '').trim();
+      const shortDescEn = (document.getElementById('acc-short-en')?.value || '').trim();
+      const descRu = (document.getElementById('acc-desc-ru')?.value || '').trim();
+      const descEn = (document.getElementById('acc-desc-en')?.value || '').trim();
+      const buyerInfo = (document.getElementById('acc-buyer-info')?.value || '').trim();
+      const saleType = document.getElementById('acc-sale-type')?.value || 'Продажа';
+      const platform = document.getElementById('acc-platform')?.value || '';
+      const accountMeta = {
+        saleType, platform,
+        mythics: document.getElementById('acc-mythics')?.value || '',
+        weapons: document.getElementById('acc-weapons')?.value || '',
+        killchat: document.getElementById('acc-killchat')?.value || '',
+        cars: document.getElementById('acc-cars')?.value || '',
+        prime: document.getElementById('acc-prime')?.value || '',
+        rank: document.getElementById('acc-pub-rank')?.value || ''
+      };
       const extraImgs = Array.from(document.querySelectorAll('#acc-extra-photos-grid .acc-extra-img'))
         .map(el => el.value.trim())
         .filter(Boolean);
       const photos = [mainImg, ...extraImgs].filter(Boolean);
-      if (!level || !price || !photos.length || !desc) return;
+      if (!level || !price || !photos.length || !shortDescRu || !shortDescEn) return;
+      const desc = [descRu, descEn ? 'English: ' + descEn : ''].filter(Boolean).join('\n\n') || shortDescRu;
 
       const id = 'acc_' + Date.now();
       state.deletedAccountIds = asArray(state.deletedAccountIds).filter(x => String(x) !== id);
@@ -6224,10 +6270,16 @@
         priceNum: parsePriceNumber(price),
         extra1,
         extra2,
+        ...accountMeta,
         filterTags,
         binds,
         img: photos[0],
         photos,
+        shortDescRu,
+        shortDescEn,
+        descRu,
+        descEn,
+        buyerInfo,
         desc,
         sellerEmail: (state.googleUser && state.googleUser.email) || ADMIN_GOOGLE_EMAIL
       });
@@ -6269,13 +6321,23 @@
       }
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const bindsList = Array.isArray(acc.binds) && acc.binds.length ? acc.binds.join(', ') : 'Уточняется в чате';
-      const extrasList = [acc.extra1, acc.extra2].filter(Boolean).join(' · ') || 'По описанию';
+      const extrasList = [
+        acc.platform ? 'Платформа: ' + acc.platform : '',
+        acc.rank ? 'Ранг: ' + acc.rank : '',
+        acc.mythics ? 'Мифики: ' + acc.mythics : '',
+        acc.weapons ? 'Evo / оружие: ' + acc.weapons : '',
+        acc.killchat ? 'Киллчат: ' + acc.killchat : '',
+        acc.cars ? 'Спорткары: ' + acc.cars : '',
+        acc.prime ? 'Prime / Pass: ' + acc.prime : '',
+        acc.extra1, acc.extra2
+      ].filter(Boolean).join(' · ') || 'По описанию';
       setTxt('acc-modal-game', acc.gameName);
       setTxt('acc-modal-level', acc.level);
       setTxt('acc-modal-price', acc.price);
       setTxt('acc-modal-binds', bindsList);
       setTxt('acc-modal-extras', extrasList);
-      setTxt('acc-modal-desc', acc.desc);
+      setTxt('acc-modal-desc', [acc.shortDescRu, acc.descRu || acc.desc, acc.shortDescEn ? '\n\nEnglish: ' + acc.shortDescEn : '', acc.descEn ? '\n' + acc.descEn : ''].filter(Boolean).join(''));
+      setTxt('acc-modal-delivery', acc.buyerInfo ? 'Информация после оплаты: ' + acc.buyerInfo : '');
       const buyBtn = document.getElementById('acc-modal-buy-btn');
       if (buyBtn) buyBtn.onclick = () => { closeAccDetailModal(); openAccountCheckout(acc.id); };
       const chatBtn = document.getElementById('acc-detail-open-chat-btn');
@@ -6594,8 +6656,10 @@
           <div class="market-card">
             <img class="acc-main-thumb" src="${escapeHtml(photos[0] || a.img)}" alt="Фото аккаунта ${escapeHtml(a.gameName)}" onclick="openAccDetailModal('${escapeHtml(a.id)}', 0)" style="cursor:pointer;">
             ${photos.length > 1 ? `<div class="acc-thumbs-strip">${photos.slice(0, 6).map((src, i) => `<img src="${escapeHtml(src)}" alt="Фото ${i + 1}" onclick="openAccDetailModal('${escapeHtml(a.id)}', ${i})" style="cursor:pointer;">`).join('')}</div>` : ''}
-            <div style="font-size:0.74rem; color:#86efac; font-weight:700;">${escapeHtml(a.gameName)} · Уровень: ${escapeHtml(a.level)}</div>
+            <div style="font-size:0.74rem; color:#86efac; font-weight:700;">${escapeHtml(a.gameName)} · ${escapeHtml(a.saleType || 'Продажа')} · Уровень: ${escapeHtml(a.level)}</div>
+            ${a.rank ? '<div style="font-size:0.76rem;color:#fbbf24;">Ранг: '+escapeHtml(a.rank)+'</div>' : ''}
             <div class="item-price">${escapeHtml(a.price)}</div>
+            ${a.shortDescRu || a.shortDescEn ? '<div style="font-size:0.82rem;font-weight:700;">'+escapeHtml(a.shortDescRu || a.shortDescEn)+'</div>' : ''}
             ${binds ? `<div style="font-size:0.74rem; color:#93c5fd;">Привязки: ${escapeHtml(binds)}</div>` : ''}
             ${extras ? `<div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(extras)}</div>` : ''}
             <div style="font-size:0.8rem; color:var(--text-muted); white-space:pre-line;">${escapeHtml(a.desc)}</div>
