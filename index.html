@@ -2825,6 +2825,16 @@
               <div><label class="label-dark" for="acc-price">Цена (TJS)</label><input type="text" id="acc-price" class="input-dark" placeholder="Например: 180 TJS" required></div>
               <div><label class="label-dark" for="acc-img">Главное фото (URL)</label><input type="url" id="acc-img" class="input-dark" placeholder="https://..." required></div>
             </div>
+            <div style="margin:10px 0 14px;padding:12px;border:1px solid rgba(59,130,246,.28);border-radius:12px;background:rgba(15,23,42,.55);">
+              <div style="font-weight:800;margin-bottom:7px;">🎬 Видео аккаунта</div>
+              <label class="label-dark" for="acc-video-file">Загрузить видео с компьютера или телефона</label>
+              <input type="file" id="acc-video-file" class="input-dark" accept="video/*" onchange="handleAccVideoUpload(event)">
+              <div style="font-size:.72rem;color:#94a3b8;margin:5px 0 10px;">Поддерживаемые видеоформаты. Максимальный размер — 100 МБ.</div>
+              <label class="label-dark" for="acc-video-url-input">Или вставить ссылку на видео</label>
+              <input type="url" id="acc-video-url-input" class="input-dark" placeholder="https://... (прямая ссылка на видео)" oninput="document.getElementById('acc-video-url').value=this.value">
+              <input type="hidden" id="acc-video-url">
+              <div id="acc-video-upload-status" role="status" style="font-size:.78rem;color:#93c5fd;margin-top:7px;min-height:1.2em;">Видео необязательно. Оно появится в карточке предложения.</div>
+            </div>
             <div class="form-row-2">
               <div><label class="label-dark" id="acc-pub-extra1-label" for="acc-pub-extra1">Параметр игры #1</label><input type="text" id="acc-pub-extra1" class="input-dark" placeholder=""></div>
               <div><label class="label-dark" id="acc-pub-extra2-label" for="acc-pub-extra2">Параметр игры #2</label><input type="text" id="acc-pub-extra2" class="input-dark" placeholder=""></div>
@@ -3310,6 +3320,10 @@
         <div>
           <img id="acc-modal-main-img" class="acc-gallery-main" src="" alt="Фото аккаунта">
           <div id="acc-modal-thumbs" class="acc-thumbs-strip" style="margin-top:8px;"></div>
+          <div id="acc-modal-video-wrap" style="display:none;margin-top:12px;">
+            <div style="font-size:.8rem;font-weight:800;margin-bottom:6px;">🎬 Видео аккаунта</div>
+            <video id="acc-modal-video" controls playsinline preload="metadata" style="width:100%;max-height:340px;border-radius:12px;background:#000;"></video>
+          </div>
         </div>
         <div>
           <div style="background:rgba(6,9,16,0.94); border:1px solid rgba(59,130,246,0.28); border-radius:12px; overflow:hidden;">
@@ -3486,6 +3500,7 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyCIe5K3FrFi2AkyVCyGwRja0ZrehhmmWr0",
@@ -3501,6 +3516,34 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
+    const storage = getStorage(app);
+    window.handleAccVideoUpload = async (event) => {
+      const file = event.target.files && event.target.files[0];
+      const status = document.getElementById('acc-video-upload-status');
+      const hidden = document.getElementById('acc-video-url');
+      if (!file) return;
+      if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') {
+        if (status) status.textContent = 'Загрузка доступна только администратору.';
+        event.target.value = '';
+        return;
+      }
+      if (!file.type.startsWith('video/')) { if (status) status.textContent = 'Выберите видеофайл.'; event.target.value = ''; return; }
+      if (file.size > 100 * 1024 * 1024) { if (status) status.textContent = 'Максимальный размер видео — 100 МБ.'; event.target.value = ''; return; }
+      try {
+        if (status) status.textContent = 'Загружаем видео в хранилище…';
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const target = storageRef(storage, 'account-videos/' + auth.currentUser.uid + '/' + Date.now() + '-' + safeName);
+        const uploaded = await uploadBytes(target, file, { contentType: file.type });
+        const url = await getDownloadURL(uploaded.ref);
+        if (hidden) hidden.value = url;
+        const urlInput = document.getElementById('acc-video-url-input');
+        if (urlInput) urlInput.value = url;
+        if (status) status.textContent = 'Видео загружено и готово к публикации.';
+      } catch (error) {
+        console.error('Account video upload failed:', error);
+        if (status) status.textContent = 'Не удалось загрузить видео. Проверьте Firebase Storage и правила доступа.';
+      }
+    };
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
@@ -6212,6 +6255,7 @@
       const level = (document.getElementById('acc-level')?.value || '').trim();
       const price = (document.getElementById('acc-price')?.value || '').trim();
       const mainImg = (document.getElementById('acc-img')?.value || '').trim();
+      const videoUrl = (document.getElementById('acc-video-url')?.value || document.getElementById('acc-video-url-input')?.value || '').trim();
       const extra1 = (document.getElementById('acc-pub-extra1')?.value || '').trim();
       const extra2 = (document.getElementById('acc-pub-extra2')?.value || '').trim();
       const filterTags = ['acc-pub-filter-1', 'acc-pub-filter-2', 'acc-pub-filter-3', 'acc-pub-rank']
@@ -6257,6 +6301,7 @@
         binds,
         img: photos[0],
         photos,
+        videoUrl,
         shortDescRu,
         shortDescEn,
         descRu,
@@ -6301,6 +6346,12 @@
           <img src="${escapeHtml(src)}" alt="Превью ${i + 1}" style="cursor:pointer; border-color:${i === activeAccModalPhotoIdx ? '#86efac' : 'rgba(59, 130, 246, 0.35)'};" onclick="openAccDetailModal('${escapeHtml(acc.id)}', ${i})">
         `).join('');
       }
+      const videoWrap = document.getElementById('acc-modal-video-wrap');
+      const videoEl = document.getElementById('acc-modal-video');
+      if (videoWrap && videoEl) {
+        if (acc.videoUrl) { videoEl.src = acc.videoUrl; videoWrap.style.display = 'block'; }
+        else { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); videoWrap.style.display = 'none'; }
+      }
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const bindsList = Array.isArray(acc.binds) && acc.binds.length ? acc.binds.join(', ') : 'Уточняется в чате';
       const extrasList = [
@@ -6328,6 +6379,8 @@
 
     function closeAccDetailModal() {
       const m = document.getElementById('acc-detail-modal');
+      const videoEl = document.getElementById('acc-modal-video');
+      if (videoEl) videoEl.pause();
       if (m) m.classList.remove('open');
     }
 
