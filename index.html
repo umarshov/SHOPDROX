@@ -4284,7 +4284,7 @@
             };
             const publicListings=Object.values(publicCommunitySnapshot.accountListings || {}).flatMap(bucket=>Object.values(bucket || {})).filter(Boolean);
             const mergedListings=new Map(asArray(state.accounts).map(item=>[String(item.id),item]));
-            publicListings.forEach(item=>{ if(item && item.id && !state.deletedAccountIds.includes(String(item.id))) mergedListings.set(String(item.id),item); });
+            publicListings.forEach(item=>{ if(item && item.id && !asArray(state.deletedAccountIds).includes(String(item.id))) mergedListings.set(String(item.id),item); });
             state.accounts=Array.from(mergedListings.values());
             applyPublicCommunitySnapshot();
             renderCommunityGallery();
@@ -6275,7 +6275,7 @@
         descEn,
         buyerInfo,
         desc,
-        sellerEmail: seller,
+        sellerName: (state.googleUser && state.googleUser.name) || 'Продавец',
         sellerUid: (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '',
         status: 'pending_guarantor',
         createdAt: Date.now()
