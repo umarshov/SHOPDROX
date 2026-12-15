@@ -6082,9 +6082,8 @@
     function renderAccGameFilterTabs() {
       const bar = document.getElementById('acc-game-category-tabs');
       if (!bar) return;
-      // На первом этапе оставляем только названия двух игр.
-      const accountGames = asArray(state.games).filter(g => ['pubg', 'ff'].includes(String(g.id || '').toLowerCase()));
-      const tabs = accountGames.map(g => ({ id: g.id, name: g.name }));
+      // Показываем названия всех игр в разделе продажи аккаунтов.
+      const tabs = asArray(state.games).map(g => ({ id: g.id, name: g.name }));
       bar.innerHTML = tabs.map(t => `
         <button type="button" class="tab-btn ${selectedAccGameFilter === t.id ? 'active' : ''}" onclick="setAccGameFilter('${escapeHtml(t.id)}')">${escapeHtml(t.name)}</button>
       `).join('');
