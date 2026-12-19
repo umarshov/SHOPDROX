@@ -3451,12 +3451,12 @@
       const status = document.getElementById('acc-video-upload-status');
       const hidden = document.getElementById('acc-video-url');
       if (!file) return;
-      if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') {
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') {
         if (status) status.textContent = 'Загрузка доступна только администратору.';
         event.target.value = '';
         return;
       }
-      if (!file.type.startsWith('video/')) { if (status) status.textContent = 'Выберите видеофайл.'; event.target.value = ''; return; }
+      if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(String(file.type || '').toLowerCase())) { if (status) status.textContent = 'Разрешены только MP4, WebM и MOV.'; event.target.value = ''; return; }
       if (file.size > 100 * 1024 * 1024) { if (status) status.textContent = 'Максимальный размер видео — 100 МБ.'; event.target.value = ''; return; }
       try {
         if (status) status.textContent = 'Загружаем видео в хранилище…';
@@ -3474,9 +3474,15 @@
       }
     };
     window.handleAccPhotosUpload = async (event) => {
-      const files=Array.from(event.target.files || []).filter(file => file.type.startsWith('image/')).slice(0,8);
-      const status=document.getElementById('acc-photo-upload-status');
-      if(!files.length) return;
+      const selectedFiles = Array.from(event.target.files || []);
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      const files = selectedFiles.filter(file => allowedTypes.includes(String(file.type || '').toLowerCase())).slice(0, 8);
+      const status = document.getElementById('acc-photo-upload-status');
+      if (!files.length) {
+        if (status) status.textContent = 'Выберите JPG, PNG или WebP (до 8 файлов).';
+        event.target.value = '';
+        return;
+      }
       if(!auth.currentUser) { if(status) status.textContent='Сначала войдите через Google.'; event.target.value=''; return; }
       try {
         if(status) status.textContent='Загружаем скриншоты...';
@@ -3957,8 +3963,9 @@
     }
 
     function isAdminSession() {
-      const email = ((state.googleUser && state.googleUser.email) || '').trim().toLowerCase();
-      return Boolean(email && email === ADMIN_GOOGLE_EMAIL);
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const email = String((user && user.email) || '').trim().toLowerCase();
+      return Boolean(user && user.emailVerified === true && email === ADMIN_GOOGLE_EMAIL);
     }
 
     function hasFirebaseAuthUser() {
@@ -5458,9 +5465,9 @@
       const feed = document.getElementById('global-chat-feed');
       const hint = document.getElementById('global-chat-auth-hint');
       if (hint) {
-        hint.textContent = state.googleUser
+        hint.textContent = hasFirebaseAuthUser()
           ? `Вы пишете как: ${getGlobalChatSenderLabel()}`
-          : 'Можно написать как Гость или войти через Google';
+          : 'Войдите через Google, чтобы отправить сообщение';
       }
       if (!feed) return;
       const delSet = new Set(asArray(state.deletedGlobalChatIds).map(String));
@@ -5486,10 +5493,13 @@
       const inp = document.getElementById('global-chat-input');
       if (!inp) return;
       const txt = inp.value.trim();
+      if (!hasFirebaseAuthUser()) { alert('Войдите через Google, чтобы писать в общий чат.'); openGoogleModal(); return; }
       if (!txt || txt.length > 500) { if (txt.length > 500) alert('Сообщение не должно превышать 500 символов.'); return; }
       if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') { alert('Связь с Firebase ещё не готова. Обновите страницу.'); return; }
       const id = 'gmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const entry = { id, sender: String(getGlobalChatSenderLabel()).slice(0, 60), text: txt, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!authUser || !authUser.emailVerified) { alert('Требуется подтверждённый вход через Google.'); return; }
+      const entry = { id, ownerUid: authUser.uid, sender: String(getGlobalChatSenderLabel()).slice(0, 60), text: txt, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
       const submit = inp.form && inp.form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
       try {
@@ -6505,6 +6515,12 @@
     function handleAccModalPhotoFile(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(String(file.type || '').toLowerCase()) || file.size > 8 * 1024 * 1024) {
+        const lbl = document.getElementById('acc-chat-photo-label');
+        if (lbl) lbl.textContent = 'Разрешены JPG, PNG или WebP до 8 МБ.';
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         accChatUploadedPhoto = String(reader.result || '');
@@ -6742,8 +6758,9 @@
     }
 
     function resizeCommunityImage(file, maxSide, quality, maxBytes, callback) {
-      if (!file || !/^image\//i.test(file.type || '')) {
-        communitySetStatus('Выберите файл изображения.', true);
+      const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!file || !allowedImageTypes.includes(String(file.type || '').toLowerCase())) {
+        communitySetStatus('Разрешены только JPG, PNG и WebP.', true);
         return;
       }
       if (file.size > 12 * 1024 * 1024) {
@@ -6834,10 +6851,11 @@
       const btn = document.getElementById('sdx-publish-post-btn');
       if (btn) btn.disabled = true;
       const id = 'gallery_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const ownerUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
       const post = {
         id,
-        ownerKey: communityUserKey(),
-        ownerUid: (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '',
+        ownerKey: ownerUid,
+        ownerUid,
         author: communityDisplayName(),
         title: String(document.getElementById('sdx-post-title')?.value || '').trim().slice(0, 70),
         caption: String(document.getElementById('sdx-post-caption')?.value || '').trim().slice(0, 240),
@@ -7057,13 +7075,16 @@
       e.preventDefault();
       const consent = document.getElementById('rev-consent-chk');
       if (consent && !consent.checked) return;
+      if (!hasFirebaseAuthUser()) { alert('Войдите через Google, чтобы оставить отзыв.'); openGoogleModal(); return; }
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!authUser || authUser.emailVerified !== true) { alert('Для отзыва нужен подтверждённый Google-аккаунт.'); return; }
       const rating = Math.max(1, Math.min(5, parseInt(document.getElementById('rev-rating')?.value || '5', 10) || 5));
       const text = (document.getElementById('rev-text')?.value || '').trim();
       if (!text || text.length > 1200) { alert('Отзыв должен содержать от 1 до 1200 символов.'); return; }
       if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') { alert('Связь с Firebase ещё не готова. Обновите страницу.'); return; }
       const author = (state.googleUser && (state.googleUser.name || state.googleUser.email)) || 'Гость';
       const id = 'rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const entry = { id, author: String(author).slice(0, 60), rating, text, date: new Date().toLocaleDateString('ru-RU'), createdAt: Date.now() };
+      const entry = { id, ownerUid: authUser.uid, author: String(author).slice(0, 60), rating, text, date: new Date().toLocaleDateString('ru-RU'), createdAt: Date.now() };
       const submit = e.submitter;
       if (submit) submit.disabled = true;
       try {
@@ -7548,6 +7569,12 @@
     function handleAdFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (!isAdminSession()) { e.target.value = ''; return; }
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(String(file.type || '').toLowerCase()) || file.size > 5 * 1024 * 1024) {
+        alert('Для рекламы выберите JPG, PNG или WebP размером до 5 МБ.');
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         uploadedAdDataUrl = String(reader.result || '');
