@@ -1,0 +1,16 @@
+# Dependencies and Firebase local state
+node_modules/
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+*-firebase-adminsdk-*.json
+.google-credentials/
+.runtimeconfig.json
