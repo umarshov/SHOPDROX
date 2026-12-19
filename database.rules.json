@@ -172,7 +172,7 @@
       },
       "presence": {
         "$session": {
-          ".write": "!newData.exists() || (newData.hasChildren(['lastSeen', 'name']) && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 60000 && newData.child('lastSeen').val() >= now - 60000 && newData.child('name').isString() && newData.child('name').val().length <= 48)",
+          ".write": "!newData.exists() || (newData.hasChildren(['lastSeen', 'name']) && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 60000 && newData.child('lastSeen').val() >= now - 60000 && newData.child('name').isString() && newData.child('name').val().length <= 48 && (auth == null ? newData.child('name').val() === 'Гость' : auth.token.email_verified === true))",
           "lastSeen": {
             ".validate": "newData.isNumber()"
           },
