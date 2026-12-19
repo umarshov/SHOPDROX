@@ -4030,9 +4030,25 @@
       };
     }
 
+    let adminTokenRefreshAt = 0;
+    let adminTokenRefreshPromise = null;
+
+    function refreshAdminTokenIfNeeded(user) {
+      if (!user || typeof user.getIdToken !== 'function') return Promise.reject(new Error('Firebase admin session is unavailable.'));
+      if (Date.now() - adminTokenRefreshAt < 5 * 60 * 1000) return Promise.resolve();
+      if (adminTokenRefreshPromise) return adminTokenRefreshPromise;
+      adminTokenRefreshPromise = user.getIdToken(true)
+        .then(() => { adminTokenRefreshAt = Date.now(); })
+        .finally(() => { adminTokenRefreshPromise = null; });
+      return adminTokenRefreshPromise;
+    }
+
     function publishPublicCatalog() {
+      if (!isAdminSession()) return Promise.resolve(false);
       if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') return Promise.resolve(false);
-      return window.__FIREBASE_PUBLIC_SET__('catalog', buildPublicCatalogPayload())
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      return refreshAdminTokenIfNeeded(user)
+        .then(() => window.__FIREBASE_PUBLIC_SET__('catalog', buildPublicCatalogPayload()))
         .catch(error => { console.error('SHOPDROX public catalog publish failed:', error); return false; });
     }
 
