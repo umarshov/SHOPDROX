@@ -4332,6 +4332,16 @@
             if (val && val.catalog && typeof val.catalog === 'object') {
               mergeRemoteState(val.catalog);
             }
+            if (isAdminSession() && val && val.accountListings) {
+              Object.entries(val.accountListings).forEach(([uid, bucket]) => {
+                Object.entries(bucket || {}).forEach(([listingId, listing]) => {
+                  if (listing && Object.prototype.hasOwnProperty.call(listing, 'buyerInfo')) {
+                    window.__FIREBASE_PUBLIC_SET__('accountListings/' + uid + '/' + listingId, sanitizePublicAccountListing(listing))
+                      .catch(error => console.error('SHOPDROX public listing privacy cleanup failed:', error));
+                  }
+                });
+              });
+            }
             publicCommunitySnapshot = {
               reviews: Object.values((val && val.reviews) || {}).filter(Boolean),
               globalChat: Object.values((val && val.globalChat) || {}).filter(Boolean),
