@@ -3512,7 +3512,20 @@
     window.__FIREBASE_DB_REF__ = ref(db, 'siteState');
     window.__FIREBASE_SET_STATE__ = (payload) => set(ref(db, 'siteState'), payload);
     window.__FIREBASE_SET_SUBPATH__ = (subPath, payload) => set(ref(db, `siteState/${subPath}`), payload);
-    window.__FIREBASE_ON_VALUE__ = (cb) => onValue(ref(db, 'siteState'), cb);
+    window.__FIREBASE_ON_VALUE__ = (cb, onError) => {
+      let stopValue = null;
+      const stopAuth = onAuthStateChanged(auth, (user) => {
+        if (stopValue) { stopValue(); stopValue = null; }
+        const email = String((user && user.email) || '').trim().toLowerCase();
+        if (user && user.emailVerified === true && email === 'akhmedhalimov649@gmail.com') {
+          stopValue = onValue(ref(db, 'siteState'), cb, onError);
+        }
+      });
+      return () => {
+        stopAuth();
+        if (stopValue) stopValue();
+      };
+    };
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
     window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity'), cb, onError);
@@ -3994,6 +4007,35 @@
       return `${String(d.name || '').trim().toLowerCase()}__${String(d.gameId || 'ALL')}__${String(d.amount || '')}`;
     }
 
+    function sanitizePublicAccountListing(item) {
+      const copy = { ...(item || {}) };
+      delete copy.buyerInfo;
+      return copy;
+    }
+
+    function buildPublicCatalogPayload() {
+      return {
+        games: state.games,
+        catalogVersion: CATALOG_RESET_VERSION,
+        ads: state.ads,
+        accounts: asArray(state.accounts).map(sanitizePublicAccountListing),
+        donators: state.donators,
+        deletedAccountIds: state.deletedAccountIds,
+        deletedReviewIds: state.deletedReviewIds,
+        deletedDonatorKeys: state.deletedDonatorKeys,
+        deletedGlobalChatIds: state.deletedGlobalChatIds,
+        resetEpoch: Number(state.resetEpoch || 0),
+        tournaments: state.tournaments,
+        referrals: state.referrals
+      };
+    }
+
+    function publishPublicCatalog() {
+      if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') return Promise.resolve(false);
+      return window.__FIREBASE_PUBLIC_SET__('catalog', buildPublicCatalogPayload())
+        .catch(error => { console.error('SHOPDROX public catalog publish failed:', error); return false; });
+    }
+
     function buildSyncPayload() {
       return {
         games: state.games,
@@ -4082,6 +4124,7 @@
         writeSubpathToRtdb('walletBalance', payload.walletBalance).catch(error => {
           console.error('SHOPDROX Firebase sync failed:', error);
         });
+        publishPublicCatalog();
         return lastCatalogWritePromise;
       }
 
@@ -4189,6 +4232,9 @@
       if (Array.isArray(remote.accounts)) {
         state.accounts = remote.accounts.filter(a => a && !delAccSet.has(String(a.id)));
       }
+      if (!isAdminSession()) {
+        state.accounts = asArray(state.accounts).map(sanitizePublicAccountListing);
+      }
 
       if (Array.isArray(remote.reviews)) legacyReviewsSnapshot = remote.reviews.filter(Boolean);
 
@@ -4262,6 +4308,7 @@
           },
           games: mergeGamesWithDefaults(parsed.games)
         };
+        if (!isAdminSession()) state.accounts = asArray(state.accounts).map(sanitizePublicAccountListing);
       } catch (_) {}
     }
 
@@ -4271,7 +4318,10 @@
         try {
           window.__FIREBASE_ON_VALUE__((snap) => {
             const val = snap && typeof snap.val === 'function' ? snap.val() : null;
-            if (val) mergeRemoteState(val);
+            if (val) {
+              mergeRemoteState(val);
+              publishPublicCatalog();
+            }
           });
         } catch (error) { console.error('SHOPDROX siteState listener failed:', error); }
       }
@@ -4279,6 +4329,9 @@
         try {
           window.__FIREBASE_PUBLIC_ON_VALUE__((snap) => {
             const val = snap && typeof snap.val === 'function' ? snap.val() : {};
+            if (val && val.catalog && typeof val.catalog === 'object') {
+              mergeRemoteState(val.catalog);
+            }
             publicCommunitySnapshot = {
               reviews: Object.values((val && val.reviews) || {}).filter(Boolean),
               globalChat: Object.values((val && val.globalChat) || {}).filter(Boolean),
@@ -4289,7 +4342,7 @@
               presence: val && val.presence || {},
               accountListings: val && val.accountListings || {}
             };
-            const publicListings=Object.values(publicCommunitySnapshot.accountListings || {}).flatMap(bucket=>Object.values(bucket || {})).filter(Boolean);
+            const publicListings=Object.values(publicCommunitySnapshot.accountListings || {}).flatMap(bucket=>Object.values(bucket || {})).filter(Boolean).map(sanitizePublicAccountListing);
             const mergedListings=new Map(asArray(state.accounts).map(item=>[String(item.id),item]));
             publicListings.forEach(item=>{ if(item && item.id && !asArray(state.deletedAccountIds).includes(String(item.id))) mergedListings.set(String(item.id),item); });
             state.accounts=Array.from(mergedListings.values());
@@ -6291,10 +6344,11 @@
         createdAt: Date.now()
       });
       const published = state.accounts[0];
+      const publicListing = sanitizePublicAccountListing(published);
       const uid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
       const statusEl = document.getElementById('acc-publish-status');
       if (uid && typeof window.__FIREBASE_PUBLIC_SET__ === 'function') {
-        window.__FIREBASE_PUBLIC_SET__('accountListings/' + uid + '/' + id, published).then(() => { if(statusEl) statusEl.textContent='Объявление отправлено. Оно ожидает проверки гарантом.'; }).catch(err => { console.error('Account listing publish failed:',err); if(statusEl) statusEl.textContent='Firebase отклонил публикацию. Проверьте правила доступа к publicCommunity/accountListings.'; });
+        window.__FIREBASE_PUBLIC_SET__('accountListings/' + uid + '/' + id, publicListing).then(() => { if(statusEl) statusEl.textContent='Объявление отправлено. Оно ожидает проверки гарантом.'; }).catch(err => { console.error('Account listing publish failed:',err); if(statusEl) statusEl.textContent='Firebase отклонил публикацию. Проверьте правила доступа к publicCommunity/accountListings.'; });
       } else if (statusEl) statusEl.textContent='Объявление сохранено только в этом браузере: Firebase не подключён.';
       e.target.reset();
       const photoGrid=document.getElementById('acc-extra-photos-grid'); if(photoGrid) photoGrid.innerHTML='';
