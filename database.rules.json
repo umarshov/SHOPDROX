@@ -8,6 +8,12 @@
     },
     "publicCommunity": {
       ".read": true,
+      "galleryProfiles": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['ownerUid', 'name', 'avatar', 'updatedAt']) && newData.numChildren() === 4 && newData.child('ownerUid').isString() && newData.child('ownerUid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 48 && newData.child('avatar').isString() && newData.child('avatar').val().length > 20 && newData.child('avatar').val().length <= 250000 && newData.child('updatedAt').isNumber() && newData.child('updatedAt').val() > 0"
+        }
+      },
       "reviews": {
         "$id": {
           ".write": "(auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.exists())",
