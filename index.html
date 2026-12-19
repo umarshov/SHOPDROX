@@ -6798,7 +6798,9 @@
           renderCommunityProfile();
         } catch (error) {
           console.error('SHOPDROX community avatar failed:', error);
-          communitySetStatus('Не удалось сохранить аватарку. Проверьте правила Firebase Realtime Database.', true);
+          const errorCode = String((error && error.code) || 'unknown');
+          const errorMessage = String((error && error.message) || error || 'Unknown error').slice(0, 180);
+          communitySetStatus('Ошибка Firebase (' + errorCode + '): ' + errorMessage, true);
         }
       });
       event.target.value = '';
