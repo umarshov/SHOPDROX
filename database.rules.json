@@ -8,33 +8,177 @@
     },
     "publicCommunity": {
       ".read": true,
-      "galleryProfiles": {
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.hasChildren(['ownerUid', 'name', 'avatar', 'updatedAt']) && newData.numChildren() === 4 && newData.child('ownerUid').isString() && newData.child('ownerUid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 48 && newData.child('avatar').isString() && newData.child('avatar').val().length > 20 && newData.child('avatar').val().length <= 260000 && newData.child('updatedAt').isNumber() && newData.child('updatedAt').val() > 0"
-        }
-      },
       "reviews": {
         "$id": {
-          ".write": "(auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.exists())",
-          ".validate": "newData.hasChildren(['id', 'author', 'rating', 'text', 'date', 'createdAt']) && newData.numChildren() === 6",
-          "id": { ".validate": "newData.isString() && newData.val() === $id" },
-          "author": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
-          "rating": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
-          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200" },
-          "date": { ".validate": "newData.isString() && newData.val().length <= 24" },
-          "createdAt": { ".validate": "newData.isNumber() && newData.val() > 0" }
+          ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['id', 'ownerUid', 'author', 'rating', 'text', 'date', 'createdAt'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val() === $id"
+          },
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "author": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+          },
+          "rating": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200"
+          },
+          "date": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       },
       "globalChat": {
         "$id": {
-          ".write": "(auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.exists())",
-          ".validate": "newData.hasChildren(['id', 'sender', 'text', 'time', 'createdAt']) && newData.numChildren() === 5",
-          "id": { ".validate": "newData.isString() && newData.val() === $id" },
-          "sender": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
-          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500" },
-          "time": { ".validate": "newData.isString() && newData.val().length <= 16" },
-          "createdAt": { ".validate": "newData.isNumber() && newData.val() > 0" }
+          ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['id', 'ownerUid', 'sender', 'text', 'time', 'createdAt'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val() === $id"
+          },
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "sender": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+          "time": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "galleryProfiles": {
+        "$uid": {
+          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['ownerUid', 'name', 'avatar', 'updatedAt'])",
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+          },
+          "avatar": {
+            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 260000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "galleryPosts": {
+        "$id": {
+          ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid && (!newData.exists() || newData.child('ownerUid').val() === auth.uid)))",
+          ".validate": "newData.hasChildren(['id', 'ownerKey', 'ownerUid', 'author', 'title', 'caption', 'image', 'createdAt'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val() === $id"
+          },
+          "ownerKey": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+          },
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+          },
+          "author": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 70"
+          },
+          "caption": {
+            ".validate": "newData.isString() && newData.val().length <= 240"
+          },
+          "image": {
+            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 1000000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "galleryLikes": {
+        "$postId": {
+          "$uid": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && root.child('publicCommunity/galleryPosts').child($postId).exists()",
+            ".validate": "newData.isBoolean() && newData.val() === true"
+          }
+        }
+      },
+      "galleryComments": {
+        "$postId": {
+          "$commentId": {
+            ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || (!data.exists() && newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('ownerUid').val() === auth.uid || root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['id', 'ownerUid', 'author', 'text', 'createdAt'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $commentId"
+            },
+            "ownerUid": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+            },
+            "author": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "accountListings": {
+        "$uid": {
+          "$id": {
+            ".write": "auth != null && auth.token.email_verified === true && (auth.uid === $uid || auth.token.email === 'akhmedhalimov649@gmail.com')",
+            ".validate": "newData.hasChildren(['id', 'sellerUid', 'createdAt']) && newData.child('id').val() === $id && (auth.token.email === 'akhmedhalimov649@gmail.com' || newData.child('sellerUid').val() === $uid)",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $id"
+            },
+            "sellerUid": {
+              ".validate": "newData.isString() && newData.val() === $uid"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            }
+          }
+        }
+      },
+      "presence": {
+        "$session": {
+          ".write": "!newData.exists() || (newData.hasChildren(['lastSeen', 'name']) && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 60000 && newData.child('lastSeen').val() >= now - 60000 && newData.child('name').isString() && newData.child('name').val().length <= 48)",
+          "lastSeen": {
+            ".validate": "newData.isNumber()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 48"
+          }
         }
       }
     }
