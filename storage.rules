@@ -8,7 +8,9 @@ service firebase.storage {
         && request.auth.uid == uid
         && request.resource.size <= 8 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp)');
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == uid;
     }
 
     match /account-videos/{uid}/{fileName} {
