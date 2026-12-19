@@ -76,7 +76,7 @@
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
           },
           "avatar": {
-            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 260000"
+            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 260000 && newData.val().matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')"
           },
           "updatedAt": {
             ".validate": "newData.isNumber() && newData.val() > 0"
@@ -109,7 +109,7 @@
             ".validate": "newData.isString() && newData.val().length <= 240"
           },
           "image": {
-            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 1000000"
+            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 1000000 && newData.val().matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')"
           },
           "createdAt": {
             ".validate": "newData.isNumber() && newData.val() > 0"
@@ -122,7 +122,7 @@
       "galleryLikes": {
         "$postId": {
           "$uid": {
-            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && root.child('publicCommunity/galleryPosts').child($postId).exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('publicCommunity/galleryPosts').child($postId).exists() && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.uid === $uid || (!newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid))",
             ".validate": "newData.isBoolean() && newData.val() === true"
           }
         }
