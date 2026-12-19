@@ -6718,6 +6718,10 @@
       return String(identity).toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 90) || 'guest';
     }
 
+    function communityProfileKey() {
+      return String((window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '');
+    }
+
     function communityDisplayName() {
       return String((state.googleUser && (state.googleUser.name || state.googleUser.email)) || 'Покупатель').slice(0, 48);
     }
@@ -6782,8 +6786,12 @@
       if (!file) return;
       communitySetStatus('Обрабатываем аватарку...');
       resizeCommunityImage(file, 360, 0.82, 180 * 1024, async data => {
-        const key = communityUserKey();
-        const profile = { name: communityDisplayName(), avatar: data, updatedAt: Date.now() };
+        const key = communityProfileKey();
+        if (!key) {
+          communitySetStatus('Не удалось определить Firebase UID. Выйдите из Google и войдите снова.', true);
+          return;
+        }
+        const profile = { ownerUid: key, name: communityDisplayName(), avatar: data, updatedAt: Date.now() };
         try {
           await window.__FIREBASE_PUBLIC_SET__('galleryProfiles/' + key, profile);
           communitySetStatus('Аватарка обновлена!');
@@ -6855,8 +6863,9 @@
     }
 
     function renderCommunityProfile() {
-      const key = communityUserKey();
-      const profile = publicCommunitySnapshot.galleryProfiles && publicCommunitySnapshot.galleryProfiles[key] || {};
+      const key = communityProfileKey();
+      const profiles = publicCommunitySnapshot.galleryProfiles || {};
+      const profile = (key && profiles[key]) || profiles[communityUserKey()] || {};
       const img = document.getElementById('sdx-my-avatar-preview');
       const name = document.getElementById('sdx-my-profile-name');
       const hint = document.getElementById('sdx-my-profile-hint');
