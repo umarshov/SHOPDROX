@@ -6149,6 +6149,9 @@
 
     function populateGameSelects() {
       const opts = state.games.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('');
+      const accountOpts = state.games
+        .filter(g => String(g.id || '').toLowerCase() !== 'tgstars')
+        .map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('');
       const adGameSel = document.getElementById('ad-game-input');
       if (adGameSel) {
         const currentAdGame = adGameSel.value;
@@ -6159,7 +6162,7 @@
       const trnSel = document.getElementById('trn-game');
       const pnlSel = document.getElementById('panel-item-game');
       const donPick = document.getElementById('don-game-pick');
-      if (accSel) accSel.innerHTML = opts;
+      if (accSel) accSel.innerHTML = accountOpts;
       if (trnSel) trnSel.innerHTML = opts;
       if (pnlSel) pnlSel.innerHTML = opts;
       if (donPick) donPick.innerHTML = opts;
@@ -6274,11 +6277,13 @@
     function renderAccGameFilterTabs() {
       const bar = document.getElementById('acc-game-category-tabs');
       if (!bar) return;
-      // В разделе продажи аккаунтов скрываем Steam и Telegram Stars.
+      // Marketplace: показываем все игры ShopDrox, кроме Telegram Stars. Steam остаётся доступен.
       const tabs = asArray(state.games)
-        .filter(g => !['tgstars'].includes(String(g.id || '').toLowerCase()))
+        .filter(g => String(g.id || '').toLowerCase() !== 'tgstars')
         .map(g => ({ id: g.id, name: g.name }));
-      bar.innerHTML = tabs.map(t => `
+      bar.innerHTML = `
+        <button type="button" class="tab-btn ${selectedAccGameFilter === 'ALL' ? 'active' : ''}" onclick="setAccGameFilter('ALL')">Все игры</button>
+      ` + tabs.map(t => `
         <button type="button" class="tab-btn ${selectedAccGameFilter === t.id ? 'active' : ''}" onclick="setAccGameFilter('${escapeHtml(t.id)}')">${escapeHtml(t.name)}</button>
       `).join('');
     }
@@ -6743,6 +6748,7 @@
 
       const list = asArray(state.accounts).filter(a => {
         if (!a || delSet.has(String(a.id))) return false;
+        if (String(a.gameId || '').toLowerCase() === 'tgstars') return false;
         if (selectedAccGameFilter !== 'ALL' && a.gameId !== selectedAccGameFilter) return false;
         const priceN = parsePriceNumber(a.price);
         if (Number.isFinite(pMin) && priceN < pMin) return false;
