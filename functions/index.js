@@ -20,6 +20,9 @@ function donatixLimit(request, action) {
   if (!request.auth || !request.auth.uid) {
     throw new HttpsError("unauthenticated", "Войди в аккаунт, чтобы продолжить.");
   }
+  if (request.auth.token.email_verified !== true) {
+    throw new HttpsError("permission-denied", "Подтверди электронную почту, чтобы продолжить.");
+  }
   const key = action + ":" + String(request.auth.uid).slice(0, 128);
   const now = Date.now();
   const bucket = donatixBuckets.get(key) || { start: now, count: 0 };
