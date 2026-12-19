@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "siteState": {
-      ".read": true,
+      ".read": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true",
       ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true"
     },
     "publicCommunity": {
@@ -180,6 +180,10 @@
             ".validate": "newData.isString() && newData.val().length <= 48"
           }
         }
+      },
+      "catalog": {
+        ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['games', 'ads', 'accounts', 'donators', 'tournaments', 'referrals'])"
       }
     }
   }
