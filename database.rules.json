@@ -182,8 +182,7 @@
         }
       },
       "catalog": {
-        ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true",
-        ".validate": "newData.hasChildren(['games', 'ads', 'accounts', 'donators', 'tournaments', 'referrals'])"
+        ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true"
       }
     }
   }
