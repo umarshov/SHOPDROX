@@ -6799,6 +6799,12 @@
 
     function handleCommunityAvatarUpload(event) {
       if (!communityRequireLogin()) { event.target.value = ''; return; }
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!authUser || authUser.emailVerified !== true) {
+        communitySetStatus('Для загрузки аватарки нужен подтверждённый Google-вход.', true);
+        event.target.value = '';
+        return;
+      }
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       communitySetStatus('Обрабатываем аватарку...');
@@ -6840,6 +6846,11 @@
 
     async function publishCommunityPost() {
       if (!communityRequireLogin()) return;
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!authUser || authUser.emailVerified !== true) {
+        communitySetStatus('Для публикации нужен подтверждённый Google-вход.', true);
+        return;
+      }
       if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') {
         communitySetStatus('Firebase ещё загружается. Обновите страницу.', true);
         return;
@@ -6851,7 +6862,7 @@
       const btn = document.getElementById('sdx-publish-post-btn');
       if (btn) btn.disabled = true;
       const id = 'gallery_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const ownerUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
+      const ownerUid = authUser.uid;
       const post = {
         id,
         ownerKey: ownerUid,
@@ -6943,7 +6954,8 @@
 
     async function toggleCommunityLike(postId) {
       if (!communityRequireLogin()) return;
-      const key = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const key = authUser && authUser.emailVerified === true ? authUser.uid : '';
       if (!key) return;
       const existing = publicCommunitySnapshot.galleryLikes && publicCommunitySnapshot.galleryLikes[postId] && publicCommunitySnapshot.galleryLikes[postId][key];
       try {
@@ -6958,11 +6970,16 @@
     async function addCommunityComment(event, postId) {
       event.preventDefault();
       if (!communityRequireLogin()) return;
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!authUser || authUser.emailVerified !== true) {
+        communitySetStatus('Для комментария нужен подтверждённый Google-вход.', true);
+        return;
+      }
       const input = event.target.querySelector('input');
       const value = String(input && input.value || '').trim();
       if (!value || value.length > 180) return;
       const id = 'comment_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      const comment = { id, ownerUid: (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '', author: communityDisplayName(), text: value, createdAt: Date.now() };
+      const comment = { id, ownerUid: authUser.uid, author: communityDisplayName(), text: value, createdAt: Date.now() };
       const submit = event.submitter;
       if (submit) submit.disabled = true;
       try {
