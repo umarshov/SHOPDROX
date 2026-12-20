@@ -4,7 +4,7 @@ ShopDrox — официальный сайт-каталог игровых то�
 
 ## Текущий адрес GitHub Pages
 
-https://umarshov.github.io/ShopDrox/
+https://umarshov.github.io/SHOPDROX/
 
 ## Что уже есть в интерфейсе
 
