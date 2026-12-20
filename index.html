@@ -2541,6 +2541,7 @@
         <button type="button" class="btn-ghost sdx-online-chip" id="sdx-online-chip" type="button" aria-label="Показать количество пользователей онлайн">
           <span class="sdx-online-dot"></span> <span id="sdx-online-count">0</span> онлайн
         </button>
+        <button type="button" class="btn-ghost" id="background-music-toggle" onclick="toggleBackgroundMusic()" aria-pressed="false" aria-label="Включить фоновую музыку">♫ Музыка: выкл</button>
         <button type="button" class="google-chip" onclick="openGoogleModal()">
           <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля Google" style="display:none;">
           <span class="ico" id="google-ico"></span>
@@ -3672,6 +3673,14 @@
         sel2Options: ['Все предметы этой игры'],
         sel3Options: ['Все уровни этой игры']
       };
+    }
+
+    // Telegram products are intentionally excluded from the account marketplace.
+    // The marketplace follows the current ShopDrox game catalog and keeps Steam.
+    function isAccountMarketplaceGameAllowed(game) {
+      const id = String(game && game.id || '').toLowerCase().trim();
+      const name = String(game && (game.name || game.gameName) || '').toLowerCase().trim();
+      return !/(telegram|tgstars|tgpremium|tg[_-]?stars|tg[_-]?premium)/i.test(id + ' ' + name);
     }
 
     const DEFAULT_GAMES = [
@@ -4806,6 +4815,107 @@
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
     }
 
+
+    // Optional calm ambient background music. It is always OFF on page load;
+    // playback starts only after the visitor presses the music button.
+    let shopdroxAmbientContext = null;
+    let shopdroxAmbientTimer = null;
+    let shopdroxAmbientMaster = null;
+    let shopdroxAmbientVoices = [];
+    let shopdroxAmbientChordIndex = 0;
+    const SHOPDROX_AMBIENT_CHORDS = [
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66]
+    ];
+
+    function updateBackgroundMusicButton(isOn) {
+      const button = document.getElementById('background-music-toggle');
+      if (!button) return;
+      button.textContent = isOn ? '♫ Музыка: вкл' : '♫ Музыка: выкл';
+      button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      button.setAttribute('aria-label', isOn ? 'Выключить фоновую музыку' : 'Включить фоновую музыку');
+      button.title = isOn ? 'Выключить спокойную фоновую музыку' : 'Включить спокойную фоновую музыку';
+    }
+
+    function startBackgroundMusic() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        updateBackgroundMusicButton(false);
+        return;
+      }
+      try {
+        shopdroxAmbientContext = new AudioCtx();
+        const ctx = shopdroxAmbientContext;
+        shopdroxAmbientMaster = ctx.createGain();
+        shopdroxAmbientMaster.gain.setValueAtTime(0.0001, ctx.currentTime);
+        shopdroxAmbientMaster.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 2.8);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, ctx.currentTime);
+        filter.Q.setValueAtTime(0.35, ctx.currentTime);
+        shopdroxAmbientMaster.connect(filter);
+        filter.connect(ctx.destination);
+
+        const firstChord = SHOPDROX_AMBIENT_CHORDS[0];
+        shopdroxAmbientVoices = firstChord.map((frequency, index) => {
+          const oscillator = ctx.createOscillator();
+          const voiceGain = ctx.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+          voiceGain.gain.setValueAtTime(index === 0 ? 0.12 : 0.075, ctx.currentTime);
+          oscillator.connect(voiceGain);
+          voiceGain.connect(shopdroxAmbientMaster);
+          oscillator.start();
+          return oscillator;
+        });
+        shopdroxAmbientChordIndex = 0;
+        shopdroxAmbientTimer = window.setInterval(() => {
+          if (!shopdroxAmbientContext || shopdroxAmbientContext.state !== 'running') return;
+          shopdroxAmbientChordIndex = (shopdroxAmbientChordIndex + 1) % SHOPDROX_AMBIENT_CHORDS.length;
+          const chord = SHOPDROX_AMBIENT_CHORDS[shopdroxAmbientChordIndex];
+          const now = shopdroxAmbientContext.currentTime;
+          shopdroxAmbientVoices.forEach((voice, index) => {
+            voice.frequency.setTargetAtTime(chord[index], now, 1.7);
+          });
+        }, 7000);
+        updateBackgroundMusicButton(true);
+      } catch (error) {
+        stopBackgroundMusic();
+      }
+    }
+
+    function stopBackgroundMusic() {
+      if (shopdroxAmbientTimer) {
+        window.clearInterval(shopdroxAmbientTimer);
+        shopdroxAmbientTimer = null;
+      }
+      const ctx = shopdroxAmbientContext;
+      const master = shopdroxAmbientMaster;
+      shopdroxAmbientContext = null;
+      shopdroxAmbientMaster = null;
+      shopdroxAmbientVoices = [];
+      if (ctx && ctx.state !== 'closed') {
+        try {
+          if (master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
+          window.setTimeout(() => {
+            try { ctx.close(); } catch (_) {}
+          }, 500);
+        } catch (_) {
+          try { ctx.close(); } catch (_) {}
+        }
+      }
+      updateBackgroundMusicButton(false);
+    }
+
+    function toggleBackgroundMusic() {
+      if (shopdroxAmbientContext && shopdroxAmbientContext.state !== 'closed') {
+        stopBackgroundMusic();
+      } else {
+        startBackgroundMusic();
+      }
+    }
 
     // Soft two-note navigation sound. No audio file or external service is used.
     let shopdroxAudioContext = null;
@@ -6150,7 +6260,7 @@
     function populateGameSelects() {
       const opts = state.games.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('');
       const accountOpts = state.games
-        .filter(g => String(g.id || '').toLowerCase() !== 'tgstars')
+        .filter(isAccountMarketplaceGameAllowed)
         .map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('');
       const adGameSel = document.getElementById('ad-game-input');
       if (adGameSel) {
@@ -6279,7 +6389,7 @@
       if (!bar) return;
       // Marketplace: показываем все игры ShopDrox, кроме Telegram Stars. Steam остаётся доступен.
       const tabs = asArray(state.games)
-        .filter(g => String(g.id || '').toLowerCase() !== 'tgstars')
+        .filter(isAccountMarketplaceGameAllowed)
         .map(g => ({ id: g.id, name: g.name }));
       bar.innerHTML = `
         <button type="button" class="tab-btn ${selectedAccGameFilter === 'ALL' ? 'active' : ''}" onclick="setAccGameFilter('ALL')">Все игры</button>
@@ -6748,7 +6858,7 @@
 
       const list = asArray(state.accounts).filter(a => {
         if (!a || delSet.has(String(a.id))) return false;
-        if (String(a.gameId || '').toLowerCase() === 'tgstars') return false;
+        if (!isAccountMarketplaceGameAllowed({ id: a.gameId, name: a.gameName })) return false;
         if (selectedAccGameFilter !== 'ALL' && a.gameId !== selectedAccGameFilter) return false;
         const priceN = parsePriceNumber(a.price);
         if (Number.isFinite(pMin) && priceN < pMin) return false;
