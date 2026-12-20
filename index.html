@@ -2381,122 +2381,6 @@
       .game-guide-steps span { font-size:.8rem; }
     }
 
-    /* SHOPDROX performance + responsive refinements (2026-12) */
-    #bg-ambient-layer {
-      animation: none !important;
-      will-change: auto !important;
-    }
-    body { background-attachment: scroll !important; }
-    .shopdrox-scene,
-    .scene-crystal-main, .scene-crystal-small, .scene-orbit-one,
-    .scene-particles, .scene-sparkles,
-    .promo-banner-feature::before,
-    .promo-banner-media-bg {
-      animation: none !important;
-      will-change: auto !important;
-    }
-    .snowflake {
-      text-shadow: none !important;
-      will-change: auto !important;
-    }
-    .shooting-star { display: none !important; }
-    .promo-banner-card { animation: none !important; }
-    header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-
-    @media (min-width: 761px) and (max-width: 1120px) {
-      .main-shell {
-        display: grid;
-        grid-template-columns: 185px minmax(0, 1fr);
-        gap: 12px;
-        align-items: start;
-      }
-      .main-shell > aside:first-child {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-      }
-      .main-shell > .center-col {
-        grid-column: 2;
-        grid-row: 1;
-      }
-      .main-shell > aside:last-child {
-        grid-column: 2;
-        grid-row: 2;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: 10px;
-      }
-    }
-
-    @media (max-width: 700px) {
-      .main-shell {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      /* Show the shop first on phones; secondary panels follow the main content. */
-      .main-shell > .center-col { order: 1; }
-      .main-shell > aside:first-child { order: 2; }
-      .main-shell > aside:last-child {
-        order: 3;
-        display: flex;
-        flex-direction: column;
-      }
-      .main-shell > aside:first-child .cat-list.open {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 5px;
-      }
-      .main-shell > aside:first-child .cat-item {
-        min-height: 38px;
-        min-width: 0;
-        font-size: .75rem;
-      }
-      .main-shell > aside:last-child .global-chat-feed { max-height: 180px; }
-      .main-shell > aside:last-child .right-menu-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
-      .main-shell > aside:last-child .right-menu-btn {
-        min-width: 0;
-        min-height: 42px;
-        justify-content: flex-start;
-        text-align: left;
-        overflow-wrap: anywhere;
-      }
-      .section-box, .market-card, .account-card, .tourney-card {
-        box-shadow: 0 5px 14px rgba(0,0,0,.24);
-      }
-      .game-tile:hover, .btn-red:hover, .nav-pill:hover {
-        transform: none;
-        box-shadow: none;
-      }
-      .promo-banner-card:hover { transform: none; }
-    }
-
-    @media (max-width: 420px) {
-      .header-inner { gap: 6px; }
-      .brand-sub { display: none; }
-      .brand-name { font-size: 1.02rem; }
-      .top-nav { gap: 5px; }
-      .nav-pill { min-height: 34px; padding: 7px 9px; font-size: .72rem; }
-      .header-right { gap: 5px; }
-      .wallet-top-btn, .google-chip, .header-right .btn-ghost,
-      .header-right .cooperation-link { min-height: 34px; padding: 7px 8px; font-size: .68rem; }
-      .main-shell { padding-left: 8px; padding-right: 8px; }
-      #view-MAIN #games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #view-MAIN #games-grid .game-cover { height: 100px; }
-      .main-shell > aside:last-child .right-menu-list { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #bg-ambient-layer, .snowflake, .shooting-star,
-      .shopdrox-scene, .scene-crystal-main, .scene-crystal-small,
-      .scene-orbit-one, .scene-particles, .scene-sparkles {
-        animation: none !important;
-      }
-    }
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -6714,6 +6598,123 @@
       .promo-banner-feature, .promo-banner-feature::before, .promo-banner-feature .promo-banner-media-bg {
         animation: none !important;
         transition: none !important;
+      }
+    }
+
+      /* SHOPDROX performance + responsive refinements (2026-12) */
+    #bg-ambient-layer {
+      animation: none !important;
+      will-change: auto !important;
+    }
+    body { background-attachment: scroll !important; }
+    .shopdrox-scene,
+    .scene-crystal-main, .scene-crystal-small, .scene-orbit-one,
+    .scene-particles, .scene-sparkles,
+    .promo-banner-feature::before,
+    .promo-banner-media-bg {
+      animation: none !important;
+      will-change: auto !important;
+    }
+    .snowflake {
+      text-shadow: none !important;
+      will-change: auto !important;
+    }
+    .shooting-star { display: none !important; }
+    .promo-banner-card { animation: none !important; }
+    header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+    @media (min-width: 761px) and (max-width: 1120px) {
+      .main-shell {
+        display: grid;
+        grid-template-columns: 185px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      .main-shell > aside:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+      .main-shell > .center-col {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .main-shell > aside:last-child {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .main-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      /* Show the shop first on phones; secondary panels follow the main content. */
+      .main-shell > .center-col { order: 1; }
+      .main-shell > aside:first-child { order: 2; }
+      .main-shell > aside:last-child {
+        order: 3;
+        display: flex;
+        flex-direction: column;
+      }
+      .main-shell > aside:first-child .cat-list.open {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .main-shell > aside:first-child .cat-item {
+        min-height: 38px;
+        min-width: 0;
+        font-size: .75rem;
+      }
+      .main-shell > aside:last-child .global-chat-feed { max-height: 180px; }
+      .main-shell > aside:last-child .right-menu-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .main-shell > aside:last-child .right-menu-btn {
+        min-width: 0;
+        min-height: 42px;
+        justify-content: flex-start;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .section-box, .market-card, .account-card, .tourney-card {
+        box-shadow: 0 5px 14px rgba(0,0,0,.24);
+      }
+      .game-tile:hover, .btn-red:hover, .nav-pill:hover {
+        transform: none;
+        box-shadow: none;
+      }
+      .promo-banner-card:hover { transform: none; }
+    }
+
+    @media (max-width: 420px) {
+      .header-inner { gap: 6px; }
+      .brand-sub { display: none; }
+      .brand-name { font-size: 1.02rem; }
+      .top-nav { gap: 5px; }
+      .nav-pill { min-height: 34px; padding: 7px 9px; font-size: .72rem; }
+      .header-right { gap: 5px; }
+      .wallet-top-btn, .google-chip, .header-right .btn-ghost,
+      .header-right .cooperation-link { min-height: 34px; padding: 7px 8px; font-size: .68rem; }
+      .main-shell { padding-left: 8px; padding-right: 8px; }
+      #view-MAIN #games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #view-MAIN #games-grid .game-cover { height: 100px; }
+      .main-shell > aside:last-child .right-menu-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bg-ambient-layer, .snowflake, .shooting-star,
+      .shopdrox-scene, .scene-crystal-main, .scene-crystal-small,
+      .scene-orbit-one, .scene-particles, .scene-sparkles {
+        animation: none !important;
       }
     }
 
