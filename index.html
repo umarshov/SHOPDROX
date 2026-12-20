@@ -6553,7 +6553,7 @@
       if (mainImg) { mainImg.src = photos[activeAccModalPhotoIdx] || ''; mainImg.alt = `Фото аккаунта ${acc.gameName}`; }
       if (thumbs) {
         thumbs.innerHTML = photos.map((src, i) => `
-          <img src="${escapeHtml(src)}" alt="Превью ${i + 1}" style="cursor:pointer; border-color:${i === activeAccModalPhotoIdx ? '#86efac' : 'rgba(59, 130, 246, 0.35)'};" onclick="openAccDetailModal('${escapeHtml(acc.id)}', ${i})">
+          <img src="${escapeHtml(src)}" alt="Превью ${i + 1}" loading="lazy" decoding="async" style="cursor:pointer; border-color:${i === activeAccModalPhotoIdx ? '#86efac' : 'rgba(59, 130, 246, 0.35)'};" onclick="openAccDetailModal('${escapeHtml(acc.id)}', ${i})">
         `).join('');
       }
       const videoWrap = document.getElementById('acc-modal-video-wrap');
@@ -6953,7 +6953,7 @@
             ${isAdminSession() ? `<button type="button" class="btn-ghost" style="padding:0.12rem 0.42rem; font-size:0.68rem;" onclick="deleteAccountChatMessage('${escapeHtml(m.id)}')">Удалить</button>` : ''}
           </div>
           ${m.text ? `<div style="margin-top:3px;">${escapeHtml(m.text)}</div>` : ''}
-          ${m.photo ? `<img class="chat-msg-img" src="${escapeHtml(m.photo)}" alt="Вложение чата">` : ''}
+          ${m.photo ? `<img class="chat-msg-img" src="${escapeHtml(m.photo)}" alt="Вложение чата" loading="lazy" decoding="async">` : ''}
         </div>
       `).join('');
       feed.scrollTop = feed.scrollHeight;
@@ -7112,8 +7112,8 @@
         const extras = [a.extra1, a.extra2].filter(Boolean).join(' · ');
         return `
           <div class="market-card">
-            <img class="acc-main-thumb" src="${escapeHtml(photos[0] || a.img)}" alt="Фото аккаунта ${escapeHtml(a.gameName)}" onclick="openAccDetailModal('${escapeHtml(a.id)}', 0)" style="cursor:pointer;">
-            ${photos.length > 1 ? `<div class="acc-thumbs-strip">${photos.slice(0, 6).map((src, i) => `<img src="${escapeHtml(src)}" alt="Фото ${i + 1}" onclick="openAccDetailModal('${escapeHtml(a.id)}', ${i})" style="cursor:pointer;">`).join('')}</div>` : ''}
+            <img class="acc-main-thumb" src="${escapeHtml(photos[0] || a.img)}" alt="Фото аккаунта ${escapeHtml(a.gameName)}" loading="lazy" decoding="async" onclick="openAccDetailModal('${escapeHtml(a.id)}', 0)" style="cursor:pointer;">
+            ${photos.length > 1 ? `<div class="acc-thumbs-strip">${photos.slice(0, 6).map((src, i) => `<img src="${escapeHtml(src)}" alt="Фото ${i + 1}" loading="lazy" decoding="async" onclick="openAccDetailModal('${escapeHtml(a.id)}', ${i})" style="cursor:pointer;">`).join('')}</div>` : ''}
             <div style="font-size:0.74rem; color:#86efac; font-weight:700;">${escapeHtml(a.gameName)} · ${escapeHtml(a.saleType || 'Продажа')} · Уровень: ${escapeHtml(a.level)}</div>
             ${a.rank ? '<div style="font-size:0.76rem;color:#fbbf24;">Ранг: '+escapeHtml(a.rank)+'</div>' : ''}
             <div class="item-price">${escapeHtml(a.price)}</div>
@@ -7826,7 +7826,7 @@
       }).join('');
       box.innerHTML = `
         <div class="tourney-detail-hero">
-          <img src="${escapeHtml(trn.img || '')}" alt="" onerror="this.style.display='none'">
+          <img src="${escapeHtml(trn.img || '')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
           <div class="tourney-detail-title"><div style="font-size:.75rem;color:#c4b5fd;letter-spacing:1px;text-transform:uppercase;">${escapeHtml(trn.gameName || 'Турнир')}</div>${escapeHtml(trn.title)}</div>
         </div>
         <div class="tourney-detail-stats">
