@@ -203,6 +203,28 @@ export default {
     }
     if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
     if (url.pathname === "/health") return json({ ok: true, provider: "PersShop", keyConfigured: Boolean(env.PERSSHOP_API_KEY) }, 200, origin);
+    if (url.pathname === "/catalog-check") {
+      try {
+        const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+        const limit = Math.max(1, Math.min(5, Number(url.searchParams.get("limit")) || 5));
+        const raw = await persshopFetch("/catalog?limit=" + limit + "&offset=" + offset, env);
+        const categories = listFrom(raw);
+        return json({
+          ok: true,
+          offset,
+          limit,
+          rawCount: categories.length,
+          categories: categories.map(item => ({
+            id: item && item.id != null ? String(item.id) : null,
+            kind: item && item.kind != null ? String(item.kind) : null,
+            title: item && (item.title || item.name) ? String(item.title || item.name) : null,
+            excluded: isExcludedKind(item && item.kind)
+          }))
+        }, 200, origin);
+      } catch (error) {
+        return json({ ok: false, error: String(error && error.message || error) }, 502, origin);
+      }
+    }
     if (url.pathname === "/debug") {
       try {
         const id = url.searchParams.get("id");
