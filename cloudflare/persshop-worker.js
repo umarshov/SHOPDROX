@@ -143,7 +143,9 @@ async function loadCatalog(env, requestedOffset, requestedLimit) {
   const eligible = categories.filter(item => item && item.id != null && !isExcludedKind(item.kind));
   const details = await mapLimit(eligible, DETAIL_CONCURRENCY, async category => {
     const result = unwrap(await persshopFetch("/catalog/" + encodeURIComponent(String(category.id)), env));
-    const detail = result && typeof result === "object" ? result : {};
+    const outer = result && typeof result === "object" ? result : {};
+    // PersShop wraps category details and offers inside the "category" property.
+    const detail = outer.category && typeof outer.category === "object" ? outer.category : outer;
     return toGame(category, detail);
   });
 
