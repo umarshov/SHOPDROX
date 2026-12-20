@@ -1,0 +1,89 @@
+name: Validate SHOPDROX configuration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate JSON and Firebase rule structure
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          const readJson = (path) => JSON.parse(fs.readFileSync(path, 'utf8'));
+          const firebase = readJson('firebase.json');
+          const rules = readJson('database.rules.json');
+
+          if (!firebase.database || firebase.database.rules !== 'database.rules.json') {
+            throw new Error('firebase.json must point to database.rules.json');
+          }
+          if (!firebase.storage || firebase.storage.rules !== 'storage.rules') {
+            throw new Error('firebase.json must point to storage.rules');
+          }
+
+          const root = rules.rules;
+          if (!root || root['.read'] !== false || root['.write'] !== false) {
+            throw new Error('Root Realtime Database access must remain closed');
+          }
+
+          const community = root.publicCommunity || {};
+          if (Object.prototype.hasOwnProperty.call(community, '.read')) {
+            throw new Error('Do not grant read access on the entire publicCommunity tree');
+          }
+          for (const branch of [
+            'reviews', 'globalChat', 'galleryProfiles', 'galleryPosts',
+            'galleryLikes', 'galleryComments', 'accountListings', 'presence', 'catalog'
+          ]) {
+            if (!community[branch] || community[branch]['.read'] !== true) {
+              throw new Error('Expected public read rule missing for: ' + branch);
+            }
+          }
+
+          const matches = [];
+          const walk = (value, path = '') => {
+            if (!value || typeof value !== 'object') return;
+            for (const [key, child] of Object.entries(value)) {
+              const nextPath = path ? path + '.' + key : key;
+              if (typeof child === 'string' && child.includes('.matches(')) {
+                matches.push({ path: nextPath, value: child });
+              } else if (child && typeof child === 'object') {
+                walk(child, nextPath);
+              }
+            }
+          };
+          walk(root);
+          if (matches.some(item => /\\.matches\\(\\s*['"]/.test(item.value))) {
+            throw new Error('matches() must receive a regex literal, not a quoted string');
+          }
+          if (matches.length !== 2) {
+            throw new Error('Expected exactly two image MIME regex validations; found ' + matches.length);
+          }
+
+          if (!root.accountChats || !root.siteState) {
+            throw new Error('Expected accountChats and siteState rules');
+          }
+          console.log('JSON and required Realtime Database rule structure are valid.');
+          NODE
+
+      - name: Check SHOPDROX Pages SEO paths
+        run: |
+          grep -Fq 'https://umarshov.github.io/SHOPDROX/sitemap.xml' robots.txt
+          grep -Fq 'https://umarshov.github.io/SHOPDROX/' sitemap.xml
+          grep -Fq 'https://umarshov.github.io/SHOPDROX/' index.html
+          echo "SHOPDROX Pages canonical and sitemap paths are valid."
