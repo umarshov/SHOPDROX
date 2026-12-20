@@ -3978,7 +3978,7 @@
     let state = createInitialState();
     let legacyReviewsSnapshot = [];
     let legacyGlobalChatSnapshot = [];
-    let publicCommunitySnapshot = { reviews: [], globalChat: [], galleryPosts: [], galleryProfiles: {}, galleryLikes: {}, galleryComments: {}, presence: {} };
+    let publicCommunitySnapshot = { reviews: [], globalChat: [], accountChat: [], galleryPosts: [], galleryProfiles: {}, galleryLikes: {}, galleryComments: {}, presence: {} };
     let sdxSelectedPostImage = '';
     let sdxOnlineSessionId = '';
     let sdxOnlineHeartbeat = null;
@@ -4256,6 +4256,7 @@
       const deletedChat = new Set(asArray(state.deletedGlobalChatIds).map(String));
       state.reviews = mergeById(legacyReviewsSnapshot, publicCommunitySnapshot.reviews).filter(x => !deletedReviews.has(String(x.id)));
       state.globalChat = mergeById(legacyGlobalChatSnapshot, publicCommunitySnapshot.globalChat).filter(x => !deletedChat.has(String(x.id))).slice(-100);
+      state.accountChat = mergeById(asArray(state.accountChat), publicCommunitySnapshot.accountChat).filter(x => !asArray(state.deletedAccountChatIds).map(String).includes(String(x.id))).slice(-500);
     }
 
     function mergeRemoteState(remote) {
@@ -4429,6 +4430,7 @@
             publicCommunitySnapshot = {
               reviews: Object.values((val && val.reviews) || {}).filter(Boolean),
               globalChat: Object.values((val && val.globalChat) || {}).filter(Boolean),
+              accountChat: Object.values((val && val.accountChat) || {}).filter(Boolean),
               galleryPosts: Object.values((val && val.galleryPosts) || {}).filter(Boolean),
               galleryProfiles: val && val.galleryProfiles || {},
               galleryLikes: val && val.galleryLikes || {},
@@ -4447,6 +4449,8 @@
             saveLocalState();
             renderReviewsList();
             renderGlobalChat();
+            renderAccountChatMessages();
+            updateAdminAccChatsBadge();
           });
         } catch (error) { console.error('SHOPDROX public community listener failed:', error); }
       }
@@ -6909,6 +6913,12 @@
     function sendAccountAdminMessage(e) {
       e.preventDefault();
       if (!activeChatAccountId) return;
+      const fbUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!isAdminSession() && (!fbUser || fbUser.emailVerified !== true)) {
+        const feed=document.getElementById('acc-chat-messages-feed');
+        if(feed) feed.insertAdjacentHTML('beforeend','<div class="empty-msg">Чтобы написать администратору, войдите через Google и подтвердите почту.</div>');
+        return;
+      }
       const inp = document.getElementById('acc-chat-input');
       const urlInp = document.getElementById('acc-chat-photo-url');
       const txt = (inp?.value || '').trim();
@@ -6938,7 +6948,14 @@
       accChatUploadedPhoto = '';
       const lbl = document.getElementById('acc-chat-photo-label');
       if (lbl) lbl.textContent = '';
-      saveState();
+      saveLocalState();
+      const message = state.accountChat[state.accountChat.length - 1];
+      const ownerUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
+      if (ownerUid && typeof window.__FIREBASE_PUBLIC_SET__ === 'function') {
+        window.__FIREBASE_PUBLIC_SET__('accountChat/' + id, { ...message, ownerUid, createdAt: Date.now() })
+          .catch(error => console.error('Account chat message sync failed:', error));
+      }
+      if (isAdminSession()) saveState();
       updateAdminAccChatsBadge();
       renderAccountChatMessages();
     }
