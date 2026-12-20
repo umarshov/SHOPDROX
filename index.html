@@ -2382,17 +2382,21 @@
     }
 
   
-    /* Restore the original continuous SHOPDROX atmosphere and winter effects. */
+
+    /* Restore original full animated effects: snowfall, shooting stars, rings and crystals. */
     #snow-layer, #bg-ambient-layer { display: block !important; }
     #snow-layer { opacity: 1 !important; }
     .snowflake {
+      display: block !important;
       animation: snowFall var(--snow-duration, 16s) linear infinite !important;
+      animation-play-state: running !important;
       text-shadow: 0 0 8px rgba(219,234,254,.8), 0 0 18px rgba(167,139,250,.42) !important;
       will-change: transform !important;
     }
     .shooting-star {
       display: block !important;
       animation: starFall 7s linear infinite !important;
+      animation-play-state: running !important;
       will-change: transform, opacity !important;
     }
     #bg-ambient-layer {
@@ -2405,14 +2409,24 @@
     #bg-ambient-layer::after {
       animation: shopdroxGridFloat 38s linear infinite !important;
     }
-    #bg-ambient-layer .shopdrox-scene { display: block !important; }
+    #bg-ambient-layer .shopdrox-scene {
+      display: block !important;
+      opacity: .68 !important;
+    }
     .scene-crystal-main { animation: sdxCrystalFloat 10s ease-in-out infinite !important; }
     .scene-crystal-small { animation: sdxSmallCrystalFloat 13s ease-in-out infinite !important; }
     .scene-orbit-one { animation: sdxOrbitSpin 46s linear infinite !important; }
     .scene-particles { animation: sdxParticleDrift 16s ease-in-out infinite alternate !important; }
     .scene-sparkles { animation: sdxSparkle 4.8s ease-in-out infinite alternate !important; }
-
-  </style>
+    @media (max-width: 900px) {
+      #bg-ambient-layer, #bg-ambient-layer::before, #bg-ambient-layer::after,
+      #bg-ambient-layer .shopdrox-scene,
+      .scene-crystal-main, .scene-crystal-small, .scene-orbit-one,
+      .scene-particles, .scene-sparkles, .snowflake, .shooting-star {
+        animation-play-state: running !important;
+      }
+    }
+</style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
     .sdx-online-dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 10px #4ade80; display:inline-block; }
@@ -8085,7 +8099,8 @@
 
       const isMobile = window.innerWidth < 768;
       // Restore the original decorative snowfall density.
-      const count = isMobile ? 5 : 12;
+      // Restore the previous full snowfall density: 58 desktop / 28 mobile.
+      const count = isMobile ? 28 : 58;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8101,6 +8116,7 @@
         layer.appendChild(flake);
       }
 
+      // Restore the previous shooting-star count.
       const starCount = isMobile ? 1 : 2;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
