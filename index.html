@@ -186,9 +186,10 @@
       color: rgba(245, 248, 255, 0.9);
       user-select: none;
       animation: snowFall linear infinite;
-      text-shadow: 0 0 8px rgba(219, 234, 254, 0.8), 0 0 18px rgba(167, 139, 250, 0.42);
+      text-shadow: 0 0 5px rgba(219, 234, 254, 0.55);
       line-height: 1;
       will-change: transform;
+      pointer-events: none;
     }
 
     .shooting-star {
@@ -244,7 +245,6 @@
         radial-gradient(ellipse at 88% 18%, rgba(220, 38, 38, 0.13), transparent 38%),
         radial-gradient(ellipse at 50% 90%, rgba(96, 165, 250, 0.12), transparent 48%),
         linear-gradient(180deg, #070817 0%, #100b25 52%, #050711 100%);
-      background-attachment: fixed;
     }
 
     #bg-ambient-layer {
@@ -3770,12 +3770,14 @@
       };
     }
 
-    // Telegram products are intentionally excluded from the account marketplace.
-    // The marketplace follows the current ShopDrox game catalog and keeps Steam.
+    // Account marketplace is limited to the game sections requested by the owner.
+    // Steam top-ups and activation keys are not account-sale categories.
     function isAccountMarketplaceGameAllowed(game) {
       const id = String(game && game.id || '').toLowerCase().trim();
       const name = String(game && (game.name || game.gameName) || '').toLowerCase().trim();
-      return !/(telegram|tgstars|tgpremium|tg[_-]?stars|tg[_-]?premium)/i.test(id + ' ' + name);
+      const value = (id + ' ' + name).replace(/[_-]+/g, ' ');
+      if (/steam/.test(value)) return /(^|\s)steam(\s|$)/.test(value) && !/(top ?up|gift|key|ключ)/.test(value);
+      return /(pubg|free fire|(^|\s)ff(\s|$)|grand ?mobile|roblox|standoff ?2|clash of clans|(^|\s)coc(\s|$))/.test(value);
     }
 
     const DEFAULT_GAMES = [
@@ -3996,7 +3998,7 @@
     let sdxOnlineSessionId = '';
     let sdxOnlineHeartbeat = null;
     let selectedGameId = 'ALL';
-    let activeMainGameCat = 'Все игры';
+    let activeMainGameCat = 'Главная';
     let selectedAccGameFilter = 'ALL';
     let selectedAccBindFilter = '';
     let selectedDonGameFilter = 'ALL';
@@ -6228,13 +6230,17 @@
       syncAdTimer();
     }
 
+    function isHomeFeaturedGame(g) {
+      const id = String(g && g.id || '').toLowerCase().replace(/[_-]+/g, ' ');
+      const name = String(g && g.name || '').toLowerCase();
+      const value = id + ' ' + name;
+      const kind = String(g && g.kind || '').toLowerCase();
+      if (kind === 'steam_gift' || /steam gift|steam key|ключ активации/.test(value)) return false;
+      return /(pubg|free fire|(^|\s)ff(\s|$)|mobile legends|mlbb|telegram|tgstars|steam.*top ?up|top ?up.*steam|blood strike|super sus|roblox|arena breakout|playstation|black russia|grand ?mobile)/.test(value);
+    }
+
     function getMainGameCategoryForGame(g) {
-      const id = String(g.id || '').toLowerCase();
-      const kind = String(g.kind || '').toLowerCase();
-      if (kind === 'gift_card') return 'Подарочные карты';
-      if (['pubg', 'ff', 'standoff2', 'arena', 'blood', 'supersus'].includes(id)) return 'Шутеры и Battle Royale';
-      if (['coc', 'cr', 'bs', 'mlbb', 'genshin'].includes(id)) return 'Стратегии и RPG';
-      return 'Сервисы и кошельки';
+      return isHomeFeaturedGame(g) ? 'Главная' : 'Все игры';
     }
 
     function selectMainGameCategory(cat) {
@@ -6246,7 +6252,7 @@
     function renderMainGameCategoryTabs() {
       const bar = document.getElementById('main-game-category-tabs');
       if (!bar) return;
-      const cats = ['Все игры', 'Шутеры и Battle Royale', 'Стратегии и RPG', 'Сервисы и кошельки', 'Подарочные карты'];
+      const cats = ['Главная', 'Все игры'];
       bar.innerHTML = cats.map(c => `
         <button type="button" class="tab-btn ${c === activeMainGameCat ? 'active' : ''}" onclick="selectMainGameCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
       `).join('');
@@ -6437,10 +6443,13 @@
     function renderAccGameFilterTabs() {
       const bar = document.getElementById('acc-game-category-tabs');
       if (!bar) return;
-      // Marketplace: показываем все игры ShopDrox, кроме Telegram Stars. Steam остаётся доступен.
+      // Only requested account-sale categories are shown.
       const tabs = asArray(state.games)
         .filter(isAccountMarketplaceGameAllowed)
         .map(g => ({ id: g.id, name: g.name }));
+      if (selectedAccGameFilter !== 'ALL' && !tabs.some(t => t.id === selectedAccGameFilter)) {
+        selectedAccGameFilter = 'ALL';
+      }
       bar.innerHTML = `
         <button type="button" class="tab-btn ${selectedAccGameFilter === 'ALL' ? 'active' : ''}" onclick="setAccGameFilter('ALL')">Все игры</button>
       ` + tabs.map(t => `
@@ -8262,9 +8271,9 @@
       layer.innerHTML = '';
 
       const isMobile = window.innerWidth < 768;
-      // Restore the original decorative snowfall density.
-      // Restore the previous full snowfall density: 58 desktop / 28 mobile.
-      const count = isMobile ? 0 : 500;
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Small CSS-only particle count keeps the winter effect without hundreds of DOM animations.
+      const count = reducedMotion ? 0 : (isMobile ? 18 : 56);
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8280,8 +8289,8 @@
         layer.appendChild(flake);
       }
 
-      // Restore the previous shooting-star count.
-      const starCount = isMobile ? 50 : 2;
+      // A single occasional streak on desktop; none on mobile to save resources.
+      const starCount = reducedMotion || isMobile ? 0 : 1;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
@@ -8292,6 +8301,11 @@
         star.style.transform = 'rotate(38deg)';
         layer.appendChild(star);
       }
+
+      // Pause decorative animations while the tab is in the background.
+      document.addEventListener('visibilitychange', () => {
+        layer.style.display = document.hidden ? 'none' : '';
+      }, { passive: true });
     }
 
 
