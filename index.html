@@ -5766,8 +5766,8 @@
       if (!workerUrl) {
         workerUrl = (prompt('Вставь URL своего Cloudflare Worker (например https://shopdrox-persshop.ТВОЙ-АККАУНТ.workers.dev):') || '').trim();
         if (!workerUrl) return;
-        workerUrl = workerUrl.replace(/\\/+$/, '');
-        if (!/^https:\\/\\//i.test(workerUrl)) {
+        workerUrl = workerUrl.replace(/\/+$/, '');
+        if (!workerUrl.startsWith('https://')) {
           alert('Нужен адрес Worker, который начинается с https://');
           return;
         }
