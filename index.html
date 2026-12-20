@@ -58,8 +58,8 @@
         radial-gradient(circle at 78% 26%, rgba(59, 130, 246, 0.18), transparent 40%),
         radial-gradient(circle at 52% 76%, rgba(239, 68, 68, 0.12), transparent 44%),
         radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1), transparent 42%);
-      animation: bgGlowDrift 14s ease-in-out infinite alternate;
-      will-change: transform, opacity;
+      animation: bgGlowDrift 28s ease-in-out infinite alternate;
+      will-change: auto;
     }
 
     @keyframes bgGlowDrift {
@@ -186,7 +186,7 @@
       color: rgba(245, 248, 255, 0.9);
       user-select: none;
       animation: snowFall linear infinite;
-      text-shadow: 0 0 8px rgba(219, 234, 254, 0.8), 0 0 18px rgba(167, 139, 250, 0.42);
+      text-shadow: 0 0 5px rgba(219, 234, 254, 0.55);
       line-height: 1;
       will-change: transform;
     }
@@ -8220,7 +8220,7 @@
       const isMobile = window.innerWidth < 768;
       // Restore the original decorative snowfall density.
       // Restore the previous full snowfall density: 58 desktop / 28 mobile.
-      const count = isMobile ? 0 : 500;
+      const count = isMobile ? 12 : 58;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8237,7 +8237,7 @@
       }
 
       // Restore the previous shooting-star count.
-      const starCount = isMobile ? 50 : 2;
+      const starCount = isMobile ? 2 : 4;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
