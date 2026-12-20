@@ -68,7 +68,7 @@ jobs:
             }
           };
           walk(root);
-          if (matches.some(item => /\\.matches\\(\\s*['"]/.test(item.value))) {
+          if (matches.some(item => item.value.includes(".matches('") || item.value.includes('.matches("'))) {
             throw new Error('matches() must receive a regex literal, not a quoted string');
           }
           if (matches.length !== 2) {
