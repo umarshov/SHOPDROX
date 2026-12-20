@@ -135,15 +135,11 @@ async function mapLimit(items, limit, task) {
   return output;
 }
 
-async function loadCatalog(env) {
-  const categories = [];
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const page = listFrom(await persshopFetch("/catalog?limit=" + PAGE_SIZE + "&offset=" + offset, env));
-    categories.push(...page);
-    if (page.length < PAGE_SIZE) break;
-    if (offset > 50000) throw new Error("Catalog pagination safety limit reached.");
-  }
-
+async function loadCatalog(env, requestedOffset, requestedLimit) {
+  // Keep each invocation comfortably below Cloudflare's subrequest limit.
+  const limit = Math.max(1, Math.min(15, Number(requestedLimit) || 15));
+  const offset = Math.max(0, Number(requestedOffset) || 0);
+  const categories = listFrom(await persshopFetch("/catalog?limit=" + limit + "&offset=" + offset, env));
   const eligible = categories.filter(item => item && item.id != null && !isExcludedKind(item.kind));
   const details = await mapLimit(eligible, DETAIL_CONCURRENCY, async category => {
     const result = unwrap(await persshopFetch("/catalog/" + encodeURIComponent(String(category.id)), env));
@@ -155,8 +151,12 @@ async function loadCatalog(env) {
     ok: true,
     provider: "PersShop",
     importedAt: new Date().toISOString(),
+    offset,
+    limit,
     categoryCount: details.length,
     productCount: details.reduce((sum, game) => sum + game.items.length, 0),
+    hasMore: categories.length === limit,
+    nextOffset: offset + categories.length,
     games: details
   };
 }
@@ -173,7 +173,7 @@ export default {
     if (url.pathname !== "/catalog") return json({ ok: false, error: "Not found" }, 404, origin);
 
     try {
-      const catalog = await loadCatalog(env);
+      const catalog = await loadCatalog(env, url.searchParams.get("offset"), url.searchParams.get("limit"));
       return json(catalog, 200, origin);
     } catch (error) {
       return json({ ok: false, error: String(error && error.message || error) }, 502, origin);
