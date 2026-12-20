@@ -3588,6 +3588,18 @@
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
     window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity'), cb, onError);
+    window.__FIREBASE_ACCOUNT_CHAT_SET__ = (buyerUid, id, payload) => set(ref(db, `accountChats/${buyerUid}/${id}`), payload);
+    window.__FIREBASE_ACCOUNT_CHAT_REMOVE__ = (buyerUid, id) => remove(ref(db, `accountChats/${buyerUid}/${id}`));
+    window.__FIREBASE_ACCOUNT_CHAT_ON_VALUE__ = (cb, onError) => {
+      let stopValue = null;
+      const stopAuth = onAuthStateChanged(auth, (user) => {
+        if (stopValue) { stopValue(); stopValue = null; }
+        if (!user || user.emailVerified !== true) return;
+        const isAdmin = String(user.email || '').trim().toLowerCase() === 'akhmedhalimov649@gmail.com';
+        stopValue = onValue(ref(db, isAdmin ? 'accountChats' : `accountChats/${user.uid}`), cb, onError);
+      });
+      return () => { stopAuth(); if (stopValue) stopValue(); };
+    };
 
     function formatAuthError(err) {
       const code = err && err.code ? String(err.code) : '';
@@ -4255,7 +4267,6 @@
       const deletedChat = new Set(asArray(state.deletedGlobalChatIds).map(String));
       state.reviews = mergeById(legacyReviewsSnapshot, publicCommunitySnapshot.reviews).filter(x => !deletedReviews.has(String(x.id)));
       state.globalChat = mergeById(legacyGlobalChatSnapshot, publicCommunitySnapshot.globalChat).filter(x => !deletedChat.has(String(x.id))).slice(-100);
-      state.accountChat = mergeById(asArray(state.accountChat), publicCommunitySnapshot.accountChat).filter(x => !asArray(state.deletedAccountChatIds).map(String).includes(String(x.id))).slice(-500);
     }
 
     function mergeRemoteState(remote) {
@@ -4409,6 +4420,21 @@
           });
         } catch (error) { console.error('SHOPDROX siteState listener failed:', error); }
       }
+      if (typeof window.__FIREBASE_ACCOUNT_CHAT_ON_VALUE__ === 'function') {
+        try {
+          window.__FIREBASE_ACCOUNT_CHAT_ON_VALUE__((snap) => {
+            const raw = snap && typeof snap.val === 'function' ? snap.val() : {};
+            const messages = isAdminSession()
+              ? Object.values(raw || {}).flatMap(bucket => Object.values(bucket || {}))
+              : Object.values(raw || {});
+            const deleted = new Set(asArray(state.deletedAccountChatIds).map(String));
+            state.accountChat = messages.filter(m => m && !deleted.has(String(m.id))).sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+            saveLocalState();
+            renderAccountChatMessages();
+            updateAdminAccChatsBadge();
+          }, error => console.error('SHOPDROX account chat listener failed:', error));
+        } catch (error) { console.error('SHOPDROX account chat listener setup failed:', error); }
+      }
       if (typeof window.__FIREBASE_PUBLIC_ON_VALUE__ === 'function') {
         try {
           window.__FIREBASE_PUBLIC_ON_VALUE__((snap) => {
@@ -4429,7 +4455,6 @@
             publicCommunitySnapshot = {
               reviews: Object.values((val && val.reviews) || {}).filter(Boolean),
               globalChat: Object.values((val && val.globalChat) || {}).filter(Boolean),
-              accountChat: Object.values((val && val.accountChat) || {}).filter(Boolean),
               galleryPosts: Object.values((val && val.galleryPosts) || {}).filter(Boolean),
               galleryProfiles: val && val.galleryProfiles || {},
               galleryLikes: val && val.galleryLikes || {},
@@ -4448,8 +4473,6 @@
             saveLocalState();
             renderReviewsList();
             renderGlobalChat();
-            renderAccountChatMessages();
-            updateAdminAccChatsBadge();
           });
         } catch (error) { console.error('SHOPDROX public community listener failed:', error); }
       }
@@ -6874,6 +6897,8 @@
     function deleteAccountChatMessage(msgId) {
       if (!isAdminSession()) return;
       const idStr = String(msgId);
+      const deletedMessage = asArray(state.accountChat).find(m => m && String(m.id) === idStr);
+      if (deletedMessage && deletedMessage.buyerUid && typeof window.__FIREBASE_ACCOUNT_CHAT_REMOVE__ === 'function') window.__FIREBASE_ACCOUNT_CHAT_REMOVE__(deletedMessage.buyerUid, idStr).catch(error => console.error('Account chat delete failed:', error));
       state.deletedAccountChatIds = Array.from(new Set([...asArray(state.deletedAccountChatIds), idStr]));
       state.accountChat = asArray(state.accountChat).filter(m => m && String(m.id) !== idStr);
       saveState();
@@ -6929,10 +6954,16 @@
       const id = 'acmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       state.deletedAccountChatIds = asArray(state.deletedAccountChatIds).filter(x => String(x) !== id);
       state.accountChat = asArray(state.accountChat);
+      const buyerKey = activeChatThreadBuyerKey || getCurrentBuyerKey();
+      const currentUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
+      const previousBuyerMessage = asArray(state.accountChat).find(m => String(m.accId) === String(activeChatAccountId) && String(m.buyerKey || '') === String(buyerKey) && m.buyerUid);
+      const buyerUid = isAdminSession() ? String(previousBuyerMessage && previousBuyerMessage.buyerUid || '') : currentUid;
+      if (!buyerUid) { const feed=document.getElementById('acc-chat-messages-feed'); if(feed) feed.insertAdjacentHTML('beforeend','<div class="empty-msg">Не удалось определить покупателя. Попросите его войти через Google и написать первым.</div>'); return; }
       state.accountChat.push({
         id,
         accId: activeChatAccountId,
-        buyerKey: activeChatThreadBuyerKey || getCurrentBuyerKey(),
+        buyerUid,
+        buyerKey,
         buyerEmail: (state.googleUser && state.googleUser.email) || '',
         sender: senderLabel,
         isAdmin: isAdminSession(),
@@ -6948,8 +6979,8 @@
       saveLocalState();
       const message = state.accountChat[state.accountChat.length - 1];
       const ownerUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
-      if (ownerUid && typeof window.__FIREBASE_PUBLIC_SET__ === 'function') {
-        window.__FIREBASE_PUBLIC_SET__('accountChat/' + id, { id: message.id, accId: String(message.accId), buyerKey: String(message.buyerKey || ''), ownerUid, sender: String(message.sender || 'Покупатель'), isAdmin: Boolean(message.isAdmin), text: String(message.text || ''), photo: String(message.photo || ''), time: String(message.time || ''), createdAt: Date.now() })
+      if (ownerUid && message.buyerUid && typeof window.__FIREBASE_ACCOUNT_CHAT_SET__ === 'function') {
+        window.__FIREBASE_ACCOUNT_CHAT_SET__(message.buyerUid, id, { id: message.id, ownerUid, accId: String(message.accId), buyerKey: String(message.buyerKey || ''), sender: String(message.sender || 'Покупатель'), isAdmin: Boolean(message.isAdmin), text: String(message.text || ''), photo: String(message.photo || ''), time: String(message.time || ''), createdAt: Date.now() })
           .catch(error => console.error('Account chat message sync failed:', error));
       }
       if (isAdminSession()) saveState();
