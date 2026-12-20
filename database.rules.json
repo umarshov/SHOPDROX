@@ -7,7 +7,6 @@
       ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true"
     },
     "publicCommunity": {
-      ".read": true,
       "reviews": {
         "$id": {
           ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
@@ -36,7 +35,8 @@
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".read": true
       },
       "globalChat": {
         "$id": {
@@ -63,7 +63,8 @@
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".read": true
       },
       "galleryProfiles": {
         "$uid": {
@@ -84,7 +85,8 @@
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".read": true
       },
       "galleryPosts": {
         "$id": {
@@ -117,7 +119,8 @@
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".read": true
       },
       "galleryLikes": {
         "$postId": {
@@ -125,7 +128,8 @@
             ".write": "auth != null && auth.token.email_verified === true && root.child('publicCommunity/galleryPosts').child($postId).exists() && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.uid === $uid || (!newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid))",
             ".validate": "newData.isBoolean() && newData.val() === true"
           }
-        }
+        },
+        ".read": true
       },
       "galleryComments": {
         "$postId": {
@@ -151,7 +155,8 @@
               ".validate": false
             }
           }
-        }
+        },
+        ".read": true
       },
       "accountListings": {
         "$uid": {
@@ -168,7 +173,8 @@
               ".validate": "newData.isNumber() && newData.val() > 0"
             }
           }
-        }
+        },
+        ".read": true
       },
       "presence": {
         "$session": {
@@ -179,10 +185,12 @@
           "name": {
             ".validate": "newData.isString() && newData.val().length <= 48"
           }
-        }
+        },
+        ".read": true
       },
       "catalog": {
-        ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true"
+        ".write": "auth != null && auth.token.email === 'akhmedhalimov649@gmail.com' && auth.token.email_verified === true",
+        ".read": true
       }
     },
     "accountChats": {
