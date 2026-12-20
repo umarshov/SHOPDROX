@@ -2646,6 +2646,15 @@
           </div>
           <div class="tabs-bar" id="main-game-category-tabs" style="margin-top:0; margin-bottom:0.85rem;"></div>
           <div class="games-strip" id="games-grid"></div>
+          <div id="persshop-main-admin-box" class="admin-panel-box" style="display:none;margin-top:14px;">
+            <div style="font-weight:900;margin-bottom:6px;">📦 Импорт каталога PersShop</div>
+            <div style="font-size:.8rem;color:#aab3c5;margin-bottom:9px;">Заменяет только каталог пополнения: игры, товары, цены и обложки. Остальные разделы ShopDrox сохраняются.</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn-green" onclick="importPersShopCatalog()">Импортировать весь каталог PersShop</button>
+              <button type="button" class="btn-ghost" onclick="try{localStorage.removeItem('SHOPDROX_PERSSHOP_WORKER_URL');alert('Адрес Worker сброшен.')}catch(e){}">Изменить адрес Worker</button>
+              <span id="persshop-main-import-status" style="font-size:.76rem;color:var(--text-muted);"></span>
+            </div>
+          </div>
         </section>
 
         <div class="main-bottom-note" id="main-page-bottom-note">
@@ -4965,6 +4974,8 @@
       const trnWrap = document.getElementById('admin-tournament-form-wrap');
       const refWrap = document.getElementById('admin-referral-form-wrap');
       const accChatsBtn = document.getElementById('admin-all-acc-chats-btn');
+      const persShopImportBox = document.getElementById('persshop-main-admin-box');
+      if (persShopImportBox) persShopImportBox.style.display = adminOk ? 'block' : 'none';
       if (admBtn) admBtn.style.display = adminOk ? 'inline-flex' : 'none';
       if (banBtn) banBtn.style.display = adminOk ? 'inline-flex' : 'none';
       if (donWrap) donWrap.style.display = adminOk ? 'block' : 'none';
