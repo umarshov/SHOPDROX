@@ -5,11 +5,13 @@ service firebase.storage {
       allow read: if true;
       allow create, update: if request.auth != null
         && request.auth.token.email_verified == true
+        && request.auth.token.email == 'akhmedhalimov649@gmail.com'
         && request.auth.uid == uid
         && request.resource.size <= 8 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp)');
       allow delete: if request.auth != null
         && request.auth.token.email_verified == true
+        && request.auth.token.email == 'akhmedhalimov649@gmail.com'
         && request.auth.uid == uid;
     }
 
