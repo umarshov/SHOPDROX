@@ -2381,6 +2381,122 @@
       .game-guide-steps span { font-size:.8rem; }
     }
 
+    /* SHOPDROX performance + responsive refinements (2026-12) */
+    #bg-ambient-layer {
+      animation: none !important;
+      will-change: auto !important;
+    }
+    body { background-attachment: scroll !important; }
+    .shopdrox-scene,
+    .scene-crystal-main, .scene-crystal-small, .scene-orbit-one,
+    .scene-particles, .scene-sparkles,
+    .promo-banner-feature::before,
+    .promo-banner-media-bg {
+      animation: none !important;
+      will-change: auto !important;
+    }
+    .snowflake {
+      text-shadow: none !important;
+      will-change: auto !important;
+    }
+    .shooting-star { display: none !important; }
+    .promo-banner-card { animation: none !important; }
+    header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+    @media (min-width: 761px) and (max-width: 1120px) {
+      .main-shell {
+        display: grid;
+        grid-template-columns: 185px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      .main-shell > aside:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+      .main-shell > .center-col {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .main-shell > aside:last-child {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .main-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      /* Show the shop first on phones; secondary panels follow the main content. */
+      .main-shell > .center-col { order: 1; }
+      .main-shell > aside:first-child { order: 2; }
+      .main-shell > aside:last-child {
+        order: 3;
+        display: flex;
+        flex-direction: column;
+      }
+      .main-shell > aside:first-child .cat-list.open {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .main-shell > aside:first-child .cat-item {
+        min-height: 38px;
+        min-width: 0;
+        font-size: .75rem;
+      }
+      .main-shell > aside:last-child .global-chat-feed { max-height: 180px; }
+      .main-shell > aside:last-child .right-menu-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .main-shell > aside:last-child .right-menu-btn {
+        min-width: 0;
+        min-height: 42px;
+        justify-content: flex-start;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .section-box, .market-card, .account-card, .tourney-card {
+        box-shadow: 0 5px 14px rgba(0,0,0,.24);
+      }
+      .game-tile:hover, .btn-red:hover, .nav-pill:hover {
+        transform: none;
+        box-shadow: none;
+      }
+      .promo-banner-card:hover { transform: none; }
+    }
+
+    @media (max-width: 420px) {
+      .header-inner { gap: 6px; }
+      .brand-sub { display: none; }
+      .brand-name { font-size: 1.02rem; }
+      .top-nav { gap: 5px; }
+      .nav-pill { min-height: 34px; padding: 7px 9px; font-size: .72rem; }
+      .header-right { gap: 5px; }
+      .wallet-top-btn, .google-chip, .header-right .btn-ghost,
+      .header-right .cooperation-link { min-height: 34px; padding: 7px 8px; font-size: .68rem; }
+      .main-shell { padding-left: 8px; padding-right: 8px; }
+      #view-MAIN #games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #view-MAIN #games-grid .game-cover { height: 100px; }
+      .main-shell > aside:last-child .right-menu-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bg-ambient-layer, .snowflake, .shooting-star,
+      .shopdrox-scene, .scene-crystal-main, .scene-crystal-small,
+      .scene-orbit-one, .scene-particles, .scene-sparkles {
+        animation: none !important;
+      }
+    }
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -2541,7 +2657,6 @@
         <button type="button" class="btn-ghost sdx-online-chip" id="sdx-online-chip" type="button" aria-label="Показать количество пользователей онлайн">
           <span class="sdx-online-dot"></span> <span id="sdx-online-count">0</span> онлайн
         </button>
-        <button type="button" class="btn-ghost" id="background-music-toggle" onclick="toggleBackgroundMusic()" aria-pressed="false" aria-label="Включить фоновую музыку">♫ Музыка: выкл</button>
         <button type="button" class="google-chip" onclick="openGoogleModal()">
           <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля Google" style="display:none;">
           <span class="ico" id="google-ico"></span>
@@ -4815,107 +4930,6 @@
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-
-    // Optional calm ambient background music. It is always OFF on page load;
-    // playback starts only after the visitor presses the music button.
-    let shopdroxAmbientContext = null;
-    let shopdroxAmbientTimer = null;
-    let shopdroxAmbientMaster = null;
-    let shopdroxAmbientVoices = [];
-    let shopdroxAmbientChordIndex = 0;
-    const SHOPDROX_AMBIENT_CHORDS = [
-      [261.63, 329.63, 392.00],
-      [220.00, 261.63, 329.63],
-      [174.61, 220.00, 261.63],
-      [196.00, 246.94, 293.66]
-    ];
-
-    function updateBackgroundMusicButton(isOn) {
-      const button = document.getElementById('background-music-toggle');
-      if (!button) return;
-      button.textContent = isOn ? '♫ Музыка: вкл' : '♫ Музыка: выкл';
-      button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-      button.setAttribute('aria-label', isOn ? 'Выключить фоновую музыку' : 'Включить фоновую музыку');
-      button.title = isOn ? 'Выключить спокойную фоновую музыку' : 'Включить спокойную фоновую музыку';
-    }
-
-    function startBackgroundMusic() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) {
-        updateBackgroundMusicButton(false);
-        return;
-      }
-      try {
-        shopdroxAmbientContext = new AudioCtx();
-        const ctx = shopdroxAmbientContext;
-        shopdroxAmbientMaster = ctx.createGain();
-        shopdroxAmbientMaster.gain.setValueAtTime(0.0001, ctx.currentTime);
-        shopdroxAmbientMaster.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 2.8);
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(950, ctx.currentTime);
-        filter.Q.setValueAtTime(0.35, ctx.currentTime);
-        shopdroxAmbientMaster.connect(filter);
-        filter.connect(ctx.destination);
-
-        const firstChord = SHOPDROX_AMBIENT_CHORDS[0];
-        shopdroxAmbientVoices = firstChord.map((frequency, index) => {
-          const oscillator = ctx.createOscillator();
-          const voiceGain = ctx.createGain();
-          oscillator.type = 'sine';
-          oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
-          voiceGain.gain.setValueAtTime(index === 0 ? 0.12 : 0.075, ctx.currentTime);
-          oscillator.connect(voiceGain);
-          voiceGain.connect(shopdroxAmbientMaster);
-          oscillator.start();
-          return oscillator;
-        });
-        shopdroxAmbientChordIndex = 0;
-        shopdroxAmbientTimer = window.setInterval(() => {
-          if (!shopdroxAmbientContext || shopdroxAmbientContext.state !== 'running') return;
-          shopdroxAmbientChordIndex = (shopdroxAmbientChordIndex + 1) % SHOPDROX_AMBIENT_CHORDS.length;
-          const chord = SHOPDROX_AMBIENT_CHORDS[shopdroxAmbientChordIndex];
-          const now = shopdroxAmbientContext.currentTime;
-          shopdroxAmbientVoices.forEach((voice, index) => {
-            voice.frequency.setTargetAtTime(chord[index], now, 1.7);
-          });
-        }, 7000);
-        updateBackgroundMusicButton(true);
-      } catch (error) {
-        stopBackgroundMusic();
-      }
-    }
-
-    function stopBackgroundMusic() {
-      if (shopdroxAmbientTimer) {
-        window.clearInterval(shopdroxAmbientTimer);
-        shopdroxAmbientTimer = null;
-      }
-      const ctx = shopdroxAmbientContext;
-      const master = shopdroxAmbientMaster;
-      shopdroxAmbientContext = null;
-      shopdroxAmbientMaster = null;
-      shopdroxAmbientVoices = [];
-      if (ctx && ctx.state !== 'closed') {
-        try {
-          if (master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
-          window.setTimeout(() => {
-            try { ctx.close(); } catch (_) {}
-          }, 500);
-        } catch (_) {
-          try { ctx.close(); } catch (_) {}
-        }
-      }
-      updateBackgroundMusicButton(false);
-    }
-
-    function toggleBackgroundMusic() {
-      if (shopdroxAmbientContext && shopdroxAmbientContext.state !== 'closed') {
-        stopBackgroundMusic();
-      } else {
-        startBackgroundMusic();
-      }
-    }
 
     // Soft two-note navigation sound. No audio file or external service is used.
     let shopdroxAudioContext = null;
@@ -8067,7 +8081,7 @@
 
       const isMobile = window.innerWidth < 768;
       // Keep the decorative snowfall lightweight, especially on phones.
-      const count = isMobile ? 28 : 58;
+      const count = isMobile ? 5 : 12;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8083,7 +8097,7 @@
         layer.appendChild(flake);
       }
 
-      const starCount = isMobile ? 1 : 2;
+      const starCount = 0;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
