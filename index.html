@@ -186,10 +186,9 @@
       color: rgba(245, 248, 255, 0.9);
       user-select: none;
       animation: snowFall linear infinite;
-      text-shadow: 0 0 5px rgba(219, 234, 254, 0.55);
+      text-shadow: 0 0 8px rgba(219, 234, 254, 0.8), 0 0 18px rgba(167, 139, 250, 0.42);
       line-height: 1;
       will-change: transform;
-      pointer-events: none;
     }
 
     .shooting-star {
@@ -245,6 +244,7 @@
         radial-gradient(ellipse at 88% 18%, rgba(220, 38, 38, 0.13), transparent 38%),
         radial-gradient(ellipse at 50% 90%, rgba(96, 165, 250, 0.12), transparent 48%),
         linear-gradient(180deg, #070817 0%, #100b25 52%, #050711 100%);
+      background-attachment: fixed;
     }
 
     #bg-ambient-layer {
@@ -2646,15 +2646,6 @@
           </div>
           <div class="tabs-bar" id="main-game-category-tabs" style="margin-top:0; margin-bottom:0.85rem;"></div>
           <div class="games-strip" id="games-grid"></div>
-          <div id="persshop-main-admin-box" class="admin-panel-box" style="display:none;margin-top:14px;">
-            <div style="font-weight:900;margin-bottom:6px;">📦 Импорт каталога PersShop</div>
-            <div style="font-size:.8rem;color:#aab3c5;margin-bottom:9px;">Заменяет только каталог пополнения: игры, товары, цены и обложки. Остальные разделы ShopDrox сохраняются.</div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="btn-green" onclick="importPersShopCatalog()">Импортировать весь каталог PersShop</button>
-              <button type="button" class="btn-ghost" onclick="try{localStorage.removeItem('SHOPDROX_PERSSHOP_WORKER_URL');alert('Адрес Worker сброшен.')}catch(e){}">Изменить адрес Worker</button>
-              <span id="persshop-main-import-status" style="font-size:.76rem;color:var(--text-muted);"></span>
-            </div>
-          </div>
         </section>
 
         <div class="main-bottom-note" id="main-page-bottom-note">
@@ -3770,14 +3761,12 @@
       };
     }
 
-    // Account marketplace is limited to the game sections requested by the owner.
-    // Steam top-ups and activation keys are not account-sale categories.
+    // Telegram products are intentionally excluded from the account marketplace.
+    // The marketplace follows the current ShopDrox game catalog and keeps Steam.
     function isAccountMarketplaceGameAllowed(game) {
       const id = String(game && game.id || '').toLowerCase().trim();
       const name = String(game && (game.name || game.gameName) || '').toLowerCase().trim();
-      const value = (id + ' ' + name).replace(/[_-]+/g, ' ');
-      if (/steam/.test(value)) return /(^|\s)steam(\s|$)/.test(value) && !/(top ?up|gift|key|ключ)/.test(value);
-      return /(pubg|free fire|(^|\s)ff(\s|$)|grand ?mobile|roblox|standoff ?2|clash of clans|(^|\s)coc(\s|$))/.test(value);
+      return !/(telegram|tgstars|tgpremium|tg[_-]?stars|tg[_-]?premium)/i.test(id + ' ' + name);
     }
 
     const DEFAULT_GAMES = [
@@ -3938,7 +3927,7 @@
       ] }
     ];
 
-    const CATALOG_RESET_VERSION = 3;
+    const CATALOG_RESET_VERSION = 4;
 
     const DEFAULT_ADS = [
       { id: 'ad_1', type: 'image', title: 'Пополнение по ID и аккаунту', url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=80' },
@@ -3948,8 +3937,7 @@
 
     function createInitialState() {
       return {
-        games: [],
-        catalogVersion: CATALOG_RESET_VERSION,
+        games: DEFAULT_GAMES.map(g => ({ ...g, items: [] })),
         ads: DEFAULT_ADS.slice(),
         accounts: [],
         reviews: [],
@@ -3983,11 +3971,35 @@
         : savedGames && typeof savedGames === 'object'
           ? Object.values(savedGames)
           : [];
-      return savedList.filter(game => game && game.id).map(game => ({
-        ...game,
-        id: String(game.id),
-        items: asArray(game.items).filter(Boolean).map(item => ({ ...item }))
-      }));
+      const savedById = new Map(savedList.filter(g => g && g.id).map(g => [String(g.id), g]));
+
+      // Firebase is the shared source of truth: preserve admin edits, images,
+      // empty catalogs (intentional deletion), and any newly-added games.
+      const merged = DEFAULT_GAMES.map((def) => {
+        const found = savedById.get(String(def.id));
+        if (!found) return { ...def, items: asArray(def.items).map(item => ({ ...item })) };
+        return {
+          ...def,
+          ...found,
+          id: String(found.id || def.id),
+          items: Array.isArray(found.items)
+            ? found.items.filter(Boolean).map(item => ({ ...item }))
+            : asArray(def.items).map(item => ({ ...item })),
+          catalogManuallyCleared: Boolean(found.catalogManuallyCleared),
+          img: typeof found.img === 'string' && found.img.trim() ? found.img.trim() : def.img,
+          customCover: String(found.customCover || '')
+        };
+      });
+      const knownIds = new Set(DEFAULT_GAMES.map(g => String(g.id)));
+      savedList.forEach(game => {
+        if (game && game.id && !knownIds.has(String(game.id))) {
+          merged.push({
+            ...game,
+            items: asArray(game.items).filter(Boolean).map(item => ({ ...item }))
+          });
+        }
+      });
+      return merged;
     }
 
     let state = createInitialState();
@@ -3998,7 +4010,7 @@
     let sdxOnlineSessionId = '';
     let sdxOnlineHeartbeat = null;
     let selectedGameId = 'ALL';
-    let activeMainGameCat = 'Главная';
+    let activeMainGameCat = 'Все игры';
     let selectedAccGameFilter = 'ALL';
     let selectedAccBindFilter = '';
     let selectedDonGameFilter = 'ALL';
@@ -4311,13 +4323,18 @@
       const delGChatSet = new Set(asArray(state.deletedGlobalChatIds).map(String));
       const delAChatSet = new Set(asArray(state.deletedAccountChatIds).map(String));
 
-      const shouldResetCatalog = isAdminSession() && Number(remote.catalogVersion || 0) < CATALOG_RESET_VERSION;
-      if (shouldResetCatalog) {
-        // One-time catalog refresh: replace only game products; preserve users, wallets, orders, chats and reviews.
-        state.games = [];
-        state.catalogVersion = CATALOG_RESET_VERSION;
-        writeSubpathToRtdb('games', state.games);
-        writeSubpathToRtdb('catalogVersion', CATALOG_RESET_VERSION);
+      const needsOriginalCatalog = Number(remote.catalogVersion || 0) < CATALOG_RESET_VERSION;
+      if (needsOriginalCatalog) {
+        // Restore the bundled ShopDrox catalog for every visitor. The admin
+        // writes the clean catalog/version once; unrelated Firebase data stays intact.
+        state.games = DEFAULT_GAMES.map(game => ({
+          ...game,
+          items: asArray(game.items).map(item => ({ ...item }))
+        }));
+        if (isAdminSession()) {
+          writeSubpathToRtdb('games', state.games);
+          writeSubpathToRtdb('catalogVersion', CATALOG_RESET_VERSION);
+        }
       } else if (remote.games) {
         state.games = mergeGamesWithDefaults(remote.games);
       }
@@ -4403,7 +4420,9 @@
             balance: Number((parsed.wallet && parsed.wallet.balance) || 0),
             tx: asArray(parsed.wallet && parsed.wallet.tx)
           },
-          games: Number(parsed.catalogVersion || 0) < CATALOG_RESET_VERSION ? [] : mergeGamesWithDefaults(parsed.games),
+          games: Number(parsed.catalogVersion || 0) < CATALOG_RESET_VERSION
+            ? DEFAULT_GAMES.map(game => ({ ...game, items: asArray(game.items).map(item => ({ ...item })) }))
+            : mergeGamesWithDefaults(parsed.games),
           catalogVersion: CATALOG_RESET_VERSION
         };
         if (!isAdminSession()) state.accounts = asArray(state.accounts).map(sanitizePublicAccountListing);
@@ -4976,8 +4995,6 @@
       const trnWrap = document.getElementById('admin-tournament-form-wrap');
       const refWrap = document.getElementById('admin-referral-form-wrap');
       const accChatsBtn = document.getElementById('admin-all-acc-chats-btn');
-      const persShopImportBox = document.getElementById('persshop-main-admin-box');
-      if (persShopImportBox) persShopImportBox.style.display = adminOk ? 'block' : 'none';
       if (admBtn) admBtn.style.display = adminOk ? 'inline-flex' : 'none';
       if (banBtn) banBtn.style.display = adminOk ? 'inline-flex' : 'none';
       if (donWrap) donWrap.style.display = adminOk ? 'block' : 'none';
@@ -5760,58 +5777,6 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
-    async function importPersShopCatalog() {
-      if (!isAdminSession()) return;
-      const key = 'SHOPDROX_PERSSHOP_WORKER_URL';
-      let workerUrl = '';
-      try { workerUrl = localStorage.getItem(key) || ''; } catch (_) {}
-      if (!workerUrl) {
-        workerUrl = (prompt('Вставь URL своего Cloudflare Worker (например https://shopdrox-persshop.ТВОЙ-АККАУНТ.workers.dev):') || '').trim();
-        if (!workerUrl) return;
-        workerUrl = workerUrl.replace(/\/+$/, '');
-        if (!workerUrl.startsWith('https://')) {
-          alert('Нужен адрес Worker, который начинается с https://');
-          return;
-        }
-        try { localStorage.setItem(key, workerUrl); } catch (_) {}
-      }
-      const status = document.getElementById('persshop-import-status') || document.getElementById('persshop-main-import-status');
-      if (status) status.textContent = 'Загружаю каталог PersShop…';
-      try {
-        const imported = [];
-        let offset = 0;
-        let hasMore = true;
-        let totalProducts = 0;
-        while (hasMore) {
-          if (status) status.textContent = 'Загружаю каталог PersShop… Получено категорий: ' + offset;
-          const response = await fetch(workerUrl + '/catalog?offset=' + offset + '&limit=5', { method: 'GET', headers: { 'Accept': 'application/json' } });
-          const payload = await response.json();
-          if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.games)) {
-            throw new Error(payload && payload.error ? payload.error : 'PersShop вернул неизвестный ответ.');
-          }
-          imported.push(...payload.games.filter(game => game && game.id && Array.isArray(game.items) && game.items.length > 0));
-          totalProducts += Number(payload.productCount || 0);
-          hasMore = payload.hasMore === true;
-          offset = Number(payload.nextOffset || (offset + 5));
-          if (hasMore && offset <= 0) throw new Error('Некорректная пагинация каталога PersShop.');
-        }
-        if (!imported.length) throw new Error('В каталоге нет товаров для импорта.');
-        state.games = imported;
-        state.catalogVersion = CATALOG_RESET_VERSION;
-        selectedGameId = 'ALL';
-        currentGamePageId = null;
-        saveLocalState();
-        const saved = await syncToFirebase();
-        renderAll();
-        if (status) status.textContent = 'Импортировано игр: ' + imported.length + ', товаров: ' + imported.reduce((n, game) => n + game.items.length, 0) + '.';
-        alert('Каталог PersShop загружен. ' + imported.length + ' игр, ' + imported.reduce((n, game) => n + game.items.length, 0) + ' товаров. ' + (saved ? 'Каталог сохранён в Firebase.' : 'Проверь вход администратора и правила Firebase: синхронизация не подтвердилась.'));
-      } catch (error) {
-        console.error('SHOPDROX PersShop import failed:', error);
-        if (status) status.textContent = 'Ошибка импорта: ' + String(error.message || error);
-        alert('Не удалось загрузить PersShop: ' + String(error.message || error));
-      }
-    }
-
     function renderGamePage() {
       const game = state.games.find(g => g.id === currentGamePageId) || state.games[0];
       if (!game) return;
@@ -5846,15 +5811,6 @@
           adminWrap.style.display = 'block';
           if (!isTypingInGameAdminForm()) {
             adminWrap.innerHTML = `
-              <div class="admin-panel-box">
-                <div style="font-weight:800; margin-bottom:8px;">📦 Каталог PersShop</div>
-                <div style="font-size:.8rem;color:#aab3c5;margin-bottom:9px;">Полная замена каталога играми, товарами, ценами и обложками PersShop. Остальные разделы сайта не затрагиваются.</div>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <button type="button" class="btn-green" onclick="importPersShopCatalog()">Импортировать весь каталог PersShop</button>
-                  <button type="button" class="btn-ghost" onclick="try{localStorage.removeItem('SHOPDROX_PERSSHOP_WORKER_URL');alert('Адрес Worker сброшен. При следующем импорте сайт попросит его снова.')}catch(e){}">Изменить адрес Worker</button>
-                  <span id="persshop-import-status" style="font-size:.76rem;color:var(--text-muted);"></span>
-                </div>
-              </div>
               <div class="admin-panel-box">
                 <div style="font-weight:800; margin-bottom:8px;">🖼 Обложка игры: ${escapeHtml(game.name)}</div>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:9px;">
@@ -6230,17 +6186,11 @@
       syncAdTimer();
     }
 
-    function isHomeFeaturedGame(g) {
-      const id = String(g && g.id || '').toLowerCase().replace(/[_-]+/g, ' ');
-      const name = String(g && g.name || '').toLowerCase();
-      const value = id + ' ' + name;
-      const kind = String(g && g.kind || '').toLowerCase();
-      if (kind === 'steam_gift' || /steam gift|steam key|ключ активации/.test(value)) return false;
-      return /(pubg|free fire|(^|\s)ff(\s|$)|mobile legends|mlbb|telegram|tgstars|steam.*top ?up|top ?up.*steam|blood strike|super sus|roblox|arena breakout|playstation|black russia|grand ?mobile)/.test(value);
-    }
-
     function getMainGameCategoryForGame(g) {
-      return isHomeFeaturedGame(g) ? 'Главная' : 'Все игры';
+      const id = String(g.id || '').toLowerCase();
+      if (['pubg', 'ff', 'standoff2', 'arena', 'blood', 'supersus'].includes(id)) return 'Шутеры и Battle Royale';
+      if (['coc', 'cr', 'bs', 'mlbb', 'genshin'].includes(id)) return 'Стратегии и RPG';
+      return 'Сервисы и кошельки';
     }
 
     function selectMainGameCategory(cat) {
@@ -6252,7 +6202,7 @@
     function renderMainGameCategoryTabs() {
       const bar = document.getElementById('main-game-category-tabs');
       if (!bar) return;
-      const cats = ['Главная', 'Все игры'];
+      const cats = ['Все игры', 'Шутеры и Battle Royale', 'Стратегии и RPG', 'Сервисы и кошельки'];
       bar.innerHTML = cats.map(c => `
         <button type="button" class="tab-btn ${c === activeMainGameCat ? 'active' : ''}" onclick="selectMainGameCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
       `).join('');
@@ -6443,13 +6393,10 @@
     function renderAccGameFilterTabs() {
       const bar = document.getElementById('acc-game-category-tabs');
       if (!bar) return;
-      // Only requested account-sale categories are shown.
+      // Marketplace: показываем все игры ShopDrox, кроме Telegram Stars. Steam остаётся доступен.
       const tabs = asArray(state.games)
         .filter(isAccountMarketplaceGameAllowed)
         .map(g => ({ id: g.id, name: g.name }));
-      if (selectedAccGameFilter !== 'ALL' && !tabs.some(t => t.id === selectedAccGameFilter)) {
-        selectedAccGameFilter = 'ALL';
-      }
       bar.innerHTML = `
         <button type="button" class="tab-btn ${selectedAccGameFilter === 'ALL' ? 'active' : ''}" onclick="setAccGameFilter('ALL')">Все игры</button>
       ` + tabs.map(t => `
@@ -8271,9 +8218,9 @@
       layer.innerHTML = '';
 
       const isMobile = window.innerWidth < 768;
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Small CSS-only particle count keeps the winter effect without hundreds of DOM animations.
-      const count = reducedMotion ? 0 : (isMobile ? 18 : 56);
+      // Restore the original decorative snowfall density.
+      // Restore the previous full snowfall density: 58 desktop / 28 mobile.
+      const count = isMobile ? 0 : 500;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8289,8 +8236,8 @@
         layer.appendChild(flake);
       }
 
-      // A single occasional streak on desktop; none on mobile to save resources.
-      const starCount = reducedMotion || isMobile ? 0 : 1;
+      // Restore the previous shooting-star count.
+      const starCount = isMobile ? 50 : 2;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
@@ -8301,11 +8248,6 @@
         star.style.transform = 'rotate(38deg)';
         layer.appendChild(star);
       }
-
-      // Pause decorative animations while the tab is in the background.
-      document.addEventListener('visibilitychange', () => {
-        layer.style.display = document.hidden ? 'none' : '';
-      }, { passive: true });
     }
 
 
