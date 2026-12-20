@@ -6718,7 +6718,46 @@
       }
     }
 
-  </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
+  
+    /* SHOPDROX smooth mode: minimize GPU work on phones, tablets and desktops. */
+    html { scroll-behavior: auto !important; }
+    body { background-attachment: scroll !important; }
+    header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .modal-backdrop, .promo-badge-pill, .section-box, .market-card, .account-card,
+    .tourney-card, .right-panel, .side-panel, .wallet-ref-card {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    #bg-ambient-layer, #bg-ambient-layer::before, #bg-ambient-layer::after,
+    .scene-crystal-main, .scene-crystal-small, .scene-orbit-one, .scene-particles,
+    .scene-sparkles, .shooting-star, .snowflake, .promo-garland,
+    .promo-banner-feature::before, .promo-banner-left, .promo-banner-right {
+      animation: none !important;
+      transition: none !important;
+    }
+    #snow-layer { display: none !important; }
+    #bg-ambient-layer { display: none !important; }
+    .promo-banner-media-bg { filter: none !important; }
+    .promo-banner-media-bg video, video.promo-banner-media-bg {
+      display: none !important;
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    @media (max-width: 900px) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: .12s !important;
+      }
+      .section-box, .market-card, .account-card, .tourney-card, .modal-card {
+        box-shadow: 0 3px 12px rgba(0,0,0,.22) !important;
+      }
+    }
+    @media (max-width: 600px) {
+      .main-shell { min-width: 0 !important; }
+      .center-col, .side-panel, .right-panel { min-width: 0 !important; }
+      img { content-visibility: auto; }
+    }
+
+</style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
       win.document.close();
     }
 
@@ -8001,73 +8040,7 @@
       renderNewsletterStatus();
     }
 
-    let shopdroxIntroSoundPlayed = false;
-    let shopdroxIntroAudioContext = null;
-    let shopdroxIntroSoundPending = false;
-
-    function playShopdroxIntroSound() {
-      if (shopdroxIntroSoundPlayed || shopdroxIntroSoundPending) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!shopdroxIntroAudioContext || shopdroxIntroAudioContext.state === 'closed') {
-          shopdroxIntroAudioContext = new AudioCtx();
-        }
-        const ctx = shopdroxIntroAudioContext;
-        const startMelody = () => {
-          if (shopdroxIntroSoundPlayed || ctx.state !== 'running') return;
-          shopdroxIntroSoundPending = true;
-          shopdroxIntroSoundPlayed = true;
-          const startAt = ctx.currentTime + 0.04;
-          // Soft, short SHOPDROX startup chime.
-          const notes = [
-            { f: 523.25, t: 0.00, d: 0.34 },
-            { f: 659.25, t: 0.13, d: 0.38 },
-            { f: 783.99, t: 0.27, d: 0.48 },
-            { f: 1046.5, t: 0.43, d: 0.72 }
-          ];
-          notes.forEach((note, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const shimmer = ctx.createOscillator();
-            const shimmerGain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(note.f, startAt + note.t);
-            shimmer.type = 'sine';
-            shimmer.frequency.setValueAtTime(note.f * 2.01, startAt + note.t);
-            gain.gain.setValueAtTime(0.0001, startAt + note.t);
-            gain.gain.exponentialRampToValueAtTime(i === 3 ? 0.055 : 0.035, startAt + note.t + 0.035);
-            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.t + note.d);
-            shimmerGain.gain.setValueAtTime(0.0001, startAt + note.t);
-            shimmerGain.gain.exponentialRampToValueAtTime(0.008, startAt + note.t + 0.04);
-            shimmerGain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.t + note.d * 0.8);
-            osc.connect(gain); gain.connect(ctx.destination);
-            shimmer.connect(shimmerGain); shimmerGain.connect(ctx.destination);
-            osc.start(startAt + note.t); shimmer.start(startAt + note.t);
-            osc.stop(startAt + note.t + note.d + 0.02);
-            shimmer.stop(startAt + note.t + note.d + 0.02);
-          });
-          setTimeout(() => { shopdroxIntroSoundPending = false; }, 1200);
-        };
-
-        if (ctx.state === 'running') startMelody();
-        else {
-          const resumeResult = ctx.resume();
-          if (resumeResult && typeof resumeResult.then === 'function') {
-            resumeResult.then(startMelody).catch(() => {});
-          } else {
-            startMelody();
-          }
-        }
-      } catch (_) {
-        // Browsers may block autoplay; retry after the visitor's first interaction.
-      }
-    }
-
-    // Start the intro sound only after a real visitor gesture.
-    // This avoids Chrome's AudioContext autoplay warning on page load.
-    document.addEventListener('pointerdown', playShopdroxIntroSound, { once: true, passive: true });
-    document.addEventListener('keydown', playShopdroxIntroSound, { once: true });
+    // Startup music/sound is intentionally disabled for a quieter, lighter page.
     function hideSplashScreen() {
       const sp = document.getElementById('splash-screen');
       if (!sp) return;
@@ -8082,7 +8055,7 @@
 
       const isMobile = window.innerWidth < 768;
       // Keep the decorative snowfall lightweight, especially on phones.
-      const count = isMobile ? 5 : 12;
+      const count = 0;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
