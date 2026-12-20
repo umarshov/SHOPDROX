@@ -3483,7 +3483,7 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyCIe5K3FrFi2AkyVCyGwRja0ZrehhmmWr0",
@@ -3588,6 +3588,22 @@
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
     window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity'), cb, onError);
+    window.__FIREBASE_DELETE_ACCOUNT_MEDIA__ = async (urls) => {
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') throw new Error('Только администратор может удалять медиа аккаунтов.');
+      const jobs = (Array.isArray(urls) ? urls : [urls]).filter(Boolean).map(async (url) => {
+        try {
+          const parsed = new URL(String(url));
+          const marker = '/o/';
+          const at = parsed.pathname.indexOf(marker);
+          if (at < 0) return;
+          const objectPath = decodeURIComponent(parsed.pathname.slice(at + marker.length));
+          await deleteObject(storageRef(storage, objectPath));
+        } catch (error) {
+          if (error && error.code !== 'storage/object-not-found') console.warn('Account media cleanup failed:', error);
+        }
+      });
+      await Promise.all(jobs);
+    };
     window.__FIREBASE_ACCOUNT_CHAT_SET__ = (buyerUid, id, payload) => set(ref(db, `accountChats/${buyerUid}/${id}`), payload);
     window.__FIREBASE_ACCOUNT_CHAT_REMOVE__ = (buyerUid, id) => remove(ref(db, `accountChats/${buyerUid}/${id}`));
     window.__FIREBASE_ACCOUNT_CHAT_ON_VALUE__ = (cb, onError) => {
@@ -6503,6 +6519,11 @@
     function deleteAccountListing(accId) {
       if (!isAdminSession()) return;
       const idStr = String(accId);
+      const removedAccount = asArray(state.accounts).find(a => a && String(a.id) === idStr);
+      if (removedAccount && typeof window.__FIREBASE_DELETE_ACCOUNT_MEDIA__ === 'function') {
+        window.__FIREBASE_DELETE_ACCOUNT_MEDIA__([...getAccountPhotos(removedAccount), removedAccount.videoUrl || ''])
+          .catch(error => console.warn('Could not remove all account media:', error));
+      }
       state.deletedAccountIds = Array.from(new Set([...asArray(state.deletedAccountIds), idStr]));
       state.accounts = asArray(state.accounts).filter(a => a && String(a.id) !== idStr);
       saveState();
