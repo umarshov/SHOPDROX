@@ -85,7 +85,9 @@ function isExcludedKind(kind) {
 function toGame(category, detail) {
   const offers = Array.isArray(detail.offers) ? detail.offers : [];
   const items = offers.map((offer, index) => {
-    const price = Number(offer.retailPriceTjs ?? offer.priceTjs ?? 0);
+    const retailPrice = Number(offer.retailPriceTjs || 0);
+    const providerPrice = Number(offer.priceTjs || 0);
+    const price = retailPrice > 0 ? retailPrice : providerPrice;
     return {
       id: "ps_" + String(category.id) + "_" + String(offer.offerId ?? index),
       persshopOfferId: String(offer.offerId ?? ""),
