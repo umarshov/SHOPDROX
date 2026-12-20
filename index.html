@@ -6952,7 +6952,7 @@
       const message = state.accountChat[state.accountChat.length - 1];
       const ownerUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
       if (ownerUid && typeof window.__FIREBASE_PUBLIC_SET__ === 'function') {
-        window.__FIREBASE_PUBLIC_SET__('accountChat/' + id, { ...message, ownerUid, createdAt: Date.now() })
+        window.__FIREBASE_PUBLIC_SET__('accountChat/' + id, { id: message.id, accId: String(message.accId), buyerKey: String(message.buyerKey || ''), ownerUid, sender: String(message.sender || 'Покупатель'), isAdmin: Boolean(message.isAdmin), text: String(message.text || ''), photo: String(message.photo || ''), time: String(message.time || ''), createdAt: Date.now() })
           .catch(error => console.error('Account chat message sync failed:', error));
       }
       if (isAdminSession()) saveState();
