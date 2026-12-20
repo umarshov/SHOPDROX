@@ -3300,31 +3300,29 @@
     <div class="modal-card">
       <button type="button" class="modal-x" onclick="closeAccDetailModal()" aria-label="Закрыть карточку аккаунта">&times;</button>
       <h2 id="acc-detail-title" style="margin-bottom:0.8rem; font-size:1.25rem;">Карточка аккаунта</h2>
-      <div style="display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 0.85fr); gap:1rem; align-items:start;">
-        <div>
-          <img id="acc-modal-main-img" class="acc-gallery-main" src="" alt="Фото аккаунта">
-          <div id="acc-modal-thumbs" class="acc-thumbs-strip" style="margin-top:8px;"></div>
+      <div style="display:flex;flex-direction:column;gap:14px;max-height:calc(88vh - 70px);overflow-y:auto;min-width:0;">
+        <div style="width:100%;min-width:0;">
+          <img id="acc-modal-main-img" class="acc-gallery-main" src="" alt="Фото аккаунта" style="display:block;width:100%;max-width:100%;max-height:52vh;object-fit:contain;margin:0 auto;background:#05070e;border-radius:14px;">
+          <div id="acc-modal-thumbs" class="acc-thumbs-strip" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;"></div>
           <div id="acc-modal-video-wrap" style="display:none;margin-top:12px;">
             <div style="font-size:.8rem;font-weight:800;margin-bottom:6px;">🎬 Видео аккаунта</div>
-            <video id="acc-modal-video" controls playsinline preload="metadata" style="width:100%;max-height:340px;border-radius:12px;background:#000;"></video>
+            <video id="acc-modal-video" controls playsinline preload="metadata" style="width:100%;max-height:300px;border-radius:12px;background:#000;"></video>
           </div>
         </div>
-        <div>
-          <div style="background:rgba(6,9,16,0.94); border:1px solid rgba(59,130,246,0.28); border-radius:12px; overflow:hidden;">
-            <div class="acc-spec-row"><span style="color:var(--text-muted);">Игра</span><strong id="acc-modal-game">—</strong></div>
-            <div class="acc-spec-row"><span style="color:var(--text-muted);">Уровень</span><strong id="acc-modal-level">—</strong></div>
-            <div class="acc-spec-row"><span style="color:var(--text-muted);">Цена</span><strong id="acc-modal-price" style="color:#86efac;">—</strong></div>
-            <div class="acc-spec-row"><span style="color:var(--text-muted);">Привязки</span><strong id="acc-modal-binds">—</strong></div>
-            <div class="acc-spec-row"><span style="color:var(--text-muted);">Параметры</span><strong id="acc-modal-extras">—</strong></div>
-            <div style="padding:0.65rem 0.7rem;">
-              <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:4px;">Описание</div>
-              <div id="acc-modal-desc" style="font-size:0.84rem; white-space:pre-line;">—</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button type="button" class="btn-green" id="acc-detail-buy-btn">Купить аккаунт</button>
-            <button type="button" class="acc-chat-btn" id="acc-detail-open-chat-btn">💬 Чат с админом</button>
-          </div>
+        <div style="background:rgba(6,9,16,0.94);border:1px solid rgba(59,130,246,0.28);border-radius:12px;overflow:hidden;width:100%;min-width:0;">
+          <div class="acc-spec-row"><span style="color:var(--text-muted);">Игра</span><strong id="acc-modal-game">—</strong></div>
+          <div class="acc-spec-row"><span style="color:var(--text-muted);">Уровень</span><strong id="acc-modal-level">—</strong></div>
+          <div class="acc-spec-row"><span style="color:var(--text-muted);">Цена</span><strong id="acc-modal-price" style="color:#86efac;">—</strong></div>
+          <div class="acc-spec-row"><span style="color:var(--text-muted);">Привязки</span><strong id="acc-modal-binds">—</strong></div>
+          <div class="acc-spec-row"><span style="color:var(--text-muted);">Параметры</span><strong id="acc-modal-extras">—</strong></div>
+        </div>
+        <div style="background:rgba(6,9,16,0.94);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:12px;width:100%;min-width:0;box-sizing:border-box;">
+          <div style="font-size:.82rem;color:var(--text-muted);font-weight:800;margin-bottom:6px;">Описание</div>
+          <div id="acc-modal-desc" style="font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;">—</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;width:100%;">
+          <button type="button" class="btn-green" id="acc-detail-buy-btn" style="flex:1;min-width:150px;">Купить</button>
+          <button type="button" class="acc-chat-btn" id="acc-detail-open-chat-btn" style="flex:1;min-width:150px;">💬 Чат с админом</button>
         </div>
       </div>
     </div>
@@ -7117,9 +7115,9 @@
         const binds = Array.isArray(a.binds) && a.binds.length ? a.binds.join(', ') : '';
         const extras = [a.extra1, a.extra2].filter(Boolean).join(' · ');
         return `
-          <div class="market-card">
+          <div class="market-card" role="button" tabindex="0" aria-label="Открыть аккаунт ${escapeHtml(a.gameName)}" onclick="if(!event.target.closest('button'))openAccDetailModal('${escapeHtml(a.id)}', 0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccDetailModal('${escapeHtml(a.id)}',0)}">
             <img class="acc-main-thumb" src="${escapeHtml(photos[0] || a.img)}" alt="Фото аккаунта ${escapeHtml(a.gameName)}" loading="lazy" decoding="async" onclick="openAccDetailModal('${escapeHtml(a.id)}', 0)" style="cursor:pointer;">
-            ${photos.length > 1 ? `<div class="acc-thumbs-strip">${photos.slice(0, 6).map((src, i) => `<img src="${escapeHtml(src)}" alt="Фото ${i + 1}" loading="lazy" decoding="async" onclick="openAccDetailModal('${escapeHtml(a.id)}', ${i})" style="cursor:pointer;">`).join('')}</div>` : ''}
+
             <div style="font-size:0.74rem; color:#86efac; font-weight:700;">${escapeHtml(a.gameName)} · ${escapeHtml(a.saleType || 'Продажа')} · Уровень: ${escapeHtml(a.level)}</div>
             ${a.rank ? '<div style="font-size:0.76rem;color:#fbbf24;">Ранг: '+escapeHtml(a.rank)+'</div>' : ''}
             <div class="item-price">${escapeHtml(a.price)}</div>
@@ -7128,10 +7126,7 @@
             ${extras ? `<div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(extras)}</div>` : ''}
             <div style="font-size:0.8rem; color:var(--text-muted); white-space:pre-line;">${escapeHtml(a.desc)}</div>
             <div class="acc-card-actions">
-              
-              <button type="button" class="btn-ghost" onclick="openAccDetailModal('${escapeHtml(a.id)}', 0)">Подробнее (${photos.length})</button>
-              <button type="button" class="btn-green" onclick="openAccountCheckout('${escapeHtml(a.id)}')">${a.saleType === 'Аренда' ? 'Оформить аренду' : 'Купить аккаунт'}</button>
-              <button type="button" class="acc-chat-btn" onclick="openAccountChatModal('${escapeHtml(a.id)}')">💬 Чат (${chatCnt})</button>
+              <span style="font-size:.78rem;color:var(--text-muted);">Нажмите, чтобы посмотреть фотографии и описание</span>
               ${isAdminSession() ? `<button type="button" class="btn-ghost" onclick="deleteAccountListing('${escapeHtml(a.id)}')">Удалить</button>` : ''}
             </div>
           </div>
