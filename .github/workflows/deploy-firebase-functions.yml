@@ -1,4 +1,4 @@
-name: Deploy SHOPDROX Firebase Functions
+name: Deploy ShopDrox Firebase Functions
 
 on:
   workflow_dispatch:
