@@ -3645,7 +3645,30 @@
     };
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
-    window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity'), cb, onError);
+    // Read community sections separately to avoid subscribing to the full tree.
+    window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => {
+      const branches = ['reviews', 'globalChat', 'galleryProfiles', 'galleryPosts', 'galleryLikes', 'galleryComments', 'accountListings', 'catalog'];
+      const cache = window.__SDX_PUBLIC_COMMUNITY_CACHE__ || (window.__SDX_PUBLIC_COMMUNITY_CACHE__ = {});
+      const callbacks = window.__SDX_PUBLIC_COMMUNITY_CALLBACKS__ || (window.__SDX_PUBLIC_COMMUNITY_CALLBACKS__ = []);
+      const ready = window.__SDX_PUBLIC_COMMUNITY_READY__ || (window.__SDX_PUBLIC_COMMUNITY_READY__ = {});
+      if (typeof cb === 'function') callbacks.push({ cb, onError });
+      const notify = () => {
+        if (branches.every(key => ready[key])) {
+          const snap = { val: () => ({ ...cache }) };
+          callbacks.slice().forEach(item => { try { item.cb(snap); } catch (error) { console.error('SHOPDROX public listener callback failed:', error); } });
+        }
+      };
+      if (!window.__SDX_PUBLIC_COMMUNITY_LISTENERS_STARTED__) {
+        window.__SDX_PUBLIC_COMMUNITY_LISTENERS_STARTED__ = true;
+        branches.forEach(key => onValue(ref(db, 'publicCommunity/' + key), snap => {
+          cache[key] = snap && typeof snap.val === 'function' ? (snap.val() || {}) : {};
+          ready[key] = true;
+          notify();
+        }, error => callbacks.slice().forEach(item => { if (typeof item.onError === 'function') item.onError(error); })));
+      } else notify();
+      return () => { const index = callbacks.findIndex(item => item.cb === cb); if (index >= 0) callbacks.splice(index, 1); };
+    };
+    window.__FIREBASE_PRESENCE_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity/presence'), cb, onError);
     window.__FIREBASE_DELETE_ACCOUNT_MEDIA__ = async (urls) => {
       if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') throw new Error('Только администратор может удалять медиа аккаунтов.');
       const jobs = (Array.isArray(urls) ? urls : [urls]).filter(Boolean).map(async (url) => {
@@ -7540,7 +7563,7 @@
         await updatePresence();
         if (!window.__SDX_PRESENCE_LISTENER_STARTED__) {
           window.__SDX_PRESENCE_LISTENER_STARTED__ = true;
-          window.__FIREBASE_PUBLIC_ON_VALUE__((snap) => {
+          window.__FIREBASE_PRESENCE_ON_VALUE__((snap) => {
             const val = snap && typeof snap.val === 'function' ? snap.val() : {};
             publicCommunitySnapshot = {
               ...publicCommunitySnapshot,
