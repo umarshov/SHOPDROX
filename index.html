@@ -6034,7 +6034,7 @@
         const ad = ads[idx];
         const isCenter = position === 'center';
         const bgMedia = ad.type === 'video'
-          ? `<video class="promo-banner-media-bg" src="${escapeHtml(ad.url)}" muted ${isCenter ? 'autoplay' : ''} loop playsinline preload="${isCenter ? 'metadata' : 'none'}"></video>`
+          ? `<video class="promo-banner-media-bg" src="${escapeHtml(ad.url)}" muted loop playsinline preload="none"></video>`
           : `<img class="promo-banner-media-bg" src="${escapeHtml(ad.url)}" alt="${escapeHtml(ad.title || 'Промо-баннер')}" loading="lazy" decoding="async">`;
         const targetGame = state.games.find(g => String(g.id) === String(ad.gameId || ''));
         const targetType = ad.targetType || 'game';
@@ -6754,7 +6754,6 @@
     @media (max-width: 600px) {
       .main-shell { min-width: 0 !important; }
       .center-col, .side-panel, .right-panel { min-width: 0 !important; }
-      img { content-visibility: auto; }
     }
 
 </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
