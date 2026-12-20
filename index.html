@@ -2381,6 +2381,37 @@
       .game-guide-steps span { font-size:.8rem; }
     }
 
+  
+    /* Restore the original continuous SHOPDROX atmosphere and winter effects. */
+    #snow-layer, #bg-ambient-layer { display: block !important; }
+    #snow-layer { opacity: 1 !important; }
+    .snowflake {
+      animation: snowFall var(--snow-duration, 16s) linear infinite !important;
+      text-shadow: 0 0 8px rgba(219,234,254,.8), 0 0 18px rgba(167,139,250,.42) !important;
+      will-change: transform !important;
+    }
+    .shooting-star {
+      display: block !important;
+      animation: starFall 7s linear infinite !important;
+      will-change: transform, opacity !important;
+    }
+    #bg-ambient-layer {
+      animation: shopdroxAuroraDrift 24s ease-in-out infinite alternate !important;
+      will-change: transform, opacity !important;
+    }
+    #bg-ambient-layer::before {
+      animation: shopdroxGlowPulse 11s ease-in-out infinite alternate !important;
+    }
+    #bg-ambient-layer::after {
+      animation: shopdroxGridFloat 38s linear infinite !important;
+    }
+    #bg-ambient-layer .shopdrox-scene { display: block !important; }
+    .scene-crystal-main { animation: sdxCrystalFloat 10s ease-in-out infinite !important; }
+    .scene-crystal-small { animation: sdxSmallCrystalFloat 13s ease-in-out infinite !important; }
+    .scene-orbit-one { animation: sdxOrbitSpin 46s linear infinite !important; }
+    .scene-particles { animation: sdxParticleDrift 16s ease-in-out infinite alternate !important; }
+    .scene-sparkles { animation: sdxSparkle 4.8s ease-in-out infinite alternate !important; }
+
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -8053,8 +8084,8 @@
       layer.innerHTML = '';
 
       const isMobile = window.innerWidth < 768;
-      // Keep the decorative snowfall lightweight, especially on phones.
-      const count = 0;
+      // Restore the original decorative snowfall density.
+      const count = isMobile ? 5 : 12;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8070,7 +8101,7 @@
         layer.appendChild(flake);
       }
 
-      const starCount = 0;
+      const starCount = isMobile ? 1 : 2;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
