@@ -1,10 +1,10 @@
-# SHOPDROX
+# ShopDrox
 
-SHOPDROX — статический сайт-каталог игровых товаров и аккаунтов на GitHub Pages. Проект использует Firebase Authentication, Realtime Database и Storage.
+ShopDrox — официальный сайт-каталог игровых товаров и аккаунтов на GitHub Pages. Проект использует Firebase Authentication, Realtime Database и Storage.
 
 ## Текущий адрес GitHub Pages
 
-https://umarshov.github.io/SHOPDROX/
+https://umarshov.github.io/ShopDrox/
 
 ## Что уже есть в интерфейсе
 
@@ -30,6 +30,8 @@ https://umarshov.github.io/SHOPDROX/
 До настройки серверной обработки клиентские заказы отключены. Не переводите деньги вручную по сообщениям или реквизитам из чата.
 
 ## Firebase
+
+В Firebase Console установи **Project name** и **Public-facing name** в `ShopDrox`. Технический Project ID `donat-shop-tj` остаётся прежним: после создания Firebase не позволяет переименовать его, а адреса Database и Storage зависят от него.
 
 В корне проекта находятся:
 
