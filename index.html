@@ -6801,6 +6801,32 @@
       .center-col, .side-panel, .right-panel { min-width: 0 !important; }
     }
 
+
+    /* Desktop: dense full-screen snowfall. Mobile: keep many falling stars, no snow. */
+    #snow-layer {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
+    }
+    @media (max-width: 767px) {
+      #snow-layer, #snow-layer * { display: block !important; }
+      #snow-layer .snowflake { display: none !important; }
+      #snow-layer .shooting-star {
+        display: block !important;
+        animation: starFall 7s linear infinite !important;
+        animation-play-state: running !important;
+      }
+    }
+    @media (min-width: 768px) {
+      #snow-layer .snowflake {
+        display: block !important;
+        animation: snowFall var(--snow-duration, 16s) linear infinite !important;
+        animation-play-state: running !important;
+      }
+    }
 </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
       win.document.close();
     }
@@ -8100,7 +8126,7 @@
       const isMobile = window.innerWidth < 768;
       // Restore the original decorative snowfall density.
       // Restore the previous full snowfall density: 58 desktop / 28 mobile.
-      const count = isMobile ? 28 : 58;
+      const count = isMobile ? 0 : 300;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8117,7 +8143,7 @@
       }
 
       // Restore the previous shooting-star count.
-      const starCount = isMobile ? 1 : 2;
+      const starCount = isMobile ? 50 : 2;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
