@@ -3322,6 +3322,7 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <button type="button" class="btn-green" id="acc-detail-buy-btn">Купить аккаунт</button>
             <button type="button" class="acc-chat-btn" id="acc-detail-open-chat-btn">💬 Чат с админом</button>
           </div>
         </div>
@@ -6580,6 +6581,11 @@
       setTxt('acc-modal-binds', bindsList);
       setTxt('acc-modal-extras', extrasList);
       setTxt('acc-modal-desc', [acc.shortDescRu, acc.descRu || acc.desc, acc.shortDescEn ? '\n\nEnglish: ' + acc.shortDescEn : '', acc.descEn ? '\n' + acc.descEn : ''].filter(Boolean).join(''));
+      const buyBtn = document.getElementById('acc-detail-buy-btn');
+      if (buyBtn) {
+        buyBtn.textContent = acc.saleType === 'Аренда' ? 'Оформить аренду' : 'Купить аккаунт';
+        buyBtn.onclick = () => { closeAccDetailModal(); openAccountCheckout(acc.id); };
+      }
       const chatBtn = document.getElementById('acc-detail-open-chat-btn');
       if (chatBtn) chatBtn.onclick = () => { closeAccDetailModal(); openAccountChatModal(acc.id); };
       if (modal) modal.classList.add('open');
@@ -7124,6 +7130,7 @@
             <div class="acc-card-actions">
               
               <button type="button" class="btn-ghost" onclick="openAccDetailModal('${escapeHtml(a.id)}', 0)">Подробнее (${photos.length})</button>
+              <button type="button" class="btn-green" onclick="openAccountCheckout('${escapeHtml(a.id)}')">${a.saleType === 'Аренда' ? 'Оформить аренду' : 'Купить аккаунт'}</button>
               <button type="button" class="acc-chat-btn" onclick="openAccountChatModal('${escapeHtml(a.id)}')">💬 Чат (${chatCnt})</button>
               ${isAdminSession() ? `<button type="button" class="btn-ghost" onclick="deleteAccountListing('${escapeHtml(a.id)}')">Удалить</button>` : ''}
             </div>
