@@ -5782,7 +5782,7 @@
         let totalProducts = 0;
         while (hasMore) {
           if (status) status.textContent = 'Загружаю каталог PersShop… Получено категорий: ' + offset;
-          const response = await fetch(workerUrl + '/catalog?offset=' + offset + '&limit=15', { method: 'GET', headers: { 'Accept': 'application/json' } });
+          const response = await fetch(workerUrl + '/catalog?offset=' + offset + '&limit=5', { method: 'GET', headers: { 'Accept': 'application/json' } });
           const payload = await response.json();
           if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.games)) {
             throw new Error(payload && payload.error ? payload.error : 'PersShop вернул неизвестный ответ.');
@@ -5790,7 +5790,7 @@
           imported.push(...payload.games.filter(game => game && game.id && Array.isArray(game.items)));
           totalProducts += Number(payload.productCount || 0);
           hasMore = payload.hasMore === true;
-          offset = Number(payload.nextOffset || (offset + 15));
+          offset = Number(payload.nextOffset || (offset + 5));
           if (hasMore && offset <= 0) throw new Error('Некорректная пагинация каталога PersShop.');
         }
         if (!imported.length) throw new Error('В каталоге нет товаров для импорта.');
@@ -6230,6 +6230,8 @@
 
     function getMainGameCategoryForGame(g) {
       const id = String(g.id || '').toLowerCase();
+      const kind = String(g.kind || '').toLowerCase();
+      if (kind === 'gift_card') return 'Подарочные карты';
       if (['pubg', 'ff', 'standoff2', 'arena', 'blood', 'supersus'].includes(id)) return 'Шутеры и Battle Royale';
       if (['coc', 'cr', 'bs', 'mlbb', 'genshin'].includes(id)) return 'Стратегии и RPG';
       return 'Сервисы и кошельки';
@@ -6244,7 +6246,7 @@
     function renderMainGameCategoryTabs() {
       const bar = document.getElementById('main-game-category-tabs');
       if (!bar) return;
-      const cats = ['Все игры', 'Шутеры и Battle Royale', 'Стратегии и RPG', 'Сервисы и кошельки'];
+      const cats = ['Все игры', 'Шутеры и Battle Royale', 'Стратегии и RPG', 'Сервисы и кошельки', 'Подарочные карты'];
       bar.innerHTML = cats.map(c => `
         <button type="button" class="tab-btn ${c === activeMainGameCat ? 'active' : ''}" onclick="selectMainGameCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
       `).join('');
