@@ -1522,7 +1522,7 @@
     /* Полноэкранная отдельная страница просмотра аккаунта */
     #acc-detail-modal { padding: 1.2vh 1.2vw; }
     #acc-detail-modal .acc-detail-page {
-      width: 96vw; max-width: 1500px; height: 96vh; max-height: 96vh;
+      width: 97vw; max-width: 1560px; height: 96vh; max-height: 96vh;
       display: flex; flex-direction: column; gap: 12px;
       padding: 22px 26px; border-radius: 22px;
       background: radial-gradient(ellipse at top left, rgba(91,33,182,.22), transparent 48%), #080b14;
@@ -1544,7 +1544,25 @@
       padding: 14px 0 2px; background: linear-gradient(180deg, rgba(8,11,20,.82), #080b14 35%);
       border-top: 1px solid rgba(167,139,250,.22);
     }
+
+    #acc-detail-modal .acc-detail-content { display:grid !important; grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr); align-content:start; gap:18px; }
+    #acc-detail-modal .acc-detail-content > div:first-child { grid-column:1; grid-row:1; }
+    #acc-detail-modal .acc-detail-specs { grid-column:2; grid-row:1; align-self:start; background:rgba(6,9,16,.94); border:1px solid rgba(167,139,250,.3); border-radius:14px; overflow:hidden; }
+    #acc-detail-modal .acc-detail-specs .acc-spec-row { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:13px 15px; border-bottom:1px solid rgba(148,163,184,.13); }
+    #acc-detail-modal .acc-detail-specs .acc-spec-row:last-child { border-bottom:0; }
+    #acc-detail-modal .acc-detail-specs .acc-spec-row span { color:var(--text-muted); flex:0 0 38%; }
+    #acc-detail-modal .acc-detail-specs .acc-spec-row strong { text-align:right; overflow-wrap:anywhere; }
+    #acc-detail-modal .acc-detail-content > div:nth-last-child(2) { grid-column:1 / -1; }
+    #acc-detail-modal .acc-detail-content > div:first-child > img { max-height:56vh !important; min-height:260px; }
+    #acc-detail-modal .acc-detail-content > div:first-child #acc-modal-thumbs img { width:86px; height:66px; object-fit:cover; border:2px solid rgba(59,130,246,.35); border-radius:9px; }
     #acc-detail-modal .acc-detail-actions button { min-height: 50px; font-size: 1rem; }
+    @media (max-width:700px) {
+      #acc-detail-modal .acc-detail-content { display:flex !important; flex-direction:column; }
+      #acc-detail-modal .acc-detail-specs { width:100%; }
+      #acc-detail-modal .acc-detail-content > div:first-child > img { min-height:180px; }
+      #acc-detail-modal .acc-detail-content > div:first-child #acc-modal-thumbs img { width:70px; height:54px; }
+    }
+
     #acc-detail-modal .acc-gallery-main { min-height: 300px; }
     @media (max-width: 700px) {
       #acc-detail-modal { padding: 0; }
@@ -3349,12 +3367,13 @@
             <video id="acc-modal-video" controls playsinline preload="metadata" style="width:100%;max-height:300px;border-radius:12px;background:#000;"></video>
           </div>
         </div>
-        <div style="background:rgba(6,9,16,0.94);border:1px solid rgba(59,130,246,0.28);border-radius:12px;overflow:hidden;width:100%;min-width:0;">
-          <div class="acc-spec-row"><span style="color:var(--text-muted);">Игра</span><strong id="acc-modal-game">—</strong></div>
-          <div class="acc-spec-row"><span style="color:var(--text-muted);">Уровень</span><strong id="acc-modal-level">—</strong></div>
-          <div class="acc-spec-row"><span style="color:var(--text-muted);">Цена</span><strong id="acc-modal-price" style="color:#86efac;">—</strong></div>
-          <div class="acc-spec-row"><span style="color:var(--text-muted);">Привязки</span><strong id="acc-modal-binds">—</strong></div>
-          <div class="acc-spec-row"><span style="color:var(--text-muted);">Параметры</span><strong id="acc-modal-extras">—</strong></div>
+        <div class="acc-detail-specs" id="acc-modal-specs">
+          <div class="acc-spec-row"><span>Игра</span><strong id="acc-modal-game">—</strong></div>
+          <div class="acc-spec-row"><span>Уровень</span><strong id="acc-modal-level">—</strong></div>
+          <div class="acc-spec-row"><span>Цена</span><strong id="acc-modal-price" style="color:#86efac;">—</strong></div>
+          <div class="acc-spec-row"><span>Ранг</span><strong id="acc-modal-rank">—</strong></div>
+          <div class="acc-spec-row"><span>Привязки</span><strong id="acc-modal-binds">—</strong></div>
+          <div class="acc-spec-row"><span>Параметры</span><strong id="acc-modal-extras">—</strong></div>
         </div>
         <div style="background:rgba(6,9,16,0.94);border:1px solid rgba(59,130,246,0.28);border-radius:12px;padding:12px;width:100%;min-width:0;box-sizing:border-box;">
           <div style="font-size:.82rem;color:var(--text-muted);font-weight:800;margin-bottom:6px;">Описание</div>
@@ -6601,23 +6620,38 @@
         if (acc.videoUrl) { videoEl.src = acc.videoUrl; videoWrap.style.display = 'block'; }
         else { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); videoWrap.style.display = 'none'; }
       }
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      const bindsList = Array.isArray(acc.binds) && acc.binds.length ? acc.binds.join(', ') : 'Уточняется в чате';
-      const extrasList = [
-        acc.platform ? 'Платформа: ' + acc.platform : '',
-        acc.rank ? 'Ранг: ' + acc.rank : '',
-        acc.mythics ? 'Мифики: ' + acc.mythics : '',
-        acc.weapons ? 'Evo / оружие: ' + acc.weapons : '',
-        acc.killchat ? 'Киллчат: ' + acc.killchat : '',
-        acc.cars ? 'Спорткары: ' + acc.cars : '',
-        acc.prime ? 'Prime / Pass: ' + acc.prime : '',
-        acc.extra1, acc.extra2
-      ].filter(Boolean).join(' · ') || 'По описанию';
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '—'; };
+      const bindsList = Array.isArray(acc.binds) && acc.binds.length ? acc.binds.join(', ') : 'Не указано';
+      const tags = Array.isArray(acc.filterTags) ? acc.filterTags.filter(Boolean) : [];
+      const detailRows = [
+        ['Платформа', acc.platform],
+        ['Ранг / звание', acc.rank],
+        ['Premium / пропуск', acc.prime],
+        ['Категория', tags[0]],
+        ['Предметы / коллекция', tags[1]],
+        ['Мифики / редкие предметы', acc.mythics],
+        ['Evo / прокачка оружия', acc.weapons],
+        ['Киллчат / эффекты', acc.killchat],
+        ['Спорткары / транспорт', acc.cars],
+        ['Дополнительная характеристика', acc.extra1],
+        ['Дополнительная характеристика', acc.extra2]
+      ].filter(row => row[1] !== undefined && row[1] !== null && String(row[1]).trim() !== '');
       setTxt('acc-modal-game', acc.gameName);
       setTxt('acc-modal-level', acc.level);
       setTxt('acc-modal-price', acc.price);
+      setTxt('acc-modal-rank', acc.rank || 'Не указан');
       setTxt('acc-modal-binds', bindsList);
-      setTxt('acc-modal-extras', extrasList);
+      setTxt('acc-modal-extras', detailRows.map(row => row[0] + ': ' + row[1]).join(' · ') || 'Дополнительные параметры не указаны');
+      const specs = document.getElementById('acc-modal-specs');
+      if (specs) {
+        const fixed = [
+          ['Игра', acc.gameName], ['Уровень аккаунта', acc.level], ['Цена', acc.price],
+          ['Ранг / звание', acc.rank], ['Привязки', bindsList]
+        ];
+        specs.innerHTML = fixed.concat(detailRows.filter(row => !['Ранг / звание'].includes(row[0]))).map(([label, value]) =>
+          '<div class="acc-spec-row"><span>' + escapeHtml(label) + '</span><strong>' + escapeHtml(value || '—') + '</strong></div>'
+        ).join('');
+      }
       setTxt('acc-modal-desc', [acc.shortDescRu, acc.descRu || acc.desc, acc.shortDescEn ? '\n\nEnglish: ' + acc.shortDescEn : '', acc.descEn ? '\n' + acc.descEn : ''].filter(Boolean).join(''));
       const buyBtn = document.getElementById('acc-detail-buy-btn');
       if (buyBtn) {
