@@ -170,6 +170,35 @@ export default {
     }
     if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
     if (url.pathname === "/health") return json({ ok: true, provider: "PersShop", keyConfigured: Boolean(env.PERSSHOP_API_KEY) }, 200, origin);
+    if (url.pathname === "/debug") {
+      try {
+        const id = url.searchParams.get("id");
+        if (!id) return json({ ok: false, error: "Pass ?id=category-id" }, 400, origin);
+        const raw = await persshopFetch("/catalog/" + encodeURIComponent(id), env);
+        const body = unwrap(raw);
+        const obj = body && typeof body === "object" ? body : {};
+        const arrays = {};
+        for (const [key, value] of Object.entries(obj)) {
+          if (Array.isArray(value)) arrays[key] = { length: value.length, firstItemKeys: value[0] && typeof value[0] === "object" ? Object.keys(value[0]) : [] };
+        }
+        return json({
+          ok: true,
+          id,
+          rawTopLevelKeys: raw && typeof raw === "object" ? Object.keys(raw) : [],
+          unwrappedKeys: Object.keys(obj),
+          arrays,
+          offersCount: Array.isArray(obj.offers) ? obj.offers.length : null,
+          detailPreview: {
+            id: obj.id,
+            title: obj.title,
+            fields: obj.fields,
+            idCheckField: obj.idCheckField
+          }
+        }, 200, origin);
+      } catch (error) {
+        return json({ ok: false, error: String(error && error.message || error) }, 502, origin);
+      }
+    }
     if (url.pathname !== "/catalog") return json({ ok: false, error: "Not found" }, 404, origin);
 
     try {
