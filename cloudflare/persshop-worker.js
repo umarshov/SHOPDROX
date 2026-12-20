@@ -177,8 +177,9 @@ export default {
         const raw = await persshopFetch("/catalog/" + encodeURIComponent(id), env);
         const body = unwrap(raw);
         const obj = body && typeof body === "object" ? body : {};
+        const detail = obj.category && typeof obj.category === "object" ? obj.category : obj;
         const arrays = {};
-        for (const [key, value] of Object.entries(obj)) {
+        for (const [key, value] of Object.entries(detail)) {
           if (Array.isArray(value)) arrays[key] = { length: value.length, firstItemKeys: value[0] && typeof value[0] === "object" ? Object.keys(value[0]) : [] };
         }
         return json({
@@ -186,13 +187,14 @@ export default {
           id,
           rawTopLevelKeys: raw && typeof raw === "object" ? Object.keys(raw) : [],
           unwrappedKeys: Object.keys(obj),
+          categoryKeys: detail && typeof detail === "object" ? Object.keys(detail) : [],
           arrays,
-          offersCount: Array.isArray(obj.offers) ? obj.offers.length : null,
+          offersCount: Array.isArray(detail.offers) ? detail.offers.length : null,
           detailPreview: {
-            id: obj.id,
-            title: obj.title,
-            fields: obj.fields,
-            idCheckField: obj.idCheckField
+            id: detail.id,
+            title: detail.title,
+            fields: detail.fields,
+            idCheckField: detail.idCheckField
           }
         }, 200, origin);
       } catch (error) {
