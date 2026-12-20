@@ -12,8 +12,10 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5500",
   "http://127.0.0.1:5500"
 ]);
-const PAGE_SIZE = 100;
-const DETAIL_CONCURRENCY = 5;
+const DETAIL_CONCURRENCY = 1;
+const REQUEST_GAP_MS = 1200;
+const MAX_RETRIES = 4;
+let lastRequestAt = 0;
 
 function corsHeaders(origin) {
   const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://umarshov.github.io";
@@ -57,23 +59,52 @@ function listFrom(value) {
   return [];
 }
 
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function readableError(value) {
+  if (typeof value === "string") return value;
+  try { return JSON.stringify(value); } catch { return String(value); }
+}
+
 async function persshopFetch(path, env) {
   if (!env.PERSSHOP_API_KEY) throw new Error("Worker secret PERSSHOP_API_KEY is not configured.");
-  const response = await fetch(API_BASE + path, {
-    headers: {
-      "Authorization": "Bearer " + env.PERSSHOP_API_KEY,
-      "Accept": "application/json"
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const waitForGap = Math.max(0, REQUEST_GAP_MS - (Date.now() - lastRequestAt));
+    if (waitForGap) await sleep(waitForGap);
+    lastRequestAt = Date.now();
+    let response;
+    try {
+      response = await fetch(API_BASE + path, {
+        headers: {
+          "Authorization": "Bearer " + env.PERSSHOP_API_KEY,
+          "Accept": "application/json"
+        }
+      });
+    } catch (error) {
+      if (attempt >= MAX_RETRIES) throw new Error("PersShop connection failed: " + readableError(error && error.message || error));
+      await sleep(1500 * Math.pow(2, attempt));
+      continue;
     }
-  });
-  const raw = await response.text();
-  let body;
-  try { body = raw ? JSON.parse(raw) : {}; }
-  catch { throw new Error("PersShop returned invalid JSON (HTTP " + response.status + ")."); }
-  if (!response.ok) {
+    const raw = await response.text();
+    let body;
+    try { body = raw ? JSON.parse(raw) : {}; }
+    catch { body = { message: raw || "Invalid JSON response" }; }
+    if (response.ok) return body;
+
     const message = body && (body.message || body.error || body.detail);
-    throw new Error("PersShop API HTTP " + response.status + (message ? ": " + String(message) : ""));
+    if ((response.status === 429 || response.status >= 500) && attempt < MAX_RETRIES) {
+      const retryAfter = Number(response.headers.get("Retry-After"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 30000)
+        : Math.min(2000 * Math.pow(2, attempt), 30000);
+      await sleep(delay);
+      continue;
+    }
+    throw new Error("PersShop API HTTP " + response.status + (message ? ": " + readableError(message) : ""));
   }
-  return body;
+  throw new Error("PersShop request failed after retries.");
 }
 
 function isExcludedKind(kind) {
@@ -137,7 +168,7 @@ async function mapLimit(items, limit, task) {
 
 async function loadCatalog(env, requestedOffset, requestedLimit) {
   // Keep each invocation comfortably below Cloudflare's subrequest limit.
-  const limit = Math.max(1, Math.min(15, Number(requestedLimit) || 15));
+  const limit = Math.max(1, Math.min(5, Number(requestedLimit) || 5));
   const offset = Math.max(0, Number(requestedOffset) || 0);
   const categories = listFrom(await persshopFetch("/catalog?limit=" + limit + "&offset=" + offset, env));
   const eligible = categories.filter(item => item && item.id != null && !isExcludedKind(item.kind));
