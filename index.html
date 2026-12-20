@@ -5776,12 +5776,23 @@
       const status = document.getElementById('persshop-import-status') || document.getElementById('persshop-main-import-status');
       if (status) status.textContent = 'Загружаю каталог PersShop…';
       try {
-        const response = await fetch(workerUrl + '/catalog', { method: 'GET', headers: { 'Accept': 'application/json' } });
-        const payload = await response.json();
-        if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.games) || !payload.games.length) {
-          throw new Error(payload && payload.error ? payload.error : 'PersShop вернул пустой каталог или неизвестный ответ.');
+        const imported = [];
+        let offset = 0;
+        let hasMore = true;
+        let totalProducts = 0;
+        while (hasMore) {
+          if (status) status.textContent = 'Загружаю каталог PersShop… Получено категорий: ' + offset;
+          const response = await fetch(workerUrl + '/catalog?offset=' + offset + '&limit=15', { method: 'GET', headers: { 'Accept': 'application/json' } });
+          const payload = await response.json();
+          if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.games)) {
+            throw new Error(payload && payload.error ? payload.error : 'PersShop вернул неизвестный ответ.');
+          }
+          imported.push(...payload.games.filter(game => game && game.id && Array.isArray(game.items)));
+          totalProducts += Number(payload.productCount || 0);
+          hasMore = payload.hasMore === true;
+          offset = Number(payload.nextOffset || (offset + 15));
+          if (hasMore && offset <= 0) throw new Error('Некорректная пагинация каталога PersShop.');
         }
-        const imported = payload.games.filter(game => game && game.id && Array.isArray(game.items));
         if (!imported.length) throw new Error('В каталоге нет товаров для импорта.');
         state.games = imported;
         state.catalogVersion = CATALOG_RESET_VERSION;
