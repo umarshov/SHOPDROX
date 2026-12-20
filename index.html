@@ -6827,6 +6827,18 @@
         animation-play-state: running !important;
       }
     }
+
+    /* Stagger the effects in waves of ten: each wave begins five seconds after the previous one. */
+    #snow-layer .snowflake {
+      animation-duration: 12s !important;
+      animation-delay: var(--snow-delay, 0s) !important;
+      animation-iteration-count: infinite !important;
+    }
+    #snow-layer .shooting-star {
+      animation-duration: 10s !important;
+      animation-delay: var(--star-delay, 0s) !important;
+      animation-iteration-count: infinite !important;
+    }
 </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
       win.document.close();
     }
@@ -8138,7 +8150,8 @@
         const fallDuration = 11 + (i % 8) * 1.7;
         flake.style.setProperty('--snow-duration', `${fallDuration}s`);
         flake.style.animationDuration = `${fallDuration}s`;
-        flake.style.animationDelay = `${-((i % 15) * 1.12)}s`;
+        flake.style.setProperty('--snow-delay', `${Math.floor(i / 10) * 5 + (i % 10) * 0.12}s`);
+        flake.style.animationDelay = `var(--snow-delay)`;
         layer.appendChild(flake);
       }
 
@@ -8149,7 +8162,8 @@
         star.className = 'shooting-star';
         star.style.left = `${18 + ((i * 23) % 78)}%`;
         star.style.animationDuration = `${5.8 + (i % 3) * 1.7}s`;
-        star.style.animationDelay = `${-((i * 2.35) % 11)}s`;
+        star.style.setProperty('--star-delay', `${Math.floor(i / 10) * 5 + (i % 10) * 0.18}s`);
+        star.style.animationDelay = `var(--star-delay)`;
         star.style.transform = 'rotate(38deg)';
         layer.appendChild(star);
       }
