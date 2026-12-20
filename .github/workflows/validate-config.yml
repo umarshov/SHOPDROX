@@ -83,7 +83,7 @@ jobs:
 
       - name: Check ShopDrox Pages SEO paths
         run: |
-          grep -Fq 'https://umarshov.github.io/ShopDrox/sitemap.xml' robots.txt
-          grep -Fq 'https://umarshov.github.io/ShopDrox/' sitemap.xml
-          grep -Fq 'https://umarshov.github.io/ShopDrox/' index.html
+          grep -Fq 'https://umarshov.github.io/SHOPDROX/sitemap.xml' robots.txt
+          grep -Fq 'https://umarshov.github.io/SHOPDROX/' sitemap.xml
+          grep -Fq 'https://umarshov.github.io/SHOPDROX/' index.html
           echo "ShopDrox Pages canonical and sitemap paths are valid."
