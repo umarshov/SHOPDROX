@@ -5787,7 +5787,7 @@
           if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.games)) {
             throw new Error(payload && payload.error ? payload.error : 'PersShop вернул неизвестный ответ.');
           }
-          imported.push(...payload.games.filter(game => game && game.id && Array.isArray(game.items)));
+          imported.push(...payload.games.filter(game => game && game.id && Array.isArray(game.items) && game.items.length > 0));
           totalProducts += Number(payload.productCount || 0);
           hasMore = payload.hasMore === true;
           offset = Number(payload.nextOffset || (offset + 5));
