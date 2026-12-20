@@ -2567,6 +2567,143 @@
       #snow-layer, #bg-ambient-layer { display: none !important; }
     }
   </style>
+
+  <style id="shopdrox-mobile-layout-and-performance">
+    @media (max-width: 700px) {
+      /* Phone order: game categories → products → promotional banners. */
+      .main-shell {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 9px !important;
+        padding-left: 9px !important;
+        padding-right: 9px !important;
+      }
+      .main-shell > aside:first-child {
+        order: 1 !important;
+        display: block !important;
+        width: 100% !important;
+        padding: 9px !important;
+        margin: 0 !important;
+      }
+      .main-shell > .center-col {
+        order: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 9px !important;
+      }
+      .main-shell > aside:last-child {
+        order: 3 !important;
+        width: 100% !important;
+      }
+
+      /* Put the catalog above the ad carousel on phones only. */
+      #view-MAIN.sub-view.active {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 9px !important;
+      }
+      #view-MAIN #catalog-section {
+        order: 1 !important;
+        margin-top: 0 !important;
+        padding: 11px !important;
+      }
+      #view-MAIN #ad-carousel-box {
+        order: 2 !important;
+        margin-top: 0 !important;
+        padding: 10px !important;
+      }
+      #view-MAIN #main-page-bottom-note { order: 3 !important; }
+      #view-MAIN .main-about { order: 4 !important; }
+
+      /* Keep all game categories visible as touch-friendly horizontal chips. */
+      .main-shell > aside:first-child .panel-heading {
+        padding-bottom: 7px !important;
+        margin-bottom: 7px !important;
+      }
+      #cat-burger-btn { display: none !important; }
+      #left-category-list,
+      #left-category-list.open {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        max-width: 100% !important;
+        padding: 2px 1px 7px !important;
+        margin: 0 !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      #left-category-list .cat-item {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-height: 38px !important;
+        padding: 7px 10px !important;
+        border-radius: 9px !important;
+        font-size: .76rem !important;
+        white-space: nowrap !important;
+      }
+      #left-category-list .cat-item-left {
+        overflow: visible !important;
+        text-overflow: clip !important;
+      }
+
+      /* Comfortable two-column game tiles and readable covers on small screens. */
+      #view-MAIN #games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      #view-MAIN #games-grid .game-tile {
+        min-width: 0 !important;
+        border-radius: 12px !important;
+      }
+      #view-MAIN #games-grid .game-cover {
+        height: clamp(96px, 29vw, 126px) !important;
+        padding: 7px !important;
+        object-fit: contain !important;
+      }
+      #view-MAIN #games-grid .game-tile-body {
+        min-width: 0 !important;
+        padding: 9px 6px !important;
+        gap: 4px !important;
+      }
+      #view-MAIN #games-grid .game-tile-name {
+        font-size: clamp(.76rem, 3.3vw, .9rem) !important;
+        line-height: 1.25 !important;
+        overflow-wrap: anywhere;
+      }
+      #view-MAIN #games-grid .game-tile-sub {
+        font-size: .7rem !important;
+        line-height: 1.3 !important;
+      }
+
+      /* Only one promo media item is created by the slider on phones. */
+      #ad-carousel-box .promo-cards-row { grid-template-columns: minmax(0, 1fr) !important; }
+      #ad-carousel-box .promo-banner-card { min-height: 190px !important; }
+      #ad-carousel-box .promo-banner-content { max-width: 84% !important; }
+      #ad-carousel-box .promo-arrow-btn { width: 30px !important; height: 30px !important; }
+
+      /* Animated particles are disabled on phones to reduce rendering work. */
+      #snow-layer { display: none !important; }
+      .sdx-online-chip { display: none !important; }
+    }
+
+    @media (max-width: 380px) {
+      .main-shell { padding-left: 7px !important; padding-right: 7px !important; }
+      #view-MAIN #catalog-section { padding: 9px !important; }
+      #view-MAIN #games-grid { gap: 7px !important; }
+      #view-MAIN #games-grid .game-cover { height: 96px !important; }
+      #left-category-list .cat-item { min-height: 36px !important; padding: 6px 8px !important; }
+    }
+
+    /* Less costly text glow for the remaining desktop snowfall. */
+    .snowflake {
+      text-shadow: 0 0 4px rgba(219,234,254,.42) !important;
+      will-change: auto !important;
+    }
+    .shooting-star { will-change: auto !important; }
+  </style>
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
@@ -2670,9 +2807,6 @@
           💳 Пополнение (<span id="hdr-wallet-balance">0 TJS</span>)
         </button>
         <a class="nav-pill cooperation-link" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer" aria-label="Сотрудничество — открыть Telegram">✦ Сотрудничество</a>
-        <button type="button" class="btn-ghost sdx-online-chip" id="sdx-online-chip" type="button" aria-label="Показать количество пользователей онлайн">
-          <span class="sdx-online-dot"></span> <span id="sdx-online-count">0</span> онлайн
-        </button>
         <button type="button" class="google-chip" onclick="openGoogleModal()">
           <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля Google" style="display:none;">
           <span class="ico" id="google-ico"></span>
@@ -6162,6 +6296,7 @@
       const ads = asArray(state.ads);
       if (ads.length < 2 || adMotionPaused) return;
       adTimerId = setInterval(() => {
+        if (document.hidden) return;
         if (adMotionPaused || asArray(state.ads).length < 2) {
           syncAdTimer();
           return;
@@ -6274,11 +6409,14 @@
       };
 
       const visible = [];
-      if (ads.length >= 3) {
+      const compactPhoneView = window.matchMedia
+        ? window.matchMedia('(max-width: 700px)').matches
+        : window.innerWidth <= 700;
+      if (!compactPhoneView && ads.length >= 3) {
         visible.push({ idx: (activeAdIndex - 1 + ads.length) % ads.length, position: 'left' });
       }
       visible.push({ idx: activeAdIndex, position: 'center' });
-      if (ads.length >= 2) {
+      if (!compactPhoneView && ads.length >= 2) {
         const nextIdx = (activeAdIndex + 1) % ads.length;
         if (!visible.some(item => item.idx === nextIdx)) visible.push({ idx: nextIdx, position: 'right' });
       }
@@ -8345,9 +8483,8 @@
       layer.innerHTML = '';
 
       const isMobile = window.innerWidth < 768;
-      // Restore the original decorative snowfall density.
-      // Restore the previous full snowfall density: 58 desktop / 28 mobile.
-      const count = isMobile ? 12 : 58;
+      // Keep the decorative effect light. Phones do not create animated particles.
+      const count = isMobile ? 0 : 20;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8363,8 +8500,8 @@
         layer.appendChild(flake);
       }
 
-      // Restore the previous shooting-star count.
-      const starCount = isMobile ? 2 : 4;
+      // Avoid extra animated layers on phones; keep one subtle star on desktop.
+      const starCount = isMobile ? 0 : 1;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
@@ -8382,7 +8519,6 @@
       initKeyboardAccessibility();
       initUiClickSounds();
       loadFromFirebase();
-      startOnlinePresence();
       captureReferralTokenFromUrl();
       bindIncomingReferralOnRegistration();
       initSnowEffect();
