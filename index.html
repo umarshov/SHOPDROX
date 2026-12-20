@@ -2855,7 +2855,7 @@
             </div>
             <button type="button" class="btn-ghost" style="margin-top:10px;" onclick="resetAccFilters()">Сбросить фильтры</button>
           </div>
-          <div id="acc-publish-auth-hint" class="empty-msg" style="margin:12px 0;">Войдите через Google, чтобы выставить свой аккаунт на продажу или аренду.</div>
+          <div id="acc-publish-auth-hint" class="empty-msg" style="margin:12px 0;">Объявления добавляет и удаляет только администратор. Покупатели могут просматривать аккаунты и писать администратору в чат.</div>
           <form id="acc-publish-form" class="section-box" style="display:none;margin-top:12px;" onsubmit="addAccountListing(event)">
             <div class="section-heading">＋ Выставить игровой аккаунт</div>
             <div class="form-row-2">
@@ -2895,7 +2895,8 @@
             <div><label class="label-dark" for="acc-buyer-info">Сообщение покупателю после оплаты</label><textarea id="acc-buyer-info" class="input-dark" rows="2" maxlength="700" placeholder="Информация, которую покупатель увидит после подтверждения сделки гарантом"></textarea></div>
             <div style="margin-top:10px;"><label class="label-dark" for="acc-img">Главное фото — ссылка</label><input id="acc-img" class="input-dark" type="url" placeholder="https://..."></div>
             <div style="margin-top:10px;"><label class="label-dark" for="acc-extra-photo-input">Дополнительные фото — ссылки</label><input id="acc-extra-photo-input" class="input-dark" type="url" placeholder="https://..."><button type="button" class="btn-ghost" onclick="addAccPhotoUrl()">Добавить фото по ссылке</button><div id="acc-extra-photos-grid"></div></div>
-            <div style="margin-top:10px;"><label class="label-dark" for="acc-photo-files">Или загрузить скриншоты из галереи</label><input id="acc-photo-files" class="input-dark" type="file" accept="image/*" multiple onchange="handleAccPhotosUpload(event)"><div id="acc-photo-upload-status" class="sdx-community-subtitle"></div></div>
+            <div style="margin-top:10px;"><label class="label-dark" for="acc-photo-files">Фото аккаунта — до 10 файлов с ПК или из галереи</label><input id="acc-photo-files" class="input-dark" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handleAccPhotosUpload(event)"><div id="acc-photo-upload-status" class="sdx-community-subtitle">Всего до 10 фото на объявление, включая главное фото и ссылки.</div></div>
+            <div style="margin-top:10px;"><label class="label-dark" for="acc-video-url-input">Видео аккаунта — ссылка (необязательно)</label><input id="acc-video-url-input" class="input-dark" type="url" placeholder="https://..."><input id="acc-video-url" type="hidden"><label class="label-dark" for="acc-video-file" style="display:block;margin-top:8px;">Или загрузить видео с ПК</label><input id="acc-video-file" class="input-dark" type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleAccVideoUpload(event)"><div id="acc-video-upload-status" class="sdx-community-subtitle"></div></div>
             <label class="consent-check-row" style="margin-top:12px;"><input type="checkbox" id="acc-consent-chk" required><span>Подтверждаю, что аккаунт принадлежит мне или у меня есть разрешение на его продажу / аренду. Согласен на проверку сделки гарантом.</span></label>
             <button type="submit" class="btn-red" style="margin-top:12px;">Опубликовать объявление</button>
             <div id="acc-publish-status" class="sdx-community-subtitle" style="margin-top:8px;"></div>
@@ -3530,14 +3531,19 @@
     window.handleAccPhotosUpload = async (event) => {
       const selectedFiles = Array.from(event.target.files || []);
       const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-      const files = selectedFiles.filter(file => allowedTypes.includes(String(file.type || '').toLowerCase())).slice(0, 8);
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') { const st=document.getElementById('acc-photo-upload-status'); if(st) st.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
+      const grid=document.getElementById('acc-extra-photos-grid');
+      const existing=grid ? grid.querySelectorAll('.acc-extra-img').length : 0;
+      const main=document.getElementById('acc-img')?.value.trim() ? 1 : 0;
+      const remaining=Math.max(0,10-existing-main);
+      const files = selectedFiles.filter(file => allowedTypes.includes(String(file.type || '').toLowerCase())).slice(0, remaining);
       const status = document.getElementById('acc-photo-upload-status');
       if (!files.length) {
-        if (status) status.textContent = 'Выберите JPG, PNG или WebP (до 8 файлов).';
+        if (status) status.textContent = 'Выберите JPG, PNG или WebP (до 10 фото всего).';
         event.target.value = '';
         return;
       }
-      if(!auth.currentUser) { if(status) status.textContent='Сначала войдите через Google.'; event.target.value=''; return; }
+      if(!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') { if(status) status.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
       try {
         if(status) status.textContent='Загружаем скриншоты...';
         const grid=document.getElementById('acc-extra-photos-grid');
@@ -6364,6 +6370,7 @@
 
     function addAccountListing(e) {
       e.preventDefault();
+      if (!isAdminSession()) { const st=document.getElementById('acc-publish-status'); if(st) st.textContent='Добавлять объявления может только администратор.'; return; }
       const seller = state.googleUser && state.googleUser.email;
       if (!seller || !hasFirebaseAuthUser()) {
         const hint = document.getElementById('acc-publish-status');
@@ -6405,6 +6412,7 @@
         .filter(Boolean);
       const photos = [mainImg, ...extraImgs].filter(Boolean);
       if (!level || !price || !photos.length || !shortDescRu) { const st=document.getElementById('acc-publish-status'); if(st) st.textContent='Заполните уровень, цену, короткое описание и добавьте хотя бы одно фото.'; return; }
+      if (photos.length > 10) { const st=document.getElementById('acc-publish-status'); if(st) st.textContent='Можно добавить не более 10 фото на один аккаунт.'; return; }
       const desc = [descRu, descEn ? 'English: ' + descEn : ''].filter(Boolean).join('\n\n') || shortDescRu;
 
       const id = 'acc_' + Date.now();
@@ -6452,11 +6460,14 @@
     }
 
     function addAccPhotoUrl() {
+      if (!isAdminSession()) return;
       const input=document.getElementById('acc-extra-photo-input');
       const value=String(input && input.value || '').trim();
       if(!value) return;
       const grid=document.getElementById('acc-extra-photos-grid');
       if(!grid) return;
+      const total=(document.getElementById('acc-img')?.value.trim() ? 1 : 0)+grid.querySelectorAll('.acc-extra-img').length;
+      if(total>=10) { const st=document.getElementById('acc-photo-upload-status'); if(st) st.textContent='Максимум 10 фото на объявление.'; return; }
       const row=document.createElement('div'); row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='6px';
       const field=document.createElement('input'); field.type='url'; field.className='input-dark acc-extra-img'; field.value=value; field.readOnly=true;
       const remove=document.createElement('button'); remove.type='button'; remove.className='btn-ghost'; remove.textContent='Убрать'; remove.onclick=()=>row.remove();
@@ -6977,8 +6988,9 @@
 
     function renderAccountsList() {
       const pubForm = document.getElementById('acc-publish-form');
-      if (pubForm) pubForm.style.display = state.googleUser && state.googleUser.email ? 'block' : 'none';
-      const authHint=document.getElementById('acc-publish-auth-hint'); if(authHint) authHint.style.display = state.googleUser && state.googleUser.email ? 'none' : 'block';
+      const adminOnly = isAdminSession();
+      if (pubForm) pubForm.style.display = adminOnly ? 'block' : 'none';
+      const authHint=document.getElementById('acc-publish-auth-hint'); if(authHint) authHint.style.display = adminOnly ? 'none' : 'block';
       updateAdminAccChatsBadge();
       const box = document.getElementById('accounts-list');
       if (!box) return;
