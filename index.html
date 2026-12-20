@@ -4,10 +4,19 @@
  <meta name="google-site-verification" content="nwtM3Y33_krMj0Du4Fo878CM8XQUEDTT1uXe6MzZ27g" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SHOPDROX</title>
-  <meta name="description" content="SHOPDROX — магазин игровой валюты, цифровых товаров и игровых услуг.">
+  <title>SHOPDROX — пополнение игр и игровые товары</title>
+  <meta name="description" content="SHOPDROX — каталог игровых товаров и аккаунтов. Просмотр каталога, поддержка и информация о заказах.">
+  <meta name="theme-color" content="#100b25">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://umarshov.github.io/SHOPDROX/">
   <meta property="og:site_name" content="SHOPDROX">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://umarshov.github.io/SHOPDROX/">
+  <meta property="og:title" content="SHOPDROX — игровые товары">
+  <meta property="og:description" content="Каталог игровых товаров и аккаунтов SHOPDROX.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23d8b4fe'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='2.5' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2307070d'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23a855f7' stroke-width='2'/%3E%3Cpath d='M19 16 L45 48 M45 16 L19 48' stroke='url(%23g)' stroke-width='8' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
@@ -2547,6 +2556,17 @@
       .header-right { gap:5px; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      #snow-layer, #bg-ambient-layer { display: none !important; }
+    }
+  </style>
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
@@ -3316,6 +3336,9 @@
     <div class="modal-card">
       <button type="button" class="modal-x" onclick="closePayModal()" aria-label="Закрыть окно оплаты">&times;</button>
       <h2 id="pay-modal-title" style="margin-bottom:0.8rem;">Оформление заказа</h2>
+      <div role="status" style="margin:0 0 12px;padding:10px 12px;border:1px solid rgba(245,158,11,.38);border-radius:10px;background:rgba(245,158,11,.08);color:#fde68a;font-size:.82rem;line-height:1.45;">
+        SHOPDROX пока находится в подготовке. Реальные заказы, серверный кошелёк и подтверждение банковской оплаты будут включены после отдельной настройки. Не переводите деньги вручную по реквизитам из переписки.
+      </div>
       <div id="pay-summary-box" class="pay-summary-box"></div>
       <form onsubmit="submitOrderPayment(event)">
         <div class="form-row-2">
@@ -4878,27 +4901,28 @@
       privacy: {
         title: 'Политика защиты данных и право на удаление',
         html: `
-          <p><strong>1. Минимизация данных:</strong> мы собираем только те сведения, которые необходимы для обработки заказа, авторизации через Google, участия в турнирах и поддержки.</p>
-          <p style="margin-top:8px;"><strong>2. Защита данных детей:</strong> сервис предназначен для пользователей, достигших возраста цифрового согласия, либо для несовершеннолетних с явного согласия родителя или законного представителя.</p>
-          <p style="margin-top:8px;"><strong>3. Удаление данных:</strong> вы можете удалить локальные данные и записи через почту <a href="mailto:akhmedhalimov649@gmail.com">akhmedhalimov649@gmail.com</a>.</p>
-          <div style="margin-top:12px;"><button type="button" class="btn-red" onclick="requestAccountDataDeletion()">Удалить мои данные на сайте</button></div>
+          <p><strong>1. Данные:</strong> сайт использует данные Google-входа и сведения, которые пользователь добровольно вводит для каталога, отзывов, обращений и заказов. Не отправляйте пароли и платёжные секреты в чат.</p>
+          <p style="margin-top:8px;"><strong>2. Локальное хранение:</strong> часть настроек и состояния интерфейса может сохраняться в localStorage этого браузера. Общедоступные публикации и отдельные обращения могут храниться в Firebase.</p>
+          <p style="margin-top:8px;"><strong>3. Удаление:</strong> кнопка ниже очищает локальное состояние этого браузера и выполняет выход из Google. Она не удаляет данные, которые уже могли сохраниться в Firebase или Firebase Storage. Для запроса на удаление серверных данных обратитесь в <a href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">службу поддержки Telegram</a>.</p>
+          <p style="margin-top:8px;"><strong>4. Подготовительный режим:</strong> реальные платежи и серверная обработка заказов пока не включены.</p>
+          <div style="margin-top:12px;"><button type="button" class="btn-red" onclick="requestAccountDataDeletion()">Очистить данные этого браузера</button></div>
         `
       },
       offer: {
         title: 'Публичная оферта',
-        html: `<p>Информационно-техническое оформление заказов на игровую валюту, цифровые товары, размещение объявлений об аккаунтах и турнирные заявки. Покупатель проверяет ID/реквизиты получателя до подтверждения заказа.</p>`
+        html: `<p>SHOPDROX предоставляет каталог игровых товаров и аккаунтов, справочную информацию и каналы поддержки. Сайт находится в подготовительном режиме: оформление реальных заказов и приём платежей отключены до настройки серверной обработки, платёжного подтверждения и публикации полных сведений о продавце и условиях обслуживания.</p>`
       },
       refund: {
         title: 'Условия возврата',
-        html: `<p>Если заказ ещё не передан в обработку или не зачислен, обратитесь в поддержку с номером заказа. После зачисления цифровые игровые ценности надлежащего качества возврату не подлежат.</p>`
+        html: `<p>Правила отмены заказа и возврата средств будут опубликованы до включения реальной оплаты. Пока серверное подтверждение платежей и обработка заказов не подключены, не переводите деньги вручную. По вопросам работы сайта используйте <a href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">Telegram-поддержку</a>.</p>`
       },
       cookie: {
         title: 'Политика cookie и локального хранилища',
-        html: `<p>Сайт использует <code>localStorage</code> и технические cookie для сохранения состояния интерфейса, кошелька и согласия на cookie.</p>`
+        html: `<p>Сайт может использовать <code>localStorage</code> для сохранения настроек и состояния интерфейса на устройстве. Браузер также отдельно запрашивает разрешение на уведомления. Запрет уведомлений не мешает просмотру каталога. Очистка данных браузера удаляет локально сохранённое состояние, но не удаляет серверные записи.</p>`
       },
       requisites: {
         title: 'Реквизиты, контакты и аудит сторонних SDK',
-        html: `<p><strong>Проект:</strong> SHOPDROX · <strong>Контакт:</strong> <a href="mailto:akhmedhalimov649@gmail.com">akhmedhalimov649@gmail.com</a> · <strong>Telegram:</strong> <a href="https://t.me/donatshoptj1" target="_blank" rel="noopener noreferrer">@donatshoptj1</a>.</p>`
+        html: `<p><strong>Проект:</strong> SHOPDROX · <strong>Поддержка:</strong> <a href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">@protocol_x7</a> · <strong>Telegram-канал:</strong> <a href="https://t.me/donatshoptj1" target="_blank" rel="noopener noreferrer">@donatshoptj1</a>. Юридические сведения продавца и реквизиты для реальной оплаты должны быть опубликованы до запуска продаж.</p>`
       },
       licenses: {
         title: 'Лицензии на шрифты, графику и медиа',
@@ -4995,7 +5019,7 @@
       renderAll();
       initCookieBanner();
       const st = document.getElementById('user-data-action-status');
-      if (st) st.textContent = 'Локальные данные, история кошелька и покупок удалены.';
+      if (st) st.textContent = 'Локальные данные этого браузера очищены. Серверные записи Firebase и файлы Storage эта кнопка не удаляет; для запроса на их удаление обратитесь в Telegram-поддержку.';
     }
 
     function openSupportLink(idx) {
@@ -5572,6 +5596,10 @@
         }
         alert(message);
       };
+      if (!isAdminSession()) {
+        showError('Приём заказов пока отключён: серверное сохранение заказов, безопасный кошелёк и подтверждение оплаты ещё не подключены. Не отправляйте деньги вручную. Следите за обновлениями SHOPDROX.');
+        return;
+      }
       if (statusEl) statusEl.textContent = '';
 
       const offerChk = document.getElementById('pay-offer-chk');
