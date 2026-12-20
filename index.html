@@ -5773,7 +5773,7 @@
         }
         try { localStorage.setItem(key, workerUrl); } catch (_) {}
       }
-      const status = document.getElementById('persshop-import-status');
+      const status = document.getElementById('persshop-import-status') || document.getElementById('persshop-main-import-status');
       if (status) status.textContent = 'Загружаю каталог PersShop…';
       try {
         const response = await fetch(workerUrl + '/catalog', { method: 'GET', headers: { 'Accept': 'application/json' } });
