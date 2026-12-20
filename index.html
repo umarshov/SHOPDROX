@@ -5265,9 +5265,9 @@
         if (!code) {
           status.style.color = 'var(--text-muted)';
           status.textContent = '';
-        } else if (code === 'DROX5') {
+        } else if (code === 'DROX777') {
           status.style.color = '#86efac';
-          status.textContent = 'Промокод DROX5 применён — скидка 2%.';
+          status.textContent = 'Промокод DROX777 применён — скидка 2%.';
         } else {
           status.style.color = '#f87171';
           status.textContent = 'Промокод не найден.';
@@ -5287,7 +5287,7 @@
       }
       const item = items[selectedGameItemIdx];
       const dockPromoCode = String(document.getElementById('dock-promo-code')?.value || '').trim().toUpperCase();
-      if (dockPromoCode && dockPromoCode !== 'DROX5') {
+      if (dockPromoCode && dockPromoCode !== 'DROX777') {
         const promoStatus = document.getElementById('dock-promo-status');
         if (promoStatus) { promoStatus.style.color = '#f87171'; promoStatus.textContent = 'Промокод не найден. Проверьте ввод.'; }
         return;
@@ -5348,15 +5348,15 @@
       const pricing = computeOrderPriceWithReferral(basePrice);
       const promoInput = document.getElementById('pay-promo-code');
       const code = String(promoInput && promoInput.value || '').trim().toUpperCase();
-      const promoValid = code === 'DROX5' && basePrice > 0;
+      const promoValid = code === 'DROX777' && basePrice > 0;
       const promoDiscount = promoValid ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
       const finalAmt = Math.max(0, Math.round((pricing.finalAmt - promoDiscount) * 100) / 100);
       const referralLine = pricing.eligible && pricing.discountAmt > 0
         ? `<div style="font-size:0.8rem;color:#4ade80;">Реферальная скидка 5%: −${formatTjs(pricing.discountAmt)}</div>`
         : '';
       const promoLine = promoValid
-        ? `<div style="font-size:0.8rem;color:#86efac;">Промокод DROX5 — скидка 2%: −${formatTjs(promoDiscount)}</div>`
-        : (code ? '<div style="font-size:0.78rem;color:#f87171;">Промокод не найден.</div>' : '<div style="font-size:0.78rem;color:var(--text-muted);">Промокод DROX5 даёт скидку 2% на все товары.</div>');
+        ? `<div style="font-size:0.8rem;color:#86efac;">Промокод DROX777 — скидка 2%: −${formatTjs(promoDiscount)}</div>`
+        : (code ? '<div style="font-size:0.78rem;color:#f87171;">Промокод не найден.</div>' : '<div style="font-size:0.78rem;color:var(--text-muted);">Промокод DROX777 даёт скидку 2% на все товары.</div>');
       box.innerHTML = `
         <div style="font-weight:800;font-size:0.95rem;">${escapeHtml(pendingCheckout.gameName)} — ${escapeHtml(pendingCheckout.itemName)}</div>
         <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Базовая цена: ${formatTjs(basePrice)}</div>
@@ -5407,11 +5407,11 @@
       const pricing = computeOrderPriceWithReferral(basePrice);
       const enteredPromoCode = String(document.getElementById('pay-promo-code')?.value || '').trim().toUpperCase();
       const promoCode = enteredPromoCode || String(pendingCheckout.promoCode || '').trim().toUpperCase();
-      if (promoCode && promoCode !== 'DROX5') {
+      if (promoCode && promoCode !== 'DROX777') {
         showError('Промокод не найден. Проверьте правильность ввода.');
         return;
       }
-      const promoDiscountAmt = promoCode === 'DROX5'
+      const promoDiscountAmt = promoCode === 'DROX777'
         ? Math.round(pricing.finalAmt * 0.02 * 100) / 100
         : 0;
       pricing.finalAmt = Math.max(0, Math.round((pricing.finalAmt - promoDiscountAmt) * 100) / 100);
@@ -5520,7 +5520,7 @@
           <div style="font-size:0.84rem; font-weight:700;">${escapeHtml(o.gameName)} — ${escapeHtml(o.itemName)}</div>
           <div style="font-size:0.76rem; color:var(--text-muted);">Получатель: ${escapeHtml(o.playerId || '—')} · Оплата: ${escapeHtml(o.method || '—')}</div>
           ${o.referralDiscountApplied ? '<div style="font-size:0.74rem; color:#4ade80;">Применена реферальная скидка 5%</div>' : ''}
-          ${o.promoCode === 'DROX5' && Number(o.promoDiscountAmt) > 0 ? '<div style="font-size:0.74rem;color:#86efac;">Промокод DROX5: скидка 2% (−' + formatTjs(o.promoDiscountAmt) + ')</div>' : ''}
+          ${o.promoCode === 'DROX777' && Number(o.promoDiscountAmt) > 0 ? '<div style="font-size:0.74rem;color:#86efac;">Промокод DROX777: скидка 2% (−' + formatTjs(o.promoDiscountAmt) + ')</div>' : ''}
           <div style="font-size:0.76rem; color:#4ade80;">Статус: ${escapeHtml(o.status || 'Принят')}</div>
           ${o.deliveryInfo && /оплачен|подтвержд/i.test(String(o.status || '')) ? '<div style="margin-top:8px;padding:9px;border:1px solid rgba(34,197,94,.35);border-radius:9px;background:rgba(34,197,94,.08);font-size:.82rem;white-space:pre-line;"><strong>Информация после оплаты:</strong> '+escapeHtml(o.deliveryInfo)+'</div>' : ''}
           <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(o.date || '')}</div>
@@ -5622,14 +5622,14 @@
       if (item && selEl && priceEl) {
         const pricing = computeOrderPriceWithReferral(parsePriceNumber(item.price));
         const dockCode = String(document.getElementById('dock-promo-code')?.value || '').trim().toUpperCase();
-        const promoDiscount = dockCode === 'DROX5' ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
+        const promoDiscount = dockCode === 'DROX777' ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
         const displayTotal = Math.max(0, Math.round((pricing.finalAmt - promoDiscount) * 100) / 100);
         selEl.textContent = `${game.name} — ${item.name}`;
         priceEl.textContent = `${formatTjs(displayTotal)} / ≈ ₽${Math.round(displayTotal * RUB_PER_TJS)}`;
         if (refBadge) {
           const lines = [];
           if (pricing.eligible && pricing.discountAmt > 0) lines.push(`Реферальная скидка 5%: −${formatTjs(pricing.discountAmt)}`);
-          if (promoDiscount > 0) lines.push(`DROX5: −${formatTjs(promoDiscount)} (2%)`);
+          if (promoDiscount > 0) lines.push(`DROX777: −${formatTjs(promoDiscount)} (2%)`);
           refBadge.style.display = lines.length ? 'block' : 'none';
           refBadge.textContent = lines.join(' · ');
         }
