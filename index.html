@@ -4562,7 +4562,7 @@
               galleryProfiles: val && val.galleryProfiles || {},
               galleryLikes: val && val.galleryLikes || {},
               galleryComments: val && val.galleryComments || {},
-              presence: val && val.presence || {},
+              presence: publicCommunitySnapshot.presence || {},
               accountListings: val && val.accountListings || {}
             };
             const publicListings=Object.values(publicCommunitySnapshot.accountListings || {}).flatMap(bucket=>Object.values(bucket || {})).filter(Boolean).map(sanitizePublicAccountListing);
