@@ -2426,6 +2426,15 @@
         animation-play-state: running !important;
       }
     }
+
+    /* Continuous random snowfall: each flake has its own random position, speed and start phase. */
+    #snow-layer { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; overflow: hidden !important; pointer-events: none !important; }
+    #snow-layer .snowflake, #snow-layer .shooting-star {
+      animation-iteration-count: infinite !important;
+      animation-play-state: running !important;
+    }
+    #snow-layer .snowflake { animation-name: snowFall !important; animation-timing-function: linear !important; }
+    #snow-layer .shooting-star { animation-name: starFall !important; animation-timing-function: linear !important; }
 </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -6828,17 +6837,6 @@
       }
     }
 
-    /* Stagger the effects in waves of ten: each wave begins five seconds after the previous one. */
-    #snow-layer .snowflake {
-      animation-duration: 12s !important;
-      animation-delay: var(--snow-delay, 0s) !important;
-      animation-iteration-count: infinite !important;
-    }
-    #snow-layer .shooting-star {
-      animation-duration: 10s !important;
-      animation-delay: var(--star-delay, 0s) !important;
-      animation-iteration-count: infinite !important;
-    }
 </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
       win.document.close();
     }
@@ -8138,20 +8136,19 @@
       const isMobile = window.innerWidth < 768;
       // Restore the original decorative snowfall density.
       // Restore the previous full snowfall density: 58 desktop / 28 mobile.
-      const count = isMobile ? 0 : 300;
+      const count = isMobile ? 0 : 500;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
         flake.textContent = i % 11 === 0 ? '✦' : '❄';
         const sizePx = i % 9 === 0 ? 21 + (i % 4) * 2 : 9 + (i % 8) * 1.7;
         flake.style.fontSize = `${sizePx}px`;
-        flake.style.left = `${((i * 37) % 100)}%`;
+        flake.style.left = `${Math.random() * 100}%`;
         flake.style.opacity = String(0.58 + ((i * 13) % 39) / 100);
-        const fallDuration = 11 + (i % 8) * 1.7;
+        const fallDuration = 8 + Math.random() * 12;
         flake.style.setProperty('--snow-duration', `${fallDuration}s`);
         flake.style.animationDuration = `${fallDuration}s`;
-        flake.style.setProperty('--snow-delay', `${Math.floor(i / 10) * 5 + (i % 10) * 0.12}s`);
-        flake.style.animationDelay = `var(--snow-delay)`;
+        flake.style.animationDelay = `${-Math.random() * fallDuration}s`;
         layer.appendChild(flake);
       }
 
@@ -8160,10 +8157,10 @@
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
-        star.style.left = `${18 + ((i * 23) % 78)}%`;
-        star.style.animationDuration = `${5.8 + (i % 3) * 1.7}s`;
-        star.style.setProperty('--star-delay', `${Math.floor(i / 10) * 5 + (i % 10) * 0.18}s`);
-        star.style.animationDelay = `var(--star-delay)`;
+        star.style.left = `${Math.random() * 90 + 5}%`;
+        const starDuration = 7 + Math.random() * 8;
+        star.style.animationDuration = `${starDuration}s`;
+        star.style.animationDelay = `${-Math.random() * starDuration}s`;
         star.style.transform = 'rotate(38deg)';
         layer.appendChild(star);
       }
