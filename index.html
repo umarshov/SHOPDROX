@@ -7115,15 +7115,14 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
-    #bg-ambient-layer, #bg-ambient-layer::before, #bg-ambient-layer::after,
+    /* Keep decorative motion enabled while avoiding expensive blur effects. */
     .scene-crystal-main, .scene-crystal-small, .scene-orbit-one, .scene-particles,
-    .scene-sparkles, .shooting-star, .snowflake, .promo-garland,
+    .scene-sparkles, .promo-garland,
     .promo-banner-feature::before, .promo-banner-left, .promo-banner-right {
-      animation: none !important;
       transition: none !important;
     }
-    #snow-layer { display: none !important; }
-    #bg-ambient-layer { display: none !important; }
+    #snow-layer { display: block !important; }
+    #bg-ambient-layer { display: block !important; animation: bgGlowDrift 16s ease-in-out infinite alternate !important; }
     .promo-banner-media-bg { filter: none !important; }
     .promo-banner-media-bg video, video.promo-banner-media-bg {
       display: none !important;
@@ -7131,7 +7130,6 @@
     * { -webkit-tap-highlight-color: transparent; }
     @media (max-width: 900px) {
       *, *::before, *::after {
-        animation: none !important;
         transition-duration: .12s !important;
       }
       .section-box, .market-card, .account-card, .tourney-card, .modal-card {
@@ -7153,21 +7151,19 @@
       pointer-events: none !important;
       overflow: hidden !important;
     }
-    @media (max-width: 767px) {
-      #snow-layer, #snow-layer * { display: block !important; }
-      #snow-layer .snowflake { display: none !important; }
-      #snow-layer .shooting-star {
-        display: block !important;
-        animation: starFall 7s linear infinite !important;
-        animation-play-state: running !important;
-      }
+    #bg-ambient-layer { animation: bgGlowDrift 16s ease-in-out infinite alternate !important; }
+    #snow-layer .snowflake {
+      display: block !important;
+      animation: snowFall var(--snow-duration, 9s) linear infinite !important;
+      animation-play-state: running !important;
     }
-    @media (min-width: 768px) {
-      #snow-layer .snowflake {
-        display: block !important;
-        animation: snowFall var(--snow-duration, 16s) linear infinite !important;
-        animation-play-state: running !important;
-      }
+    #snow-layer .shooting-star {
+      display: block !important;
+      animation: starFall var(--star-duration, 8s) linear infinite !important;
+      animation-play-state: running !important;
+    }
+    @media (max-width: 767px) {
+      #snow-layer .snowflake { display: block !important; }
     }
 
 </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
@@ -8487,8 +8483,8 @@
       layer.innerHTML = '';
 
       const isMobile = window.innerWidth < 768;
-      // Keep the decorative effect light. Phones do not create animated particles.
-      const count = isMobile ? 0 : 20;
+      // Dense desktop snowfall; a lighter but still visible effect on phones.
+      const count = isMobile ? 50 : 400;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -8497,20 +8493,21 @@
         flake.style.fontSize = `${sizePx}px`;
         flake.style.left = `${Math.random() * 100}%`;
         flake.style.opacity = String(0.58 + ((i * 13) % 39) / 100);
-        const fallDuration = 8 + Math.random() * 12;
+        const fallDuration = 6 + Math.random() * 6;
         flake.style.setProperty('--snow-duration', `${fallDuration}s`);
         flake.style.animationDuration = `${fallDuration}s`;
         flake.style.animationDelay = `${-Math.random() * fallDuration}s`;
         layer.appendChild(flake);
       }
 
-      // Avoid extra animated layers on phones; keep one subtle star on desktop.
-      const starCount = isMobile ? 0 : 1;
+      // Keep 50 shooting stars on desktop and mobile.
+      const starCount = 50;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
         star.style.left = `${Math.random() * 90 + 5}%`;
-        const starDuration = 7 + Math.random() * 8;
+        const starDuration = 6 + Math.random() * 6;
+        star.style.setProperty('--star-duration', `${starDuration}s`);
         star.style.animationDuration = `${starDuration}s`;
         star.style.animationDelay = `${-Math.random() * starDuration}s`;
         star.style.transform = 'rotate(38deg)';
