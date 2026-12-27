@@ -2997,7 +2997,7 @@
 
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-ring"></div>
-    <div class="splash-title">ShopDrox</div>
+    <div class="splash-title" aria-label="ShopDrox"><span>S</span><span>h</span><span>o</span><span>p</span><span>D</span><span>r</span><span>o</span><span>x</span></div>
     <div class="splash-sub">Загрузка магазина</div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
@@ -7750,6 +7750,58 @@
         transform: none !important;
         filter: none !important;
       }
+    }
+
+
+    /* ShopDrox wordmark: each character flies in and assembles on every page load. */
+    .splash-title {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: .015em;
+      white-space: nowrap;
+    }
+    .splash-title span,
+    .brand-name span {
+      display: inline-block;
+      transform-origin: 50% 65%;
+      will-change: transform, opacity, filter;
+      animation: shopDroxLetterGather .92s cubic-bezier(.16,.84,.24,1.18) both;
+    }
+    .splash-title span:nth-child(1), .brand-name span:nth-child(1) { --letter-x: -115px; --letter-y: -82px; --letter-r: -55deg; animation-delay: .04s; }
+    .splash-title span:nth-child(2), .brand-name span:nth-child(2) { --letter-x: 92px; --letter-y: -105px; --letter-r: 42deg; animation-delay: .12s; }
+    .splash-title span:nth-child(3), .brand-name span:nth-child(3) { --letter-x: -138px; --letter-y: 42px; --letter-r: 68deg; animation-delay: .20s; }
+    .splash-title span:nth-child(4), .brand-name span:nth-child(4) { --letter-x: 128px; --letter-y: 76px; --letter-r: -48deg; animation-delay: .28s; }
+    .splash-title span:nth-child(5), .brand-name span:nth-child(5) { --letter-x: -76px; --letter-y: 116px; --letter-r: 52deg; animation-delay: .36s; }
+    .splash-title span:nth-child(6), .brand-name span:nth-child(6) { --letter-x: 148px; --letter-y: -24px; --letter-r: -66deg; animation-delay: .44s; }
+    .splash-title span:nth-child(7), .brand-name span:nth-child(7) { --letter-x: -96px; --letter-y: -126px; --letter-r: 48deg; animation-delay: .52s; }
+    .splash-title span:nth-child(8), .brand-name span:nth-child(8) { --letter-x: 112px; --letter-y: 112px; --letter-r: -52deg; animation-delay: .60s; }
+    @keyframes shopDroxLetterGather {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--letter-x, 0), var(--letter-y, 0), 0) rotate(var(--letter-r, 0deg)) scale(.18);
+        filter: blur(9px) brightness(2.2);
+      }
+      68% {
+        opacity: 1;
+        filter: blur(0) brightness(1.45);
+      }
+      84% {
+        transform: translate3d(0, 0, 0) rotate(0) scale(1.12);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0) scale(1);
+        filter: blur(0) brightness(1);
+      }
+    }
+    @media (max-width: 767px) {
+      .splash-title { font-size: clamp(2rem, 11vw, 3rem) !important; letter-spacing: 1px !important; }
+      .splash-title span:nth-child(odd) { --letter-x: -70px; --letter-y: -88px; }
+      .splash-title span:nth-child(even) { --letter-x: 70px; --letter-y: 88px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-title span, .brand-name span { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
     }
 
   </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
