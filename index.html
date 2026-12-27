@@ -7433,6 +7433,131 @@
     }
 
   
+
+    /* Mobile-only layout polish. Desktop/tablet-wide layout is intentionally unchanged. */
+    @media (max-width: 767px) {
+      html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+      body { font-size: 15px; }
+      header { position: sticky; top: 0; }
+      .header-inner {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 7px 9px !important;
+        padding: 8px 10px !important;
+        align-items: center;
+      }
+      .brand-logo { min-width: 0; gap: 7px !important; }
+      .brand-crown { width: 34px !important; height: 34px !important; flex-basis: 34px !important; }
+      .brand-name { font-size: clamp(.98rem, 4.4vw, 1.16rem) !important; }
+      .top-nav {
+        grid-column: 1 / -1;
+        width: 100%;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 0 5px;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+      }
+      .top-nav .nav-pill {
+        flex: 0 0 auto;
+        min-height: 38px;
+        padding: 8px 11px !important;
+        font-size: .75rem !important;
+        white-space: nowrap;
+      }
+      .header-right {
+        grid-column: 1 / -1;
+        display: flex !important;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 6px !important;
+        justify-content: flex-start;
+      }
+      .header-right > * {
+        min-height: 38px;
+        max-width: 100%;
+        font-size: .74rem !important;
+      }
+      .main-shell {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        gap: 10px !important;
+        margin: 10px auto 18px !important;
+        padding: 0 9px !important;
+      }
+      .main-shell > .center-col { order: 1; width: 100%; gap: 11px; }
+      .main-shell > aside:first-child { order: 2; width: 100%; }
+      .main-shell > aside:last-child { order: 3; width: 100%; }
+      .side-panel { padding: 10px !important; border-radius: 13px; }
+      .section-box, .promo-strip-wrap, .global-chat-box, .ref-screen-wrap {
+        width: 100%;
+        padding: 11px !important;
+        border-radius: 13px !important;
+      }
+      .promo-cards-row { grid-template-columns: minmax(0, 1fr) !important; gap: 9px !important; }
+      .promo-banner-card { min-height: 175px !important; padding: 13px !important; }
+      #view-MAIN #games-grid, #games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      #view-MAIN #games-grid .game-cover, .game-cover {
+        height: clamp(105px, 31vw, 150px) !important;
+        object-fit: cover;
+      }
+      .items-grid, .cards-grid-2, .bottom-feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .item-box { padding: 9px !important; gap: 6px !important; }
+      .game-tile, .item-box, .market-card, .account-card, .review-card { min-width: 0; }
+      .game-tile *, .item-box *, .market-card *, .account-card *, .review-card * {
+        overflow-wrap: anywhere;
+      }
+      .tabs-bar, .tab-list, .category-tabs, .acc-game-category-tabs {
+        display: flex;
+        flex-wrap: nowrap !important;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+      button, .btn-red, .btn-green, .btn-ghost, .tab-btn, input, select, textarea {
+        max-width: 100%;
+      }
+      button, .btn-red, .btn-green, .btn-ghost, .tab-btn { min-height: 38px; }
+      input, select, textarea { font-size: 16px !important; }
+      .global-chat-feed { max-height: 210px !important; }
+      .main-shell > aside:last-child .right-menu-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+      }
+      .main-shell > aside:last-child .right-menu-btn {
+        min-height: 42px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .modal-backdrop, .modal, .modal-overlay { padding: 0 !important; }
+      .modal-card, .modal-content, .admin-modal-content {
+        width: min(100%, 100vw) !important;
+        max-width: 100vw !important;
+        max-height: 94dvh !important;
+        overflow-y: auto !important;
+        border-radius: 14px !important;
+      }
+      img, video, canvas { max-width: 100%; }
+    }
+    @media (max-width: 380px) {
+      .main-shell { padding-left: 7px !important; padding-right: 7px !important; }
+      #view-MAIN #games-grid, #games-grid { gap: 7px !important; }
+      .nav-pill { padding-left: 9px !important; padding-right: 9px !important; }
+      .items-grid, .cards-grid-2, .bottom-feature-grid { gap: 7px !important; }
+    }
+
     /* Updated ShopDrox SD emblem: black base with vivid orange metallic finish. */
     .brand-crown {
       width: 36px !important;
