@@ -3737,17 +3737,18 @@
         <div id="admin-catalog-manager"></div>
       </section>
 
-      <section class="admin-panel-box" id="admin-ads-section">
-        <div style="font-weight:800; margin-bottom:8px;">📢 Реклама и баннеры</div>
-        <div style="font-weight:800; margin-bottom:8px;">🧹 Сброс истории чата, пополнений, покупок и баланса у всех</div>
+      <section class="admin-panel-box">
+        <div style="font-weight:800; margin-bottom:8px;">🧹 Сброс данных пользователей</div>
         <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
-          Сбрасывает историю онлайн-чатов, историю пополнений и покупок, топ донатеров, отзывы и обнуляет баланс у всех пользователей в реальном времени.
+          Удаляет историю чата, отзывы, покупки и пополнения, очищает топ донатеров и обнуляет баланс всех пользователей. Перед запуском появится подтверждение.
         </div>
-        <button type="button" class="btn-red" onclick="resetReviewsWalletOrdersAll()">Сбросить чат, пополнения, покупки и баланс у всех</button>
+        <button type="button" class="btn-red" onclick="resetReviewsWalletOrdersAll()">Сбросить данные пользователей</button>
         <span id="admin-reset-status" style="font-size:0.78rem; color:#86efac; margin-left:8px;"></span>
-      </div>
+      </section>
 
-      <form onsubmit="addAdminItemFromPanel(event)" class="admin-panel-box">
+      <section class="admin-panel-box">
+        <div style="font-weight:800; margin-bottom:8px;">🛍 Добавление товара</div>
+        <form onsubmit="addAdminItemFromPanel(event)">
         <div style="font-weight:800; margin-bottom:8px;">+ Добавить товар в игру</div>
         <div class="form-row-2">
           <div><label class="label-dark" for="panel-item-game">Игра</label><select id="panel-item-game" class="input-dark"></select></div>
@@ -3763,8 +3764,12 @@
           <input type="url" id="panel-item-img" class="input-dark" placeholder="https://...">
         </div>
         <button type="submit" class="btn-red">Добавить товар</button>
-      </form>
-      <form onsubmit="addPromoAd(event)" class="admin-panel-box">
+        </form>
+      </section>
+
+      <section class="admin-panel-box" id="admin-ads-section">
+        <div style="font-weight:800; margin-bottom:8px;">📢 Реклама и баннеры</div>
+        <form onsubmit="addPromoAd(event)">
         <div style="font-weight:800; margin-bottom:8px;">+ Добавить рекламный слайд</div>
         <div class="form-row-2">
           <div>
