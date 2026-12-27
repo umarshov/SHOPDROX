@@ -2864,6 +2864,73 @@
       #left-category-list .cat-item { min-height: 36px !important; padding: 6px 8px !important; }
     }
 
+
+    /* Mobile game navigation: compact sticky bar with an expandable game list. */
+    @media (max-width: 700px) {
+      .main-shell > aside:first-child {
+        position: sticky !important;
+        top: 118px !important;
+        z-index: 75 !important;
+        align-self: stretch !important;
+        border: 1px solid rgba(212,175,55,.58) !important;
+        background: rgba(10,8,7,.98) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,.62), 0 0 14px rgba(212,175,55,.10) !important;
+      }
+      #cat-burger-btn {
+        display: inline-flex !important;
+        width: 38px !important;
+        height: 36px !important;
+        font-size: 1.15rem !important;
+        border-radius: 9px !important;
+        border-color: rgba(212,175,55,.72) !important;
+        background: linear-gradient(135deg, #8f1d1d, #c99b2e) !important;
+      }
+      #left-category-list,
+      #left-category-list.open {
+        display: none !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        overflow: visible !important;
+        max-height: min(48vh, 360px) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 7px 2px 2px !important;
+        margin: 0 !important;
+        border-top: 1px solid rgba(212,175,55,.22) !important;
+      }
+      #left-category-list.open {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      #left-category-list .cat-item {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 42px !important;
+        padding: 8px 9px !important;
+        white-space: normal !important;
+        text-align: left !important;
+        overflow-wrap: anywhere !important;
+        border: 1px solid rgba(212,175,55,.24) !important;
+        background: rgba(24,15,11,.96) !important;
+      }
+      #left-category-list .cat-item-left {
+        min-width: 0 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+      }
+      .main-shell > aside:first-child .panel-heading {
+        margin: 0 !important;
+        padding: 0 1px 2px !important;
+        border: 0 !important;
+      }
+    }
+    @media (max-width: 380px) {
+      .main-shell > aside:first-child { top: 108px !important; }
+      #left-category-list.open { grid-template-columns: 1fr !important; }
+    }
+
     /* Less costly text glow for the remaining desktop snowfall. */
     .snowflake {
       text-shadow: 0 0 4px rgba(219,234,254,.42) !important;
