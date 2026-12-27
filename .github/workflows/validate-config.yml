@@ -90,13 +90,13 @@ jobs:
           const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
 
-          if (!robots.split(/\\r?\\n/).some(line => line.trim() === 'Sitemap: ' + base + 'sitemap.xml')) {
+          if (!robots.split(/\r?\n/).some(line => line.trim() === 'Sitemap: ' + base + 'sitemap.xml')) {
             throw new Error('robots.txt is missing the ShopDrox sitemap URL');
           }
           if (!sitemap.includes('<loc>' + base + '</loc>')) {
             throw new Error('sitemap.xml is missing the ShopDrox homepage URL');
           }
-          if (!/<link\\b(?=[^>]*\\brel=["']canonical["'])(?=[^>]*\\bhref=["']https:\\/\\/umarshov\\.github\\.io\\/SHOPDROX\\/["'])[^>]*>/i.test(html)) {
+          if (!/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/umarshov\.github\.io\/SHOPDROX\/["'])[^>]*>/i.test(html)) {
             throw new Error('index.html is missing the ShopDrox canonical URL');
           }
           console.log('ShopDrox Pages canonical and sitemap paths are valid.');
@@ -107,9 +107,9 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
-          const moduleScript = scripts.find(([, attrs]) => /\\btype=["']module["']/i.test(attrs));
-          const classicScript = scripts.find(([, attrs]) => !/\\btype=["']module["']/i.test(attrs));
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          const moduleScript = scripts.find(([, attrs]) => /\btype=["']module["']/i.test(attrs));
+          const classicScript = scripts.find(([, attrs]) => !/\btype=["']module["']/i.test(attrs));
 
           if (!moduleScript || !classicScript) {
             throw new Error('Expected one module script and one classic inline script in index.html');
