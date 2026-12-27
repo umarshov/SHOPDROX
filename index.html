@@ -5236,6 +5236,7 @@
 
     function syncAdminUiVisibility() {
       const adminOk = isAdminSession();
+      updateShopDroxMusicAdminButton();
       const admBtn = document.getElementById('adm-header-btn');
       const banBtn = document.getElementById('banner-admin-btn');
       const donWrap = document.getElementById('admin-donator-form-wrap');
@@ -8538,13 +8539,111 @@
       renderNewsletterStatus();
     }
 
-    // Startup music/sound is intentionally disabled for a quieter, lighter page.
+    // Original, quiet winter/Christmas instrumental ambience (no vocals or external audio file).
+    let shopdroxWinterAudio = null;
+    let shopdroxWinterTimer = null;
+    let shopdroxWinterEnabled = true;
+    let shopdroxWinterNoteIndex = 0;
+    const SHOPDROX_WINTER_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 987.77];
+
+    function playWinterNote(frequency, startAt, duration, volume, type) {
+      if (!shopdroxWinterAudio || shopdroxWinterAudio.state === 'closed') return;
+      const ctx = shopdroxWinterAudio;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(frequency, startAt);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(type === 'triangle' ? 1500 : 2400, startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(volume, startAt + 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + duration + 0.04);
+    }
+
+    async function startShopDroxWinterMusic() {
+      if (!shopdroxWinterEnabled || shopdroxWinterTimer) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!shopdroxWinterAudio || shopdroxWinterAudio.state === 'closed') shopdroxWinterAudio = new AudioCtx();
+        if (shopdroxWinterAudio.state === 'suspended') await shopdroxWinterAudio.resume();
+        const playPhrase = () => {
+          if (!shopdroxWinterAudio || shopdroxWinterAudio.state !== 'running' || !shopdroxWinterEnabled) return;
+          const now = shopdroxWinterAudio.currentTime + 0.06;
+          const note = SHOPDROX_WINTER_NOTES[shopdroxWinterNoteIndex % SHOPDROX_WINTER_NOTES.length];
+          // Very low-volume bell-like lead and a soft warm chord underneath.
+          playWinterNote(note, now, 1.75, 0.010, 'sine');
+          playWinterNote(note * 2, now + 0.035, 1.05, 0.0028, 'sine');
+          if (shopdroxWinterNoteIndex % 4 === 0) {
+            playWinterNote(note / 2, now, 2.55, 0.0022, 'triangle');
+            playWinterNote(note * 1.25, now + 0.42, 1.65, 0.0014, 'sine');
+          }
+          shopdroxWinterNoteIndex++;
+        };
+        playPhrase();
+        shopdroxWinterTimer = window.setInterval(playPhrase, 2350);
+      } catch (error) {
+        // Browsers may block audio until a visitor interacts with the page.
+      }
+    }
+
+    function stopShopDroxWinterMusic() {
+      if (shopdroxWinterTimer) window.clearInterval(shopdroxWinterTimer);
+      shopdroxWinterTimer = null;
+      if (shopdroxWinterAudio && shopdroxWinterAudio.state === 'running') {
+        shopdroxWinterAudio.suspend().catch(() => {});
+      }
+    }
+
+    function toggleShopDroxWinterMusic() {
+      if (!isAdminSession()) return;
+      shopdroxWinterEnabled = !shopdroxWinterEnabled;
+      if (shopdroxWinterEnabled) startShopDroxWinterMusic();
+      else stopShopDroxWinterMusic();
+      updateShopDroxMusicAdminButton();
+    }
+
+    function updateShopDroxMusicAdminButton() {
+      const btn = document.getElementById('shopdrox-winter-music-admin');
+      if (!btn) return;
+      const admin = isAdminSession();
+      btn.style.display = admin ? 'inline-flex' : 'none';
+      btn.textContent = shopdroxWinterEnabled ? '♫ Музыка: ВКЛ' : '♫ Музыка: ВЫКЛ';
+      btn.setAttribute('aria-label', shopdroxWinterEnabled ? 'Выключить зимнюю музыку' : 'Включить зимнюю музыку');
+    }
+
+    function initShopDroxWinterMusic() {
+      if (!document.getElementById('shopdrox-winter-music-admin')) {
+        const btn = document.createElement('button');
+        btn.id = 'shopdrox-winter-music-admin';
+        btn.type = 'button';
+        btn.style.cssText = 'display:none;position:fixed;right:16px;bottom:18px;z-index:9998;border:1px solid rgba(216,180,254,.45);border-radius:999px;padding:9px 13px;background:rgba(31,18,54,.92);color:#f5eaff;font:600 12px system-ui;box-shadow:0 5px 22px rgba(0,0,0,.28);cursor:pointer;backdrop-filter:blur(10px)';
+        btn.addEventListener('click', toggleShopDroxWinterMusic);
+        document.body.appendChild(btn);
+      }
+      updateShopDroxMusicAdminButton();
+      const beginAfterGesture = () => {
+        if (shopdroxWinterEnabled) startShopDroxWinterMusic();
+      };
+      ['pointerdown', 'keydown', 'touchstart'].forEach(eventName => {
+        document.addEventListener(eventName, beginAfterGesture, { once: true, passive: true });
+      });
+    }
+
     function hideSplashScreen() {
       const sp = document.getElementById('splash-screen');
       if (!sp) return;
       sp.classList.add('hide');
       setTimeout(() => { if (sp && sp.parentNode) sp.remove(); }, 450);
     }
+
+    initShopDroxWinterMusic();
 
     function initSnowEffect() {
       const layer = document.getElementById('snow-layer');
