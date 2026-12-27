@@ -3056,7 +3056,7 @@
               <div><label class="label-dark" for="acc-flt-price-max">Цена до (TJS)</label><input id="acc-flt-price-max" class="input-dark" type="number" min="0" placeholder="Максимум" oninput="renderAccountsList()"></div>
             </div>
             <div class="form-row-2">
-              <div><label class="label-dark" for="acc-flt-game-sel-1">Категория / Premium</label><select id="acc-flt-game-sel-1" class="input-dark" onchange="renderAccountsList()"><option value="">Все категории</option></select></div>
+              <div><label class="label-dark" for="acc-flt-game-sel-1">Категория / Premium</label><select id="acc-flt-game-sel-1" class="input-dark" onchange="renderAccQuickCategories();renderAccountsList()"><option value="">Все категории</option></select></div>
               <div><label class="label-dark" for="acc-flt-game-sel-2">Предметы / коллекция</label><select id="acc-flt-game-sel-2" class="input-dark" onchange="renderAccountsList()"><option value="">Все предметы</option></select></div>
             </div>
             <div class="form-row-2">
@@ -6682,16 +6682,28 @@
     function renderAccQuickCategories() {
       const bar = document.getElementById('acc-quick-category-tabs');
       if (!bar) return;
+      bar.innerHTML = '';
       if (selectedAccGameFilter === 'ALL') {
-        bar.innerHTML = '<span class="sdx-community-subtitle">Выберите игру, чтобы увидеть её категории аккаунтов.</span>';
+        const hint = document.createElement('span');
+        hint.className = 'sdx-community-subtitle';
+        hint.textContent = 'Выберите игру, чтобы увидеть её категории аккаунтов.';
+        bar.appendChild(hint);
         return;
       }
       const spec = getAccountSpecForGame(selectedAccGameFilter);
       const choices = (spec.sel1Options || []).filter(v => !String(v).startsWith('Все') && !String(v).startsWith('Выберите'));
       const select = document.getElementById('acc-flt-game-sel-1');
       const current = select ? select.value : '';
-      bar.innerHTML = '<button type="button" class="tab-btn ' + (!current ? 'active' : '') + '" onclick="setAccQuickCategory(\'\')">Все категории</button>' +
-        choices.map(v => '<button type="button" class="tab-btn ' + (current === v ? 'active' : '') + '" onclick="setAccQuickCategory(\'' + escapeHtml(v).replace(/'/g, '&#39;') + '\')">' + escapeHtml(v) + '</button>').join('');
+      const addChip = (value, label) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tab-btn' + (current === value ? ' active' : '');
+        button.textContent = label;
+        button.addEventListener('click', () => setAccQuickCategory(value));
+        bar.appendChild(button);
+      };
+      addChip('', 'Все категории');
+      choices.forEach(value => addChip(value, value));
     }
 
     function setAccQuickCategory(value) {
