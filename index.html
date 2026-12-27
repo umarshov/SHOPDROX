@@ -2640,6 +2640,35 @@
       .sdx-accounts-market .tabs-bar { gap: 6px; }
       .sdx-accounts-market .tab-btn { padding: .38rem .58rem; font-size: .72rem; }
     }
+
+    /* Full-screen ShopDrox administrator workspace */
+    #admin-modal { padding: 12px; align-items: stretch; }
+    #admin-modal .modal-card {
+      width: min(1180px, 100%);
+      max-width: 1180px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      border: 1px solid rgba(232,189,79,.5);
+      background: linear-gradient(160deg, rgba(12,12,12,.99), rgba(28,8,8,.98));
+      box-shadow: 0 22px 80px rgba(0,0,0,.78), 0 0 28px rgba(232,189,79,.12);
+    }
+    .admin-dashboard-subtitle { color: #d8c99f; font-size: .82rem; margin: 0 0 12px; line-height: 1.45; }
+    .admin-dashboard-nav { display:flex; flex-wrap:wrap; gap:7px; margin: 10px 0 14px; }
+    .admin-dashboard-nav button { border-color:rgba(232,189,79,.38); color:#f6e6b8; }
+    #admin-modal .admin-panel-box { background:rgba(8,8,8,.88); border:1px solid rgba(232,189,79,.32); }
+    .admin-catalog-game { border:1px solid rgba(232,189,79,.24); border-radius:10px; padding:9px 11px; margin-top:8px; background:rgba(20,12,8,.7); }
+    .admin-catalog-game summary { cursor:pointer; display:flex; justify-content:space-between; gap:8px; color:#f6e6b8; }
+    .admin-catalog-game summary span { color:#c8a85c; font-size:.76rem; }
+    .admin-catalog-game-edit { padding-top:10px; display:grid; gap:7px; }
+    .admin-catalog-actions { display:flex; flex-wrap:wrap; gap:7px; margin:4px 0 10px; }
+    .admin-catalog-items { display:grid; gap:7px; }
+    .admin-catalog-item { display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,.35fr) auto auto; gap:6px; align-items:center; padding:7px; border:1px solid rgba(232,189,79,.16); border-radius:8px; }
+    @media(max-width:700px) {
+      #admin-modal { padding:0; }
+      #admin-modal .modal-card { width:100%; max-width:none; max-height:100vh; min-height:100vh; border-radius:0; padding:18px 12px; }
+      .admin-catalog-item { grid-template-columns:1fr 1fr; }
+      .admin-catalog-item button { width:100%; }
+    }
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -3689,9 +3718,27 @@
   <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
     <div class="modal-card">
       <button type="button" class="modal-x" onclick="closeAdminSiteModal()" aria-label="Закрыть панель администратора">&times;</button>
-      <h2 id="admin-modal-title" style="margin-bottom:0.85rem;">Панель администратора</h2>
+      <h2 id="admin-modal-title" style="margin-bottom:0.35rem;">Панель администратора ShopDrox</h2>
+      <div class="admin-dashboard-subtitle">Управление сайтом доступно только подтверждённому администратору.</div>
+      <div class="admin-dashboard-nav">
+        <button type="button" class="btn-ghost" onclick="document.getElementById('admin-catalog-section').scrollIntoView({behavior:'smooth'})">Каталог и товары</button>
+        <button type="button" class="btn-ghost" onclick="document.getElementById('admin-ads-section').scrollIntoView({behavior:'smooth'})">Реклама</button>
+        <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ACCOUNTS')">Аккаунты</button>
+        <button type="button" class="btn-ghost" onclick="openAdminManagedSection('TOURNAMENTS')">Турниры</button>
+        <button type="button" class="btn-ghost" onclick="openAdminManagedSection('REVIEWS')">Отзывы</button>
+        <button type="button" class="btn-ghost" onclick="openAdminManagedSection('DONATORS')">Топ донатеров</button>
+        <button type="button" class="btn-ghost" onclick="openAdminManagedSection('REFERRALS')">Рефералы</button>
+        <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ORDERS')">Заказы</button>
+      </div>
 
-      <div class="admin-panel-box">
+      <section id="admin-catalog-section" class="admin-panel-box">
+        <div style="font-weight:900;margin-bottom:8px;">🕹 Каталог игр и товаров</div>
+        <div class="admin-dashboard-subtitle">Можно менять названия, обложки и цены, добавлять и удалять товары или игру.</div>
+        <div id="admin-catalog-manager"></div>
+      </section>
+
+      <section class="admin-panel-box" id="admin-ads-section">
+        <div style="font-weight:800; margin-bottom:8px;">📢 Реклама и баннеры</div>
         <div style="font-weight:800; margin-bottom:8px;">🧹 Сброс истории чата, пополнений, покупок и баланса у всех</div>
         <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
           Сбрасывает историю онлайн-чатов, историю пополнений и покупок, топ донатеров, отзывы и обнуляет баланс у всех пользователей в реальном времени.
@@ -3752,6 +3799,17 @@
       </form>
 
       <div id="admin-ads-list"></div>
+      </section>
+
+      <section class="admin-panel-box">
+        <div style="font-weight:800;margin-bottom:8px;">🧭 Другие разделы управления</div>
+        <div class="admin-dashboard-nav">
+          <button type="button" class="btn-ghost" onclick="openAdminManagedSection('MAIN')">Главная</button>
+          <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ACCOUNTS')">Продажа аккаунтов</button>
+          <button type="button" class="btn-ghost" onclick="openAdminManagedSection('COMMUNITY')">Сообщество</button>
+          <button type="button" class="btn-ghost" onclick="openAdminManagedSection('WALLET')">Пополнение</button>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -4554,6 +4612,7 @@
     /* Полный сброс истории чата, пополнений, покупок, донатеров, отзывов и баланса у всех */
     function resetReviewsWalletOrdersAll() {
       if (!isAdminSession()) return;
+      if (!confirm('ВНИМАНИЕ! Удалить историю чата, отзывы, покупки, пополнения, топ донатеров и обнулить баланс ВСЕХ пользователей? Это действие нельзя отменить.')) return;
       state.resetEpoch = Date.now();
       state.reviews = [];
       state.deletedReviewIds = [];
@@ -8373,13 +8432,109 @@
       if (!isAdminSession()) return;
       populateGameSelects();
       renderAdminAdsList();
+      renderAdminCatalogManager();
       const m = document.getElementById('admin-modal');
-      if (m) m.classList.add('open');
+      if (m) {
+        m.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
     }
 
     function closeAdminSiteModal() {
       const m = document.getElementById('admin-modal');
       if (m) m.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function openAdminManagedSection(section) {
+      if (!isAdminSession()) return;
+      closeAdminSiteModal();
+      switchTopSection(section);
+    }
+
+    function saveAdminGameDetails(gameId) {
+      if (!isAdminSession()) return;
+      const game = asArray(state.games).find(g => String(g.id) === String(gameId));
+      if (!game) return;
+      const name = document.getElementById('adm-game-name-' + gameId)?.value.trim();
+      const cover = document.getElementById('adm-game-cover-' + gameId)?.value.trim();
+      if (!name) { alert('Название игры не может быть пустым.'); return; }
+      if (cover && !/^https:\/\//i.test(cover)) { alert('Для обложки укажите ссылку HTTPS.'); return; }
+      game.name = name;
+      if (cover) game.img = cover;
+      game.customCover = cover || game.customCover || '';
+      saveState();
+      renderAdminCatalogManager();
+      renderAll();
+    }
+
+    function saveAdminItemDetails(gameId, itemId) {
+      if (!isAdminSession()) return;
+      const game = asArray(state.games).find(g => String(g.id) === String(gameId));
+      const item = game && asArray(game.items).find(x => String(x.id) === String(itemId));
+      if (!item) return;
+      const name = document.getElementById('adm-item-name-' + itemId)?.value.trim();
+      const price = document.getElementById('adm-item-price-' + itemId)?.value.trim();
+      if (!name || !price) { alert('Заполните название и цену товара.'); return; }
+      item.name = name;
+      item.price = price;
+      saveState();
+      renderAdminCatalogManager();
+      if (currentGamePageId === gameId) renderGamePage();
+    }
+
+    function deleteAdminCatalogItem(gameId, itemId) {
+      if (!isAdminSession()) return;
+      const game = asArray(state.games).find(g => String(g.id) === String(gameId));
+      if (!game) return;
+      const item = asArray(game.items).find(x => String(x.id) === String(itemId));
+      if (!item || !confirm('Удалить товар «' + String(item.name || 'Без названия') + '»?')) return;
+      game.items = asArray(game.items).filter(x => String(x.id) !== String(itemId));
+      saveState();
+      renderAdminCatalogManager();
+      if (currentGamePageId === gameId) renderGamePage();
+    }
+
+    function deleteAdminCatalogGame(gameId) {
+      if (!isAdminSession()) return;
+      const game = asArray(state.games).find(g => String(g.id) === String(gameId));
+      if (!game || !confirm('Удалить игру «' + String(game.name || '') + '» вместе со всем её каталогом? Это действие нельзя отменить.')) return;
+      state.games = asArray(state.games).filter(g => String(g.id) !== String(gameId));
+      if (currentGamePageId === gameId) currentGamePageId = null;
+      saveState();
+      populateGameSelects();
+      renderAdminCatalogManager();
+      renderAll();
+    }
+
+    function renderAdminCatalogManager() {
+      const box = document.getElementById('admin-catalog-manager');
+      if (!box) return;
+      if (!isAdminSession()) { box.innerHTML = ''; return; }
+      box.innerHTML = asArray(state.games).map(game => {
+        const items = asArray(game.items).map(item => `
+          <div class="admin-catalog-item">
+            <input class="input-dark" id="adm-item-name-${escapeHtml(item.id)}" value="${escapeHtml(item.name || '')}" aria-label="Название товара">
+            <input class="input-dark" id="adm-item-price-${escapeHtml(item.id)}" value="${escapeHtml(item.price || '')}" aria-label="Цена товара">
+            <button type="button" class="btn-ghost" onclick="saveAdminItemDetails('${escapeHtml(game.id)}','${escapeHtml(item.id)}')">Сохранить</button>
+            <button type="button" class="btn-red" onclick="deleteAdminCatalogItem('${escapeHtml(game.id)}','${escapeHtml(item.id)}')">Удалить</button>
+          </div>`).join('');
+        return `
+          <details class="admin-catalog-game">
+            <summary><strong>${escapeHtml(game.name)}</strong> <span>${asArray(game.items).length} товаров</span></summary>
+            <div class="admin-catalog-game-edit">
+              <label class="label-dark">Название игры</label>
+              <input class="input-dark" id="adm-game-name-${escapeHtml(game.id)}" value="${escapeHtml(game.name || '')}">
+              <label class="label-dark">Ссылка на обложку</label>
+              <input class="input-dark" id="adm-game-cover-${escapeHtml(game.id)}" value="${escapeHtml(game.img || '')}">
+              <div class="admin-catalog-actions">
+                <button type="button" class="btn-red" onclick="saveAdminGameDetails('${escapeHtml(game.id)}')">Сохранить игру</button>
+                <button type="button" class="btn-ghost" onclick="deleteAdminCatalogGame('${escapeHtml(game.id)}')">Удалить игру</button>
+              </div>
+              <div class="admin-catalog-items">${items || '<div class="empty-msg">Товаров пока нет.</div>'}</div>
+            </div>
+          </details>`;
+      }).join('') || '<div class="empty-msg">Каталог пуст.</div>';
     }
 
     function addAdminItemFromPanel(e) {
