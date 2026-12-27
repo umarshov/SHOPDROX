@@ -7795,6 +7795,34 @@
         filter: blur(0) brightness(1);
       }
     }
+
+    /* Force a fresh, visible letter-assembly animation whenever the page opens. */
+    .splash-title.shopdrox-intro > span,
+    .brand-name.shopdrox-intro > span {
+      animation-name: shopDroxIntroReplay !important;
+      animation-duration: 1.35s !important;
+      animation-timing-function: cubic-bezier(.16,.84,.24,1.18) !important;
+      animation-fill-mode: both !important;
+    }
+    @keyframes shopDroxIntroReplay {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--letter-x), var(--letter-y), 0) rotate(var(--letter-r)) scale(.12);
+        filter: blur(12px) brightness(2.5);
+      }
+      72% {
+        opacity: 1;
+        filter: blur(0) brightness(1.6);
+      }
+      86% {
+        transform: translate3d(0,0,0) rotate(0) scale(1.13);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0,0,0) rotate(0) scale(1);
+        filter: blur(0) brightness(1);
+      }
+    }
     @media (max-width: 767px) {
       .splash-title { font-size: clamp(2rem, 11vw, 3rem) !important; letter-spacing: 1px !important; }
       .splash-title span:nth-child(odd) { --letter-x: -70px; --letter-y: -88px; }
@@ -9277,6 +9305,12 @@
 
 
     document.addEventListener('DOMContentLoaded', () => {
+      // Restart the ShopDrox intro after the page DOM is ready so it plays on every visit/refresh.
+      document.querySelectorAll('.splash-title, .brand-name').forEach((wordmark) => {
+        wordmark.classList.remove('shopdrox-intro');
+        void wordmark.offsetWidth;
+        wordmark.classList.add('shopdrox-intro');
+      });
       initKeyboardAccessibility();
       initUiClickSounds();
       loadFromFirebase();
