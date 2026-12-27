@@ -3204,8 +3204,6 @@
             <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
           </div>
           <div class="tabs-bar" id="acc-game-category-tabs" style="margin-top:12px;flex-wrap:wrap;"></div>
-          <div class="tabs-bar sdx-acc-ff-categories" id="acc-quick-category-tabs" style="margin-top:10px;flex-wrap:wrap;"></div>
-          <div class="cards-grid-2 sdx-acc-listings" id="accounts-list"></div>
         </section>
       </div>
 
@@ -5341,7 +5339,7 @@
       if (wBtn) wBtn.classList.toggle('active', sec === 'WALLET');
       if (sec === 'GAME') renderGamePage();
       if (sec === 'WALLET') renderWalletPage();
-      if (sec === 'ACCOUNTS') { renderAccGameFilterTabs(); syncAccFormByGame(); syncAccFilterSelectsByGame(); renderAccountsList(); }
+      if (sec === 'ACCOUNTS') { renderAccGameFilterTabs(); }
       if (sec === 'COMMUNITY') { renderCommunityProfile(); renderCommunityGallery(); }
       if (sec === 'REVIEWS') renderReviewsList();
       if (sec === 'DONATORS') renderDonatorsList();
@@ -6835,14 +6833,6 @@
       selectedAccGameFilter = id;
       selectedAccQuickCategory = '';
       renderAccGameFilterTabs();
-      syncAccFilterSelectsByGame();
-      renderAccQuickCategories();
-      if (state.googleUser && state.googleUser.email) {
-        const accGameSel = document.getElementById('acc-game');
-        if (accGameSel && id !== 'ALL') accGameSel.value = id;
-        syncAccFormByGame();
-      }
-      renderAccountsList();
     }
 
     function addAccountListing(e) {
