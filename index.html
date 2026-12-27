@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://umarshov.github.io/SHOPDROX/">
   <meta property="og:title" content="ShopDrox">
   <meta property="og:description" content="Магазин игровых товаров и аккаунтов ShopDrox.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23050505%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%23d4af37%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia,serif%22%20font-size%3D%2229%22%20font-weight%3D%22bold%22%20fill%3D%22%23e8bd4f%22%3ESD%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22o%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%23ffe0a3%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23ff8a1f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c2410c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2262%22 height=%2262%22 rx=%2215%22 fill=%22%23090909%22 stroke=%22url(%23o)%22 stroke-width=%222.5%22/%3E%3Ctext x=%2232%22 y=%2243%22 text-anchor=%22middle%22 font-family=%22Arial,sans-serif%22 font-size=%2228%22 font-weight=%22900%22 letter-spacing=%22-2%22 fill=%22url(%23o)%22%3ESD%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -5067,7 +5067,7 @@
     }
 
     const STATIC_ICONS = {
-      crown: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shopDroxGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1a6"/><stop offset=".48" stop-color="#e8bd4f"/><stop offset="1" stop-color="#9b6714"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="14" fill="#080706" stroke="url(#shopDroxGold)" stroke-width="2"/><rect x="5" y="5" width="54" height="54" rx="10" fill="none" stroke="#d4af37" stroke-opacity=".28"/><text x="32" y="42" text-anchor="middle" font-family="Georgia,serif" font-size="27" font-weight="bold" letter-spacing="-2" fill="url(#shopDroxGold)">SD</text></svg>',
+      crown: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shopDroxOrange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a3"/><stop offset=".48" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c2410c"/></linearGradient><filter id="sdGlow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#090909" stroke="url(#shopDroxOrange)" stroke-width="2.5"/><rect x="5" y="5" width="54" height="54" rx="11" fill="none" stroke="#ff9a36" stroke-opacity=".32"/><path d="M10 13h44" stroke="#ff9a36" stroke-opacity=".35" stroke-width="1"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="-2.5" fill="url(#shopDroxOrange)" filter="url(#sdGlow)">SD</text></svg>',
       home: '<svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10l-9-7z"/></svg>',
       star: '<svg viewBox="0 0 24 24"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>',
       bag: '<svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 1 1 12 0v1h3v15H3V7h3zm2 0h8V6a4 4 0 0 0-8 0v1z"/></svg>',
@@ -7431,6 +7431,28 @@
       height: 100% !important;
       fill: none;
     }
+
+  
+    /* Updated ShopDrox SD emblem: black base with vivid orange metallic finish. */
+    .brand-crown {
+      width: 36px !important;
+      height: 36px !important;
+      flex: 0 0 36px !important;
+      padding: 0 !important;
+      border-radius: 11px !important;
+      background: #090909 !important;
+      border: 1px solid rgba(255, 138, 31, .88) !important;
+      box-shadow: 0 0 12px rgba(255, 138, 31, .30), inset 0 0 10px rgba(255, 138, 31, .08) !important;
+      overflow: hidden;
+    }
+    .brand-crown svg { width: 100%; height: 100%; display: block; }
+    .splash-ring {
+      border-top-color: #ffb15c !important;
+      border-right-color: #ff8a1f !important;
+      border-bottom-color: #c2410c !important;
+      box-shadow: 0 0 26px rgba(255, 138, 31, .34) !important;
+    }
+    .splash-title span, .brand-name span { color: #ff8a1f !important; }
 
   </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
       win.document.close();
