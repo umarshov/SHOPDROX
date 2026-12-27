@@ -2619,6 +2619,27 @@
       box-shadow: 0 0 7px 2px rgba(255,239,190,.95), 0 0 18px 5px rgba(212,175,55,.55) !important;
     }
 
+
+    .sdx-accounts-market { min-width: 0; }
+    .sdx-acc-ff-categories { padding-top: 2px; }
+    .sdx-acc-listings { margin-top: 14px; }
+    .sdx-acc-listings:empty { display: none; }
+    .sdx-accounts-market .tab-btn {
+      border-color: rgba(232, 189, 79, .34);
+      background: rgba(12, 12, 12, .92);
+      color: #f4e6bd;
+    }
+    .sdx-accounts-market .tab-btn.active,
+    .sdx-accounts-market .tab-btn:hover {
+      border-color: #e8bd4f;
+      background: linear-gradient(135deg, rgba(232,189,79,.22), rgba(145,20,20,.42));
+      color: #fff0b8;
+      box-shadow: 0 0 12px rgba(232,189,79,.16);
+    }
+    @media (max-width: 640px) {
+      .sdx-accounts-market .tabs-bar { gap: 6px; }
+      .sdx-accounts-market .tab-btn { padding: .38rem .58rem; font-size: .72rem; }
+    }
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -3148,15 +3169,14 @@
       </div>
 
       <div class="sub-view" id="view-ACCOUNTS">
-        <section class="section-box">
+        <section class="section-box sdx-accounts-market">
           <div class="section-top">
-            <div>
-              <div class="section-heading">Продажа аккаунтов</div>
-              <div class="sdx-community-subtitle">Выберите игру. Остальные разделы добавим постепенно.</div>
-            </div>
+            <div class="section-heading">Продажа аккаунтов</div>
             <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
           </div>
           <div class="tabs-bar" id="acc-game-category-tabs" style="margin-top:12px;flex-wrap:wrap;"></div>
+          <div class="tabs-bar sdx-acc-ff-categories" id="acc-quick-category-tabs" style="margin-top:10px;flex-wrap:wrap;"></div>
+          <div class="cards-grid-2 sdx-acc-listings" id="accounts-list"></div>
         </section>
       </div>
 
@@ -4291,7 +4311,8 @@
     let sdxOnlineHeartbeat = null;
     let selectedGameId = 'ALL';
     let activeMainGameCat = 'Все игры';
-    let selectedAccGameFilter = 'ALL';
+    let selectedAccGameFilter = 'ff';
+    let selectedAccQuickCategory = '';
     let selectedAccBindFilter = '';
     let selectedDonGameFilter = 'ALL';
     let activeReferralPeriod = 'all';
@@ -6718,38 +6739,37 @@
       const bar = document.getElementById('acc-quick-category-tabs');
       if (!bar) return;
       bar.innerHTML = '';
-      if (selectedAccGameFilter === 'ALL') {
-        const hint = document.createElement('span');
-        hint.className = 'sdx-community-subtitle';
-        hint.textContent = 'Выберите игру, чтобы увидеть её категории аккаунтов.';
-        bar.appendChild(hint);
-        return;
-      }
-      const spec = getAccountSpecForGame(selectedAccGameFilter);
-      const choices = (spec.sel1Options || []).filter(v => !String(v).startsWith('Все') && !String(v).startsWith('Выберите'));
-      const select = document.getElementById('acc-flt-game-sel-1');
-      const current = select ? select.value : '';
+      if (selectedAccGameFilter !== 'ff') return;
+      const choices = [
+        ['level', 'Уровень'],
+        ['prime', 'Prime'],
+        ['evo', 'Evo'],
+        ['fists', 'Кулаки'],
+        ['torso', 'Торсы'],
+        ['angel', 'Штаны ангела'],
+        ['age', 'Возраст']
+      ];
       const addChip = (value, label) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'tab-btn' + (current === value ? ' active' : '');
+        button.className = 'tab-btn' + (selectedAccQuickCategory === value ? ' active' : '');
         button.textContent = label;
         button.addEventListener('click', () => setAccQuickCategory(value));
         bar.appendChild(button);
       };
-      addChip('', 'Все категории');
-      choices.forEach(value => addChip(value, value));
+      addChip('', 'Все');
+      choices.forEach(([value, label]) => addChip(value, label));
     }
 
     function setAccQuickCategory(value) {
-      const select = document.getElementById('acc-flt-game-sel-1');
-      if (select) select.value = value || '';
+      selectedAccQuickCategory = selectedAccQuickCategory === value ? '' : value;
       renderAccQuickCategories();
       renderAccountsList();
     }
 
     function setAccGameFilter(id) {
       selectedAccGameFilter = id;
+      selectedAccQuickCategory = '';
       renderAccGameFilterTabs();
       syncAccFilterSelectsByGame();
       renderAccQuickCategories();
@@ -7440,6 +7460,23 @@
         if (!a || delSet.has(String(a.id))) return false;
         if (!isAccountMarketplaceGameAllowed({ id: a.gameId, name: a.gameName })) return false;
         if (selectedAccGameFilter !== 'ALL' && a.gameId !== selectedAccGameFilter) return false;
+        if (selectedAccGameFilter === 'ff' && selectedAccQuickCategory) {
+          const meta = [
+            a.level, a.rank, a.prime, a.extra1, a.extra2, a.desc, a.descRu,
+            a.shortDescRu, a.shortDescEn, a.mythics, a.weapons, a.killchat,
+            a.cars, ...(Array.isArray(a.filterTags) ? a.filterTags : [])
+          ].join(' ').toLowerCase();
+          const checks = {
+            level: /уровень|lvl|level/i,
+            prime: /prime|прайм/i,
+            evo: /evo|эво|эволюц/i,
+            fists: /кулак|кулаки|fist/i,
+            torso: /торс|торсов|скин/i,
+            angel: /ангел|angel/i,
+            age: /лет|год|года|возраст/i
+          };
+          if (checks[selectedAccQuickCategory] && !checks[selectedAccQuickCategory].test(meta)) return false;
+        }
         const priceN = parsePriceNumber(a.price);
         if (Number.isFinite(pMin) && priceN < pMin) return false;
         if (Number.isFinite(pMax) && priceN > pMax) return false;
@@ -7472,7 +7509,7 @@
       });
 
       if (!list.length) {
-        box.innerHTML = '<div class="empty-msg">Подходящих аккаунтов не найдено. Измените фильтры или поисковый запрос.</div>';
+        box.innerHTML = '';
         return;
       }
 
