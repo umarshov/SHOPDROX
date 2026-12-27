@@ -2942,7 +2942,7 @@
       <button type="button" class="brand-logo" onclick="switchTopSection('MAIN')">
         <span class="brand-crown" id="hdr-crown"></span>
         <span>
-          <span class="brand-name">ShopDrox</span><br>
+          <span class="brand-name" aria-label="ShopDrox"><span aria-hidden="true">S</span><span aria-hidden="true">h</span><span aria-hidden="true">o</span><span aria-hidden="true">p</span><span aria-hidden="true">D</span><span aria-hidden="true">r</span><span aria-hidden="true">o</span><span aria-hidden="true">x</span></span><br>
           
         </span>
       </button>
@@ -7362,6 +7362,65 @@
       border-radius: inherit;
     }
     .brand-sub { display: none !important; }
+
+  
+    /* ShopDrox wordmark: orange letters assemble in sequence on every page load. */
+    .brand-name {
+      display: inline-flex !important;
+      align-items: baseline;
+      gap: 0;
+      color: #ff8a1f !important;
+      background: linear-gradient(180deg, #ffd08a 0%, #ff9b35 42%, #f05a16 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 7px rgba(255,126,24,.34));
+      white-space: nowrap;
+    }
+    .brand-name > span {
+      display: inline-block;
+      color: #ff8a1f;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translate3d(var(--brand-x, 0), var(--brand-y, -42px), 0) rotate(var(--brand-rotate, 12deg)) scale(.72);
+      filter: blur(5px);
+      animation: shopDroxLetterAssemble 760ms cubic-bezier(.16,1.35,.35,1) forwards;
+      animation-delay: calc(var(--brand-index, 0) * 95ms + 120ms);
+      will-change: transform, opacity, filter;
+    }
+    .brand-name > span:nth-child(1) { --brand-index: 0; --brand-x: -34px; --brand-y: -38px; --brand-rotate: -24deg; }
+    .brand-name > span:nth-child(2) { --brand-index: 1; --brand-x: 26px; --brand-y: 34px; --brand-rotate: 20deg; }
+    .brand-name > span:nth-child(3) { --brand-index: 2; --brand-x: -28px; --brand-y: 42px; --brand-rotate: -18deg; }
+    .brand-name > span:nth-child(4) { --brand-index: 3; --brand-x: 36px; --brand-y: -30px; --brand-rotate: 24deg; }
+    .brand-name > span:nth-child(5) { --brand-index: 4; --brand-x: -24px; --brand-y: -46px; --brand-rotate: -22deg; }
+    .brand-name > span:nth-child(6) { --brand-index: 5; --brand-x: 30px; --brand-y: 38px; --brand-rotate: 18deg; }
+    .brand-name > span:nth-child(7) { --brand-index: 6; --brand-x: -32px; --brand-y: 30px; --brand-rotate: -20deg; }
+    .brand-name > span:nth-child(8) { --brand-index: 7; --brand-x: 34px; --brand-y: -40px; --brand-rotate: 22deg; }
+    @keyframes shopDroxLetterAssemble {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--brand-x), var(--brand-y), 0) rotate(var(--brand-rotate)) scale(.72);
+        filter: blur(5px);
+      }
+      72% {
+        opacity: 1;
+        transform: translate3d(0, -5px, 0) rotate(0deg) scale(1.12);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        filter: drop-shadow(0 0 5px rgba(255,140,40,.4));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .brand-name > span {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
 
   </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
       win.document.close();
