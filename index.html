@@ -3111,6 +3111,7 @@
         <button type="button" class="nav-pill active" data-sec="MAIN" onclick="switchTopSection('MAIN')">
           <span class="ico" id="nav-ico-main"></span> Главная
         </button>
+        <button type="button" class="nav-pill sdx-nav-chat" id="nav-chat-247" onclick="document.getElementById('sdx-bot-launcher')?.click()" aria-label="Открыть чат ShopDrox 24/7">💬 Чат 24/7</button>
         <button type="button" class="nav-pill" data-sec="REVIEWS" onclick="switchTopSection('REVIEWS')">
           <span class="ico" id="nav-ico-rev"></span> Отзывы
         </button>
@@ -10581,7 +10582,8 @@
     #sdx-bot-messages{padding:13px;overflow:auto;display:flex;flex-direction:column;gap:10px}.sdx-bot-msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.sdx-bot-msg.bot{align-self:flex-start;background:#241b3b;border:1px solid rgba(167,139,250,.18)}.sdx-bot-msg.user{align-self:flex-end;background:#5b21b6;color:#fff}
     #sdx-bot-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}#sdx-bot-quick button{border:1px solid #7652b5;background:#211735;color:#e9ddff;border-radius:20px;padding:6px 9px;font-size:11px;cursor:pointer}
     #sdx-bot-form{display:flex;gap:7px;padding:10px;border-top:1px solid rgba(167,139,250,.22)}#sdx-bot-input{min-width:0;flex:1;background:#1d1730;border:1px solid #59427e;border-radius:10px;color:#fff;padding:10px;font-size:13px}#sdx-bot-form button{border:0;border-radius:10px;background:#7c3aed;color:white;padding:0 14px;font-weight:700;cursor:pointer}
-    #sdx-bot-human{margin:0 10px 10px;border:1px solid #7652b5;background:#211735;color:#e9ddff;border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
+    #sdx-bot-human{display:block;margin:0 10px 10px;border:1px solid #7652b5;background:#211735;color:#e9ddff;border-radius:10px;padding:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}#sdx-bot-human:hover{background:#34204f;border-color:#a78bfa}
+    .sdx-nav-chat{border-color:rgba(167,139,250,.7)!important;background:linear-gradient(135deg,rgba(91,33,182,.48),rgba(49,32,95,.9))!important;color:#f5efff!important;box-shadow:0 0 12px rgba(124,58,237,.2)}.sdx-nav-chat:hover{box-shadow:0 0 16px rgba(167,139,250,.45)!important}
     @media(max-width:520px){#sdx-bot-launcher{left:14px;bottom:72px;width:62px;height:62px;min-width:62px;min-height:62px}#sdx-bot-launcher::before{width:23px;height:18px}#sdx-bot-launcher::after{font-size:12px}#sdx-bot-panel{left:10px;bottom:138px;width:calc(100vw - 20px);height:min(560px,calc(100vh - 160px))}}
   
     #support-ticket-form.sdx-support-compose{display:grid;gap:8px;padding:12px;border-radius:16px;background:linear-gradient(145deg,rgba(91,33,182,.16),rgba(15,23,42,.58));border:1px solid rgba(167,139,250,.28)}
@@ -10600,7 +10602,7 @@
     <header class="sdx-bot-head"><div><strong>💬 ShopDrox · Чат 24/7</strong><small>Автоответы доступны круглосуточно</small></div><button id="sdx-bot-close" type="button" aria-label="Закрыть">×</button></header>
     <div id="sdx-bot-messages"></div>
     <div id="sdx-bot-quick"><button type="button" data-question="Как купить донат?">Как купить?</button><button type="button" data-question="Как оплатить заказ?">Оплата</button><button type="button" data-question="Где мой заказ?">Мой заказ</button> </div>
-    <button id="sdx-bot-human" type="button">Написать оператору в чате</button>
+    <a id="sdx-bot-human" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">Написать оператору в чате</a>
     <form id="sdx-bot-form"><input id="sdx-bot-input" maxlength="500" autocomplete="off" placeholder="Напишите свой вопрос..." aria-label="Ваш вопрос"><button type="submit">➤</button></form>
   </section>
   <script id="shopdrox-24h-bot">
@@ -10645,7 +10647,7 @@
     const close=document.getElementById('sdx-bot-close');if(close)close.addEventListener('click',()=>panel.classList.remove('sdx-open'));
     form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';reply(q);});
     document.querySelectorAll('#sdx-bot-quick button').forEach(b=>b.addEventListener('click',()=>reply(b.dataset.question)));
-    const human=document.getElementById('sdx-bot-human');if(human)human.addEventListener('click',()=>{panel.classList.remove('sdx-open');if(typeof window.openSupportCenter==='function')window.openSupportCenter();else window.open('https://t.me/protocol_x7','_blank','noopener,noreferrer');});
+    const human=document.getElementById('sdx-bot-human');if(human)human.addEventListener('click',()=>panel.classList.remove('sdx-open'));
   })();
   </script>
 
