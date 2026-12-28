@@ -4093,7 +4093,29 @@
     provider.setCustomParameters({ prompt: 'select_account' });
 
     window.__FIREBASE_AUTH__ = auth;
-    onAuthStateChanged(auth, () => { if (typeof window.startSdxNotificationListener === 'function') window.startSdxNotificationListener(); });
+    // Refresh this tab once when the signed-in Firebase identity changes (Google or Telegram).
+    // The UID is stored before reloading, so the next initial auth callback cannot create a reload loop.
+    const SDX_AUTH_IDENTITY_KEY = 'shopdrox_auth_identity_v1';
+    onAuthStateChanged(auth, (user) => {
+      if (typeof window.startSdxNotificationListener === 'function') window.startSdxNotificationListener();
+      const nextUid = user && user.uid ? String(user.uid) : '';
+      try {
+        const previousUid = sessionStorage.getItem(SDX_AUTH_IDENTITY_KEY);
+        if (previousUid === null) {
+          sessionStorage.setItem(SDX_AUTH_IDENTITY_KEY, nextUid);
+          return;
+        }
+        if (previousUid !== nextUid) {
+          sessionStorage.setItem(SDX_AUTH_IDENTITY_KEY, nextUid);
+          if (!window.__SDX_AUTH_RELOAD_SCHEDULED__) {
+            window.__SDX_AUTH_RELOAD_SCHEDULED__ = true;
+            window.setTimeout(() => window.location.reload(), 450);
+          }
+        }
+      } catch (error) {
+        console.warn('ShopDrox auth refresh could not be scheduled:', error);
+      }
+    });
     window.__FIREBASE_UPDATE_PROFILE__ = async (displayName) => {
       if (!auth.currentUser) throw new Error('Сначала войдите в аккаунт.');
       await updateProfile(auth.currentUser, { displayName: String(displayName || '').trim().slice(0, 48) });
