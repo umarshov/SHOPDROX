@@ -3954,17 +3954,19 @@
       <h2 id="support-modal-title" style="margin-bottom:6px;">🎧 Поддержка ShopDrox</h2>
       <div id="support-auth-hint" class="admin-dashboard-subtitle">Войдите через подтверждённый Google-аккаунт, чтобы создать обращение и видеть ответы.</div>
       <button type="button" id="support-login-btn" class="btn-red" style="display:none;margin:8px 0;" onclick="closeSupportCenter();openGoogleModal()">Войти через Google</button>
-      <form id="support-ticket-form" onsubmit="createSupportTicket(event)" class="admin-panel-box" style="margin-top:12px;">
-        <label class="label-dark" for="support-category">Тема обращения</label>
-        <select id="support-category" class="input-dark" style="margin-bottom:8px;">
+      <form id="support-ticket-form" onsubmit="createSupportTicket(event)" class="admin-panel-box sdx-support-compose" style="margin-top:12px;">
+        <label class="label-dark" for="support-category">Тема чата</label>
+        <select id="support-category" class="input-dark">
           <option value="Заказ или оплата">Заказ или оплата</option>
           <option value="Проблема с донатом">Проблема с донатом</option>
           <option value="Аккаунт или вход">Аккаунт или вход</option>
           <option value="Другое">Другое</option>
         </select>
-        <label class="label-dark" for="support-ticket-text">Опишите вопрос</label>
-        <textarea id="support-ticket-text" class="input-dark" rows="3" maxlength="1200" required placeholder="Напишите, чем мы можем помочь..."></textarea>
-        <button type="submit" class="btn-red" style="margin-top:8px;">Создать обращение</button>
+        <div class="sdx-support-compose-row">
+          <textarea id="support-ticket-text" class="input-dark" rows="2" maxlength="1200" required placeholder="Напишите сообщение оператору..." aria-label="Сообщение оператору"></textarea>
+          <button type="submit" class="btn-red" aria-label="Отправить сообщение">➤</button>
+        </div>
+        <div class="sdx-support-compose-note">Сообщение отправится в чат поддержки. Не отправляйте пароли и коды.</div>
       </form>
       <div id="support-ticket-thread" class="admin-panel-box" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -10581,13 +10583,24 @@
     #sdx-bot-form{display:flex;gap:7px;padding:10px;border-top:1px solid rgba(167,139,250,.22)}#sdx-bot-input{min-width:0;flex:1;background:#1d1730;border:1px solid #59427e;border-radius:10px;color:#fff;padding:10px;font-size:13px}#sdx-bot-form button{border:0;border-radius:10px;background:#7c3aed;color:white;padding:0 14px;font-weight:700;cursor:pointer}
     #sdx-bot-human{margin:0 10px 10px;border:1px solid #7652b5;background:#211735;color:#e9ddff;border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
     @media(max-width:520px){#sdx-bot-launcher{left:14px;bottom:72px;width:62px;height:62px;min-width:62px;min-height:62px}#sdx-bot-launcher::before{width:23px;height:18px}#sdx-bot-launcher::after{font-size:12px}#sdx-bot-panel{left:10px;bottom:138px;width:calc(100vw - 20px);height:min(560px,calc(100vh - 160px))}}
-  </style>
+  
+    #support-ticket-form.sdx-support-compose{display:grid;gap:8px;padding:12px;border-radius:16px;background:linear-gradient(145deg,rgba(91,33,182,.16),rgba(15,23,42,.58));border:1px solid rgba(167,139,250,.28)}
+    .sdx-support-compose-row{display:flex;align-items:flex-end;gap:8px}
+    .sdx-support-compose-row textarea{flex:1;min-width:0;min-height:48px;max-height:130px;resize:vertical;border-radius:16px;padding:12px}
+    .sdx-support-compose-row button{width:48px;min-width:48px;height:46px;padding:0;border-radius:14px;font-size:19px}
+    .sdx-support-compose-note{font-size:11px;color:var(--text-muted)}
+    #support-ticket-messages{max-height:42vh;overflow-y:auto;padding:12px;border-radius:16px;background:rgba(8,6,18,.55);border:1px solid rgba(167,139,250,.18)}
+    #support-ticket-thread form{display:flex;align-items:flex-end;gap:8px}
+    #support-ticket-thread form textarea{flex:1;min-width:0;min-height:46px;max-height:120px;resize:vertical;border-radius:16px;padding:11px}
+    #support-ticket-thread form button{min-width:48px;min-height:44px;padding:0 12px;border-radius:14px}
+    @media(max-width:520px){#support-modal .modal-card{padding:14px}#support-ticket-messages{max-height:38vh}.sdx-support-compose-row button{min-width:46px;width:46px}}
+</style>
   <button id="sdx-bot-launcher" type="button" aria-label="Открыть чат-помощник ShopDrox, работает 24/7"></button>
   <section id="sdx-bot-panel" aria-label="Автоматическая поддержка ShopDrox" aria-live="polite">
-    <header class="sdx-bot-head"><div><strong>🤖 ShopDrox · Помощник</strong><small>Автоответы 24/7 · бесплатно</small></div><button id="sdx-bot-close" type="button" aria-label="Закрыть">×</button></header>
+    <header class="sdx-bot-head"><div><strong>💬 ShopDrox · Чат 24/7</strong><small>Автоответы доступны круглосуточно</small></div><button id="sdx-bot-close" type="button" aria-label="Закрыть">×</button></header>
     <div id="sdx-bot-messages"></div>
     <div id="sdx-bot-quick"><button type="button" data-question="Как купить донат?">Как купить?</button><button type="button" data-question="Как оплатить заказ?">Оплата</button><button type="button" data-question="Где мой заказ?">Мой заказ</button> </div>
-    <button id="sdx-bot-human" type="button">Связаться с оператором</button>
+    <button id="sdx-bot-human" type="button">Написать оператору в чате</button>
     <form id="sdx-bot-form"><input id="sdx-bot-input" maxlength="500" autocomplete="off" placeholder="Напишите свой вопрос..." aria-label="Ваш вопрос"><button type="submit">➤</button></form>
   </section>
   <script id="shopdrox-24h-bot">
@@ -10632,7 +10645,7 @@
     const close=document.getElementById('sdx-bot-close');if(close)close.addEventListener('click',()=>panel.classList.remove('sdx-open'));
     form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';reply(q);});
     document.querySelectorAll('#sdx-bot-quick button').forEach(b=>b.addEventListener('click',()=>reply(b.dataset.question)));
-    const human=document.getElementById('sdx-bot-human');if(human)human.addEventListener('click',()=>{window.open('https://t.me/protocol_x7','_blank','noopener,noreferrer');});
+    const human=document.getElementById('sdx-bot-human');if(human)human.addEventListener('click',()=>{panel.classList.remove('sdx-open');if(typeof window.openSupportCenter==='function')window.openSupportCenter();else window.open('https://t.me/protocol_x7','_blank','noopener,noreferrer');});
   })();
   </script>
 
