@@ -4202,7 +4202,7 @@
       const safeUid = String(uid || '').trim();
       const safeOrderId = String(orderId || '').trim().replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
       const amount = Number(purchaseAmount);
-      if (!safeUid || !safeOrderId || !Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Проверьте UID, номер заказа и сумму покупки.');
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(safeUid) || !safeOrderId || !Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Проверьте UID, номер заказа и сумму покупки.');
       const bonus = Math.round(amount * 0.01 * 100) / 100;
       if (bonus <= 0) throw new Error('Сумма бонуса слишком мала для начисления.');
       const target = ref(db, 'userBonuses/' + safeUid);
@@ -4211,7 +4211,7 @@
         const history = data.history && typeof data.history === 'object' ? { ...data.history } : {};
         if (history[safeOrderId]) return;
         history[safeOrderId] = { orderId: safeOrderId, purchaseAmount: Math.round(amount * 100) / 100, bonusAmount: bonus, createdAt: Date.now(), adminEmail };
-        const entries = Object.entries(history).sort((a,b) => Number(b[1] && b[1].createdAt || 0) - Number(a[1] && a[1].createdAt || 0)).slice(0,100);
+        const entries = Object.entries(history).sort((a,b) => Number(b[1] && b[1].createdAt || 0) - Number(a[1] && a[1].createdAt || 0));
         return { balance: Math.round(((Number(data.balance) || 0) + bonus) * 100) / 100, history: Object.fromEntries(entries), updatedAt: Date.now() };
       }, { applyLocally: false });
       if (!result.committed) return { credited: false, duplicate: true, bonus };
