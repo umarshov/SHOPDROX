@@ -77,7 +77,7 @@
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
           },
           "avatar": {
-            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 260000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/)"
+            ".validate": "newData.isString() && (newData.val() === '' || (newData.val().length > 20 && newData.val().length <= 260000 && newData.val().matches(/^data:image\\\\/jpeg;base64,[A-Za-z0-9+/=]+$/)))"
           },
           "updatedAt": {
             ".validate": "newData.isNumber() && newData.val() > 0"
