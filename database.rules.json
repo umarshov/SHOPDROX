@@ -290,6 +290,24 @@
           }
         }
       }
+    },
+    "loginHistory": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$eventId": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.hasChildren(['provider','timestamp'])",
+          "provider": {
+            ".validate": "newData.isString() && (newData.val() === 'google' || newData.val() === 'telegram')"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
