@@ -3946,7 +3946,7 @@
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('DONATORS')">Топ донатеров</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('REFERRALS')">Рефералы</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ORDERS')">Заказы</button>
-        <button type="button" class="btn-ghost" onclick="openSupportCenter()">🎧 Обращения покупателей</button>
+        <button type="button" class="btn-ghost" onclick="closeAdminSiteModal();openSupportCenter()">🎧 Обращения покупателей</button>
       </div>
 
       <section class="admin-panel-box" id="admin-analytics-section">
@@ -6049,6 +6049,7 @@
     function renderShopDroxBonus() {
       const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       const data = window.__SHOPDROX_BONUS_DATA__ || { balance: 0, history: {} };
+      if (document.getElementById('view-PROFILE')?.classList.contains('active')) renderProfileDashboard();
       const balanceEl = document.getElementById('sdx-bonus-balance');
       const uidEl = document.getElementById('sdx-bonus-uid');
       const historyEl = document.getElementById('sdx-bonus-history');
