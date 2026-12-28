@@ -66,22 +66,13 @@ jobs:
           if (typeof presenceWrite !== 'string' || presenceWrite.startsWith('!newData.exists()')) {
             throw new Error('Presence rules must not allow unauthenticated deletion of arbitrary sessions');
           }
-          const matches = [];
-          const walk = (value, path = '') => {
-            if (!value || typeof value !== 'object') return;
-            for (const [key, child] of Object.entries(value)) {
-              const nextPath = path ? path + '.' + key : key;
-              if (typeof child === 'string' && child.includes('.matches(')) {
-                matches.push({ path: nextPath, value: child });
-              } else if (child && typeof child === 'object') walk(child, nextPath);
-            }
-          };
-          walk(root);
-          if (matches.some(item => item.value.includes(".matches('") || item.value.includes('.matches("'))) {
-            throw new Error('matches() must receive a regex literal, not a quoted string');
-          }
           if (!root.accountChats || !root.siteState) {
             throw new Error('Expected accountChats and siteState rules');
+          }
+
+          const storageMatches = [...storage.matchAll(/request\.resource\.contentType\.matches\(([^)]+)\)/g)];
+          if (storageMatches.length !== 2 || storageMatches.some(match => !match[1].startsWith("'") && !match[1].startsWith('"'))) {
+            throw new Error('Expected two quoted Storage MIME type regex checks');
           }
           console.log('JSON and required Firebase rule checks passed.');
           NODE
@@ -94,13 +85,13 @@ jobs:
           const robots = fs.readFileSync('robots.txt', 'utf8');
           const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
-          if (!robots.split(/\\r?\\n/).some(line => line.trim() === 'Sitemap: ' + base + 'sitemap.xml')) {
+          if (!robots.split(/\r?\n/).some(line => line.trim() === 'Sitemap: ' + base + 'sitemap.xml')) {
             throw new Error('robots.txt is missing the ShopDrox sitemap URL');
           }
           if (!sitemap.includes('<loc>' + base + '</loc>')) {
             throw new Error('sitemap.xml is missing the ShopDrox homepage URL');
           }
-          if (!/<link\\b(?=[^>]*\\brel=["']canonical["'])(?=[^>]*\\bhref=["']https:\\/\\/umarshov\\.github\\.io\\/SHOPDROX\\/["'])[^>]*>/i.test(html)) {
+          if (!/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/umarshov\.github\.io\/SHOPDROX\/["'])[^>]*>/i.test(html)) {
             throw new Error('index.html is missing the ShopDrox canonical URL');
           }
           console.log('ShopDrox Pages canonical and sitemap paths are valid.');
@@ -111,18 +102,18 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (const [, attrs, source] of scripts) {
-            if (/\\bsrc\\s*=|application\\/(?:ld\\+json|json)/i.test(attrs)) continue;
-            const module = /\\btype=["']module["']/i.test(attrs);
-            if (/\\btype=["'](?!module["']|text\\/javascript["']|application\\/javascript["'])/i.test(attrs)) continue;
+            if (/\bsrc\s*=|application\/(?:ld\+json|json)/i.test(attrs)) continue;
+            if (/\btype\s*=\s*["'](?!module["']|text\/javascript["']|application\/javascript["'])/i.test(attrs)) continue;
+            const module = /\btype\s*=\s*["']module["']/i.test(attrs);
             const file = '/tmp/shopdrox-inline-' + checked + (module ? '.mjs' : '.js');
             fs.writeFileSync(file, source);
             checked++;
           }
           if (!checked) throw new Error('No inline JavaScript blocks were found');
-          fs.writeFileSync('/tmp/shopdrox-inline-count', String(checked));
+          console.log('Found ' + checked + ' inline JavaScript blocks.');
           NODE
           for file in /tmp/shopdrox-inline-*.js /tmp/shopdrox-inline-*.mjs; do
             [ -f "$file" ] && node --check "$file"
