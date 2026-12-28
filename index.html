@@ -3865,6 +3865,53 @@
     </aside>
   </div>
 
+  <section class="sdx-footer" aria-label="Информация о ShopDrox">
+    <div class="sdx-footer-main">
+      <div class="sdx-footer-brand">
+        <a class="sdx-footer-logo" href="#top" aria-label="ShopDrox — наверх">✦ <span>ShopDrox</span></a>
+        <p>ShopDrox — игровое пространство для пополнения любимых игр и поиска игровых товаров. Удобно, понятно и в одном месте.</p>
+        <div class="sdx-footer-socials" aria-label="Социальные сети">
+          <a href="https://instagram.com/shopdrox" target="_blank" rel="noopener noreferrer" aria-label="Instagram ShopDrox">◎ <span>Instagram</span></a>
+          <a href="https://www.tiktok.com/@gamin_drox" target="_blank" rel="noopener noreferrer" aria-label="TikTok ShopDrox">♪ <span>TikTok</span></a>
+        </div>
+      </div>
+      <div class="sdx-footer-column">
+        <h3>ShopDrox</h3>
+        <a href="#view-MAIN" onclick="switchTopSection('MAIN');return false;">Игры и товары</a>
+        <a href="#view-ACCOUNTS" onclick="switchTopSection('ACCOUNTS');return false;">Аккаунты</a>
+        <a href="#view-REVIEWS" onclick="switchTopSection('REVIEWS');return false;">Отзывы</a>
+      </div>
+      <div class="sdx-footer-column">
+        <h3>Информация</h3>
+        <a href="#view-MAIN" onclick="switchTopSection('MAIN');return false;">О магазине</a>
+        <a href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">Поддержка</a>
+        <a href="https://t.me/donatshoptj1" target="_blank" rel="noopener noreferrer">Telegram-канал</a>
+      </div>
+    </div>
+    <div class="sdx-footer-bottom">
+      <span>© 2026 ShopDrox. Все права защищены.</span>
+      <span class="sdx-footer-note">Спасибо, что выбираете ShopDrox</span>
+    </div>
+  </section>
+
+  <style id="shopdrox-footer-style">
+    .sdx-footer{position:relative;z-index:2;width:calc(100% - 2rem);max-width:1600px;margin:1.1rem auto 1.35rem;padding:1.35rem 1.5rem 1rem;border:1px solid rgba(167,139,250,.2);border-radius:18px;background:linear-gradient(135deg,rgba(15,13,25,.97),rgba(20,15,36,.96));box-shadow:0 12px 34px rgba(0,0,0,.22);color:var(--text-muted,#a1a1aa)}
+    .sdx-footer-main{display:grid;grid-template-columns:minmax(220px,1.7fr) repeat(2,minmax(130px,1fr));gap:clamp(20px,4vw,64px);padding-bottom:1.2rem}
+    .sdx-footer-logo{display:inline-flex;align-items:center;gap:9px;color:#f5f3ff;text-decoration:none;font-size:1.2rem;font-weight:850;letter-spacing:.2px}
+    .sdx-footer-logo:first-letter{color:#c4b5fd}
+    .sdx-footer-brand p{max-width:390px;margin:.65rem 0 .9rem;font-size:.86rem;line-height:1.65}
+    .sdx-footer-socials{display:flex;gap:8px;flex-wrap:wrap}
+    .sdx-footer-socials a{display:inline-flex;align-items:center;gap:7px;padding:.5rem .72rem;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(255,255,255,.035);color:#ddd6fe;text-decoration:none;font-size:.8rem;transition:border-color .2s,background .2s,transform .2s}
+    .sdx-footer-socials a:hover{border-color:rgba(196,181,253,.65);background:rgba(124,58,237,.15);transform:translateY(-2px)}
+    .sdx-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:.62rem}
+    .sdx-footer-column h3{margin:.15rem 0 .25rem;color:#f5f3ff;font-size:.9rem}
+    .sdx-footer-column a{color:var(--text-muted,#a1a1aa);font-size:.84rem;text-decoration:none;transition:color .2s}
+    .sdx-footer-column a:hover{color:#c4b5fd}
+    .sdx-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(167,139,250,.16);padding-top:.85rem;font-size:.76rem}
+    .sdx-footer-note{color:#a78bfa}
+    @media(max-width:700px){.sdx-footer{width:calc(100% - 1rem);padding:1.05rem;margin:.8rem auto 1rem}.sdx-footer-main{grid-template-columns:1fr 1fr;gap:1.25rem}.sdx-footer-brand{grid-column:1/-1}.sdx-footer-brand p{max-width:none}.sdx-footer-bottom{align-items:flex-start;flex-direction:column;gap:5px}}
+    @media(prefers-reduced-motion:reduce){.sdx-footer-socials a{transition:none}}
+  </style>
 
   <div class="cookie-banner" id="cookie-banner" role="dialog" aria-modal="true" aria-labelledby="notification-prompt-title">
     <div style="max-width:680px; font-size:0.88rem; color:var(--text-muted); line-height:1.5;">
