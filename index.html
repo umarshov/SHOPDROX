@@ -3067,6 +3067,13 @@
           💳 Пополнение (<span id="hdr-wallet-balance">0 TJS</span>)
         </button>
         <a class="nav-pill cooperation-link" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer" aria-label="Сотрудничество — открыть Telegram">✦ Сотрудничество</a>
+        <div class="sdx-notifications-wrap">
+          <button type="button" class="sdx-notification-bell" id="sdx-notification-bell" onclick="toggleSdxNotifications()" aria-label="Уведомления" aria-expanded="false">🔔<span id="sdx-notification-count" class="sdx-notification-count" hidden>0</span></button>
+          <section class="sdx-notification-panel" id="sdx-notification-panel" aria-label="Уведомления" hidden>
+            <div class="sdx-notification-head"><strong>Уведомления</strong><button type="button" class="btn-ghost" onclick="markAllSdxNotificationsRead()">Прочитать все</button></div>
+            <div id="sdx-notification-list" class="sdx-notification-list"><div class="sdx-notification-empty">Войдите, чтобы видеть уведомления.</div></div>
+          </section>
+        </div>
         <button type="button" class="google-chip" onclick="openGoogleModal()">
           <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля Google" style="display:none;">
           <span class="ico" id="google-ico"></span>
@@ -3079,6 +3086,19 @@
     </div>
   </header>
 
+  <style id="shopdrox-notifications-style">
+    .sdx-notifications-wrap{position:relative;display:flex;align-items:center}
+    .sdx-notification-bell{position:relative;border:1px solid rgba(192,132,252,.35);background:rgba(88,28,135,.28);color:#f5d0fe;border-radius:12px;padding:8px 11px;font-size:1rem;cursor:pointer}
+    .sdx-notification-count{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ef4444;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center;border:2px solid #160d25}
+    .sdx-notification-panel{position:absolute;z-index:10050;right:0;top:calc(100% + 10px);width:min(360px,calc(100vw - 24px));max-height:440px;overflow:hidden;border:1px solid rgba(192,132,252,.35);border-radius:16px;background:#171026;box-shadow:0 18px 55px rgba(0,0,0,.55);color:#f8fafc}
+    .sdx-notification-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid rgba(192,132,252,.18)}
+    .sdx-notification-list{max-height:370px;overflow:auto;padding:7px}
+    .sdx-notification-item{display:flex;gap:9px;padding:10px;border-radius:10px;margin:3px 0;background:rgba(255,255,255,.035);cursor:pointer}
+    .sdx-notification-item.unread{background:rgba(126,34,206,.2);border:1px solid rgba(192,132,252,.22)}
+    .sdx-notification-item strong{display:block;font-size:.82rem}.sdx-notification-item small{display:block;color:#a1a1aa;font-size:.68rem;margin-top:3px}.sdx-notification-item p{font-size:.76rem;color:#d4d4d8;margin:3px 0 0;overflow-wrap:anywhere}
+    .sdx-notification-empty{padding:22px 10px;text-align:center;color:#a1a1aa;font-size:.8rem}
+    @media(max-width:700px){.sdx-notification-panel{position:fixed;top:76px;right:10px;width:calc(100vw - 20px)}.sdx-notification-bell{padding:7px 9px}}
+  </style>
   <div class="main-shell">
     <aside class="side-panel" aria-label="Каталог игр">
       <div>
@@ -4073,6 +4093,7 @@
     provider.setCustomParameters({ prompt: 'select_account' });
 
     window.__FIREBASE_AUTH__ = auth;
+    onAuthStateChanged(auth, () => { if (typeof window.startSdxNotificationListener === 'function') window.startSdxNotificationListener(); });
     window.__FIREBASE_UPDATE_PROFILE__ = async (displayName) => {
       if (!auth.currentUser) throw new Error('Сначала войдите в аккаунт.');
       await updateProfile(auth.currentUser, { displayName: String(displayName || '').trim().slice(0, 48) });
@@ -4096,6 +4117,17 @@
     };
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
+    window.__FIREBASE_NOTIFICATION_SET__ = (uid, id, payload) => set(ref(db, `userNotifications/${uid}/${id}`), payload);
+    window.__FIREBASE_NOTIFICATION_ON_VALUE__ = (cb, onError) => {
+      let stopValue = null;
+      const stopAuth = onAuthStateChanged(auth, (user) => {
+        if (stopValue) { stopValue(); stopValue = null; }
+        if (user && (user.emailVerified === true || user.providerData?.some(p => p.providerId === 'custom'))) {
+          stopValue = onValue(ref(db, `userNotifications/${user.uid}`), cb, onError);
+        }
+      });
+      return () => { stopAuth(); if (stopValue) stopValue(); };
+    };
     // Read community sections separately to avoid subscribing to the full tree.
     window.__FIREBASE_PUBLIC_ON_VALUE__ = (cb, onError) => {
       const branches = ['reviews', 'globalChat', 'galleryProfiles', 'galleryPosts', 'galleryLikes', 'galleryComments', 'accountListings', 'catalog'];
@@ -5223,6 +5255,20 @@
                 });
               });
             }
+            const liveChat = Object.values((val && val.globalChat) || {}).filter(Boolean);
+            const activeUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+            if (activeUser) liveChat.forEach(message => {
+              const messageId = String(message && message.id || '');
+              if (!messageId || sdxChatNotificationSeen.has(messageId)) return;
+              sdxChatNotificationSeen.add(messageId);
+              if (Number(message.createdAt || 0) >= sdxChatNotificationStartedAt && message.ownerUid !== activeUser.uid) {
+                const noticeId = 'chat_' + messageId;
+                const already = sdxUserNotifications.some(n => n && n.id === noticeId);
+                if (!already && typeof window.__FIREBASE_NOTIFICATION_SET__ === 'function') {
+                  window.__FIREBASE_NOTIFICATION_SET__(activeUser.uid, noticeId, { id: noticeId, recipientUid: activeUser.uid, senderUid: message.ownerUid || 'community', type: 'chat_activity', title: 'Новое сообщение в общем чате', body: String(message.sender || 'Участник') + ': ' + String(message.text || '').slice(0,130), createdAt: Number(message.createdAt || Date.now()), read: false, link: 'CHAT' }).catch(error => console.warn('Chat activity notification failed:', error));
+                }
+              }
+            });
             publicCommunitySnapshot = {
               reviews: Object.values((val && val.reviews) || {}).filter(Boolean),
               globalChat: Object.values((val && val.globalChat) || {}).filter(Boolean),
@@ -8687,6 +8733,92 @@
       }).join('');
     }
 
+    let sdxUserNotifications = [];
+    let sdxNotificationStop = null;
+    let sdxChatNotificationStartedAt = Date.now();
+    const sdxChatNotificationSeen = new Set();
+    function sdxNotificationTime(value) {
+      const n = Number(value || 0);
+      return n ? new Date(n).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    }
+    function renderSdxNotifications() {
+      const count = document.getElementById('sdx-notification-count');
+      const list = document.getElementById('sdx-notification-list');
+      const unread = sdxUserNotifications.filter(n => n && n.read !== true).length;
+      if (count) { count.textContent = unread > 99 ? '99+' : String(unread); count.hidden = unread === 0; }
+      if (!list) return;
+      if (!hasFirebaseAuthUser()) { list.innerHTML = '<div class="sdx-notification-empty">Войдите через Google или Telegram, чтобы получать уведомления.</div>'; return; }
+      if (!sdxUserNotifications.length) { list.innerHTML = '<div class="sdx-notification-empty">Пока уведомлений нет.</div>'; return; }
+      list.innerHTML = sdxUserNotifications.slice().sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0)).slice(0,60).map(n => `
+        <article class="sdx-notification-item ${n.read === true ? '' : 'unread'}" onclick="openSdxNotification('${escapeHtml(n.id)}')">
+          <div aria-hidden="true">${n.type === 'gallery_like' ? '❤️' : n.type === 'gallery_comment' ? '💬' : '🗨️'}</div>
+          <div><strong>${escapeHtml(n.title || 'ShopDrox')}</strong><p>${escapeHtml(n.body || '')}</p><small>${escapeHtml(sdxNotificationTime(n.createdAt))}</small></div>
+        </article>`).join('');
+    }
+    function toggleSdxNotifications() {
+      const panel = document.getElementById('sdx-notification-panel');
+      const bell = document.getElementById('sdx-notification-bell');
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      if (bell) bell.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      renderSdxNotifications();
+    }
+    async function setSdxNotificationRead(id) {
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const item = sdxUserNotifications.find(n => n && String(n.id) === String(id));
+      if (!user || !item || item.read === true) return;
+      const updated = { ...item, read: true };
+      try { await window.__FIREBASE_NOTIFICATION_SET__(user.uid, item.id, updated); }
+      catch (error) { console.warn('ShopDrox notification read update failed:', error); }
+    }
+    async function openSdxNotification(id) {
+      const item = sdxUserNotifications.find(n => n && String(n.id) === String(id));
+      await setSdxNotificationRead(id);
+      if (item && item.type === 'gallery_comment') switchTopSection('COMMUNITY');
+      const panel = document.getElementById('sdx-notification-panel');
+      if (panel) panel.hidden = true;
+    }
+    async function markAllSdxNotificationsRead() {
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!user) return;
+      const pending = sdxUserNotifications.filter(n => n && n.read !== true);
+      for (const item of pending) await setSdxNotificationRead(item.id);
+    }
+    async function createSdxNotification(recipientUid, type, title, body, link) {
+      const sender = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!sender || !recipientUid || recipientUid === sender.uid || typeof window.__FIREBASE_NOTIFICATION_SET__ !== 'function') return;
+      const id = 'notice_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+      const payload = { id, recipientUid: String(recipientUid), senderUid: sender.uid, type, title: String(title).slice(0,80), body: String(body).slice(0,180), createdAt: Date.now(), read: false, link: String(link || '').slice(0,120) };
+      try { await window.__FIREBASE_NOTIFICATION_SET__(recipientUid, id, payload); }
+      catch (error) { console.warn('ShopDrox notification could not be saved. Publish latest database rules:', error); }
+    }
+    function startSdxNotificationListener() {
+      if (sdxNotificationStop) { sdxNotificationStop(); sdxNotificationStop = null; }
+      if (typeof window.__FIREBASE_NOTIFICATION_ON_VALUE__ !== 'function') return;
+      sdxNotificationStop = window.__FIREBASE_NOTIFICATION_ON_VALUE__((snap) => {
+        const value = snap && typeof snap.val === 'function' ? snap.val() : {};
+        sdxUserNotifications = Object.values(value || {}).filter(n => n && typeof n === 'object').sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0)).slice(0,100);
+        renderSdxNotifications();
+      }, error => console.warn('ShopDrox notification listener failed:', error));
+    }
+    window.startSdxNotificationListener = startSdxNotificationListener;
+    if (typeof window.__FIREBASE_AUTH__ !== 'undefined') startSdxNotificationListener();
+    document.addEventListener('click', event => {
+      const wrap = document.querySelector('.sdx-notifications-wrap');
+      const panel = document.getElementById('sdx-notification-panel');
+      if (wrap && panel && !wrap.contains(event.target) && !panel.hidden) {
+        panel.hidden = true;
+        document.getElementById('sdx-notification-bell')?.setAttribute('aria-expanded','false');
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        const panel = document.getElementById('sdx-notification-panel');
+        if (panel) panel.hidden = true;
+        document.getElementById('sdx-notification-bell')?.setAttribute('aria-expanded','false');
+      }
+    });
+
     async function toggleCommunityLike(postId) {
       if (!communityRequireLogin()) return;
       const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
@@ -8695,7 +8827,11 @@
       const existing = publicCommunitySnapshot.galleryLikes && publicCommunitySnapshot.galleryLikes[postId] && publicCommunitySnapshot.galleryLikes[postId][key];
       try {
         if (existing) await window.__FIREBASE_PUBLIC_REMOVE__('galleryLikes/' + postId + '/' + key);
-        else await window.__FIREBASE_PUBLIC_SET__('galleryLikes/' + postId + '/' + key, true);
+        else {
+          await window.__FIREBASE_PUBLIC_SET__('galleryLikes/' + postId + '/' + key, true);
+          const post = asArray(publicCommunitySnapshot.galleryPosts).find(item => item && String(item.id) === String(postId));
+          if (post) await createSdxNotification(post.ownerUid, 'gallery_like', 'Новый лайк', communityDisplayName() + ' оценил вашу публикацию.', 'COMMUNITY');
+        }
       } catch (error) {
         console.error('ShopDrox gallery like failed:', error);
         communitySetStatus('Не удалось поставить лайк. Проверьте правила Firebase.', true);
@@ -8719,6 +8855,8 @@
       if (submit) submit.disabled = true;
       try {
         await window.__FIREBASE_PUBLIC_SET__('galleryComments/' + postId + '/' + id, comment);
+        const post = asArray(publicCommunitySnapshot.galleryPosts).find(item => item && String(item.id) === String(postId));
+        if (post) await createSdxNotification(post.ownerUid, 'gallery_comment', 'Новый комментарий', communityDisplayName() + ': ' + value.slice(0, 140), 'COMMUNITY');
         input.value = '';
       } catch (error) {
         console.error('ShopDrox gallery comment failed:', error);
