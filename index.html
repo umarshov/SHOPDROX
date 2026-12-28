@@ -3290,9 +3290,11 @@
 
           <div class="sdx-community-profile">
             <img id="sdx-my-avatar-preview" alt="Моя аватарка" src="" class="sdx-my-avatar">
-            <div class="sdx-community-profile-info">
+            <div class="sdx-community-profile-info" style="min-width:0;flex:1;">
               <strong id="sdx-my-profile-name">Мой профиль</strong>
-              <span id="sdx-my-profile-hint">Войдите через Google, чтобы загрузить аватарку и участвовать.</span>
+              <span id="sdx-my-profile-hint">Войдите через Google или Telegram, чтобы настроить профиль.</span>
+              <input id="sdx-profile-name-input" class="input-dark" type="text" maxlength="48" placeholder="Ваше имя или игровой ник" style="margin-top:8px;max-width:320px;">
+              <button type="button" class="btn-ghost" onclick="saveCommunityProfileName()" style="margin-top:7px;">Сохранить имя</button>
             </div>
             <label class="btn-ghost sdx-upload-label" for="sdx-profile-avatar-file">🖼 Изменить аватарку</label>
             <input id="sdx-profile-avatar-file" type="file" accept="image/*" hidden onchange="handleCommunityAvatarUpload(event)">
@@ -4042,6 +4044,10 @@
     provider.setCustomParameters({ prompt: 'select_account' });
 
     window.__FIREBASE_AUTH__ = auth;
+    window.__FIREBASE_UPDATE_PROFILE__ = async (displayName) => {
+      if (!auth.currentUser) throw new Error('Сначала войдите в аккаунт.');
+      await updateProfile(auth.currentUser, { displayName: String(displayName || '').trim().slice(0, 48) });
+    };
     window.__FIREBASE_DB_REF__ = ref(db, 'siteState');
     window.__FIREBASE_SET_STATE__ = (payload) => set(ref(db, 'siteState'), payload);
     window.__FIREBASE_SET_SUBPATH__ = (subPath, payload) => set(ref(db, `siteState/${subPath}`), payload);
@@ -8398,8 +8404,8 @@
     function handleCommunityAvatarUpload(event) {
       if (!communityRequireLogin()) { event.target.value = ''; return; }
       const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
-      if (!authUser || authUser.emailVerified !== true) {
-        communitySetStatus('Для загрузки аватарки нужен подтверждённый Google-вход.', true);
+      if (!authUser || (authUser.emailVerified !== true && !(state.googleUser && state.googleUser.provider === 'telegram'))) {
+        communitySetStatus('Сначала войдите через Google или Telegram.', true);
         event.target.value = '';
         return;
       }
@@ -8500,7 +8506,47 @@
       const hint = document.getElementById('sdx-my-profile-hint');
       if (img) img.src = profile.avatar || (state.googleUser && state.googleUser.photoURL) || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%233b1b68%22/%3E%3Ctext x=%2250%22 y=%2264%22 text-anchor=%22middle%22 font-size=%2248%22 fill=%22white%22%3E%3F%3C/text%3E%3C/svg%3E';
       if (name) name.textContent = state.googleUser ? communityDisplayName() : 'Мой профиль';
-      if (hint) hint.textContent = state.googleUser ? 'Твоя аватарка будет видна в сообществе.' : 'Войди через Google, чтобы загрузить аватарку и участвовать.';
+      if (hint) hint.textContent = state.googleUser ? 'Имя и аватарка будут видны в сообществе.' : 'Войдите через Google или Telegram, чтобы настроить профиль.';
+      const nameInput = document.getElementById('sdx-profile-name-input');
+      if (nameInput && document.activeElement !== nameInput) nameInput.value = state.googleUser ? communityDisplayName() : '';
+      const controls = document.querySelectorAll('#sdx-profile-name-input, .sdx-community-profile .sdx-upload-label, .sdx-community-profile button');
+      controls.forEach(el => { if ('disabled' in el) el.disabled = !state.googleUser; });
+    }
+
+    async function saveCommunityProfileName() {
+      if (!communityRequireLogin()) return;
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!authUser || (authUser.emailVerified !== true && !(state.googleUser && state.googleUser.provider === 'telegram'))) {
+        communitySetStatus('Сначала войдите через Google или Telegram.', true);
+        return;
+      }
+      const input = document.getElementById('sdx-profile-name-input');
+      const name = String(input && input.value || '').trim().slice(0, 48);
+      if (name.length < 2) {
+        communitySetStatus('Имя должно содержать минимум 2 символа.', true);
+        return;
+      }
+      const uid = String(authUser.uid || '');
+      if (!uid || typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') {
+        communitySetStatus('Firebase ещё загружается. Обновите страницу.', true);
+        return;
+      }
+      const existing = (publicCommunitySnapshot.galleryProfiles || {})[uid] || {};
+      const profile = { ownerUid: uid, name, avatar: String(existing.avatar || ''), updatedAt: Date.now() };
+      try {
+        if (typeof window.__FIREBASE_UPDATE_PROFILE__ === 'function') {
+          await window.__FIREBASE_UPDATE_PROFILE__(name);
+        }
+        await window.__FIREBASE_PUBLIC_SET__('galleryProfiles/' + uid, profile);
+        state.googleUser.name = name;
+        saveState();
+        renderGoogleAuthUi();
+        renderAll();
+        communitySetStatus('Имя профиля обновлено!');
+      } catch (error) {
+        console.error('ShopDrox profile name update failed:', error);
+        communitySetStatus('Не удалось сохранить имя. Проверьте правила Firebase.', true);
+      }
     }
 
     function renderCommunityGallery() {
