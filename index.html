@@ -8531,7 +8531,72 @@
       .splash-title span, .brand-name span { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
     }
 
-  </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}</body></html>`);
+  </style></head><body><h2>Чат по аккаунту: ${escapeHtml(acc ? acc.gameName : '')}</h2>${msgs.map(m => `<div class="msg"><strong>${escapeHtml(m.sender || '')}:</strong> ${escapeHtml(m.text || '')}</div>`).join('')}
+  <style id="shopdrox-mobile-comfort">
+    /* Final phone layout: consistent spacing, readable controls, and no sideways page scroll. */
+    @media (max-width: 767px) {
+      html, body { width:100%; max-width:100%; overflow-x:clip; }
+      body { font-size:15px; }
+      .main-shell { width:100%; padding-left:10px !important; padding-right:10px !important; gap:10px !important; }
+      .main-shell > aside:first-child {
+        position:relative !important; top:auto !important; z-index:2 !important;
+        margin:0 !important; width:100% !important;
+      }
+      .main-shell > .center-col, .main-shell > aside:last-child { width:100% !important; min-width:0 !important; }
+      .section-box, .global-chat-box, .promo-strip-wrap, .ref-screen-wrap {
+        min-width:0 !important; padding:12px !important; border-radius:14px !important;
+      }
+      .section-top { align-items:flex-start; flex-wrap:wrap; }
+      .section-heading { font-size:1.02rem !important; line-height:1.3 !important; }
+      .games-strip, .cards-grid-2, .items-grid, .bottom-feature-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important;
+      }
+      #games-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+      .game-tile, .market-card, .account-card, .review-card, .tourney-card, .item-box {
+        min-width:0 !important; max-width:100%; border-radius:12px !important;
+      }
+      .game-cover, .game-tile img.game-cover {
+        width:100% !important; height:clamp(104px,31vw,145px) !important;
+        object-fit:contain !important;
+      }
+      .game-tile-body { min-width:0; padding:9px 7px !important; }
+      .game-tile-name { font-size:.84rem !important; line-height:1.3 !important; overflow-wrap:anywhere; }
+      .market-card, .account-card, .review-card, .tourney-card, .item-box { padding:10px !important; }
+      .form-row-2, .wallet-pay-grid, .acc-filter-grid { grid-template-columns:minmax(0,1fr) !important; }
+      input:not([type=checkbox]):not([type=radio]), select, textarea {
+        width:100%; max-width:100%; min-width:0; min-height:42px;
+        font-size:16px !important; border-radius:10px;
+      }
+      button, .btn-red, .btn-green, .btn-ghost, .tab-btn, .nav-pill {
+        min-height:40px; max-width:100%; touch-action:manipulation;
+      }
+      .btn-red, .btn-green, .btn-ghost { padding:9px 12px !important; }
+      .tabs-bar, .tab-list, .category-tabs, .acc-game-category-tabs {
+        max-width:100%; overflow-x:auto; flex-wrap:nowrap !important;
+        -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+      }
+      .modal-card, .modal-content, .dialog-box, .admin-modal-content {
+        width:calc(100vw - 16px) !important; max-width:calc(100vw - 16px) !important;
+        max-height:90dvh !important; overflow:auto !important;
+      }
+      .tourney-detail-card { width:calc(100vw - 16px) !important; max-width:calc(100vw - 16px) !important; }
+      .header-right { min-width:0; }
+      .google-chip { min-width:0; }
+      #sdx-bot-launcher { max-width:calc(100vw - 28px); min-height:42px; padding:11px 14px; }
+      #sdx-bot-panel { width:calc(100vw - 20px) !important; max-height:calc(100dvh - 92px) !important; }
+      #sdx-bot-input { min-width:0; }
+      img, video, canvas, iframe { max-width:100%; }
+    }
+    @media (max-width: 390px) {
+      .main-shell { padding-left:8px !important; padding-right:8px !important; }
+      .section-box, .global-chat-box, .promo-strip-wrap, .ref-screen-wrap { padding:10px !important; }
+      .games-strip, .cards-grid-2, .items-grid, .bottom-feature-grid, #games-grid { gap:7px !important; }
+      .game-tile-name { font-size:.78rem !important; }
+      .market-card, .account-card, .review-card, .tourney-card, .item-box { padding:8px !important; }
+    }
+  </style>
+
+</body></html>`);
       win.document.close();
     }
 
