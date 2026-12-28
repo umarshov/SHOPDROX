@@ -3753,10 +3753,18 @@
         <input type="checkbox" id="google-newsletter-chk">
         <span>Согласен получать информационные сообщения (по умолчанию выключено; можно отключить в любой момент).</span>
       </label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:0.8rem;">
-        <button type="button" class="btn-red" onclick="signInWithGoogleAccount()">Войти через Google</button>
-        <button type="button" class="btn-ghost" onclick="logoutGoogleProfile()">Войти / Выйти</button>
-        <button type="button" class="btn-ghost" onclick="requestAccountDataDeletion()">Удалить мои данные</button>
+      <div style="display:grid; gap:10px; margin-top:0.8rem;">
+        <button type="button" class="btn-red" onclick="signInWithGoogleAccount()" style="display:flex; align-items:center; justify-content:center; gap:10px;">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" style="flex:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.91 46.98 24.55z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Войти через Google
+        </button>
+        <div style="display:flex; justify-content:center; padding:4px 0;">
+          <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="ShopDroxAuthBot" data-size="large" data-userpic="false" data-onauth="onTelegramAuth(user)" data-request-access="write"></script>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" onclick="logoutGoogleProfile()">Выйти</button>
+          <button type="button" class="btn-ghost" onclick="requestAccountDataDeletion()">Удалить мои данные</button>
+        </div>
       </div>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
@@ -3936,7 +3944,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
     const firebaseConfig = {
@@ -4154,15 +4162,75 @@
 
     window.__FIREBASE_GOOGLE_SIGNOUT__ = () => signOut(auth).catch(() => {});
 
-    onAuthStateChanged(auth, (user) => {
-      if (user && user.email) {
+    window.__FIREBASE_TELEGRAM_SIGNIN__ = async (telegramData) => {
+      const status = document.getElementById('google-auth-status');
+      try {
+        if (!telegramData || !telegramData.id || !telegramData.hash) {
+          throw new Error('Telegram не передал данные авторизации.');
+        }
+        if (status) status.textContent = 'Проверяем вход через Telegram…';
+        const response = await fetch('https://shopdrox-telegram-auth.akhmedhalimov649.workers.dev', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(telegramData)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.customToken) {
+          throw new Error(result.error || 'Не удалось подтвердить вход через Telegram.');
+        }
+        window.__SDX_PENDING_TELEGRAM_PROFILE__ = result.user || {};
+        const credential = await signInWithCustomToken(auth, result.customToken);
+        const profile = result.user || {};
+        const displayName = String(profile.displayName || profile.username || 'Пользователь Telegram').slice(0, 80);
+        const photoURL = String(profile.photoURL || '');
+        try {
+          await updateProfile(credential.user, { displayName, photoURL });
+        } catch (profileError) {
+          console.warn('Telegram profile update skipped:', profileError);
+        }
+        if (typeof window.__ON_FIREBASE_TELEGRAM_USER__ === 'function') {
+          window.__ON_FIREBASE_TELEGRAM_USER__({
+            uid: credential.user.uid,
+            displayName,
+            username: profile.username || '',
+            photoURL
+          });
+        }
+        const modal = document.getElementById('google-modal');
+        if (modal) modal.classList.remove('open');
+      } catch (error) {
+        console.error('Telegram Sign-In error:', error);
+        if (status) status.textContent = 'Ошибка входа через Telegram: ' + (error.message || 'Повторите попытку.');
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      if (user.email) {
         if (typeof window.__ON_FIREBASE_GOOGLE_USER__ === 'function') {
           window.__ON_FIREBASE_GOOGLE_USER__({
+            uid: user.uid,
             email: user.email,
             displayName: user.displayName || '',
             photoURL: user.photoURL || ''
           });
         }
+        return;
+      }
+      try {
+        const tokenInfo = await user.getIdTokenResult();
+        if (tokenInfo.claims && tokenInfo.claims.provider === 'telegram' &&
+            typeof window.__ON_FIREBASE_TELEGRAM_USER__ === 'function') {
+          const pending = window.__SDX_PENDING_TELEGRAM_PROFILE__ || {};
+          window.__ON_FIREBASE_TELEGRAM_USER__({
+            uid: user.uid,
+            displayName: user.displayName || pending.displayName || pending.username || 'Пользователь Telegram',
+            username: pending.username || '',
+            photoURL: user.photoURL || pending.photoURL || ''
+          });
+        }
+      } catch (error) {
+        console.error('Firebase auth profile check failed:', error);
       }
     });
   </script>
@@ -4583,7 +4651,7 @@
 
     function hasFirebaseAuthUser() {
       const fbUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
-      return Boolean(fbUser && fbUser.email);
+      return Boolean(fbUser && fbUser.uid);
     }
 
     function recordAdminAudit(action, detail) {
@@ -4601,6 +4669,8 @@
     }
 
     function getUserIdentityKey() {
+      const uid = String((state.googleUser && state.googleUser.uid) || '').trim();
+      if (uid) return `user:${uid}`;
       const email = ((state.googleUser && state.googleUser.email) || '').trim().toLowerCase();
       if (email) return `user:${email}`;
       try {
@@ -9456,6 +9526,8 @@
       if (!userObj || !userObj.email) return;
       const chk = document.getElementById('google-newsletter-chk');
       state.googleUser = {
+        uid: String(userObj.uid || ''),
+        provider: 'google',
         email: String(userObj.email).trim(),
         name: String(userObj.displayName || userObj.name || userObj.email).trim(),
         photoURL: String(userObj.photoURL || '').trim()
@@ -9469,6 +9541,34 @@
     }
 
     window.__ON_FIREBASE_GOOGLE_USER__ = applyGoogleUser;
+
+    function applyTelegramUser(userObj) {
+      if (!userObj || !userObj.uid) return;
+      const chk = document.getElementById('google-newsletter-chk');
+      state.googleUser = {
+        uid: String(userObj.uid),
+        provider: 'telegram',
+        email: 'telegram:' + String(userObj.uid),
+        name: String(userObj.displayName || userObj.username || 'Пользователь Telegram').trim(),
+        username: String(userObj.username || ''),
+        photoURL: String(userObj.photoURL || '').trim()
+      };
+      if (chk) state.newsletterOptIn = Boolean(chk.checked);
+      saveState();
+      renderGoogleAuthUi();
+      syncAdminUiVisibility();
+      renderAll();
+    }
+
+    window.__ON_FIREBASE_TELEGRAM_USER__ = applyTelegramUser;
+    window.onTelegramAuth = (telegramData) => {
+      if (typeof window.__FIREBASE_TELEGRAM_SIGNIN__ === 'function') {
+        window.__FIREBASE_TELEGRAM_SIGNIN__(telegramData);
+      } else {
+        const st = document.getElementById('google-auth-status');
+        if (st) st.textContent = 'Модуль Telegram-входа ещё загружается. Повторите через секунду.';
+      }
+    };
 
     function logoutGoogleProfile() {
       state.googleUser = null;
@@ -9500,8 +9600,10 @@
       }
       if (st) {
         st.textContent = u
-          ? `Вы вошли как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`
-          : 'Вы не вошли в аккаунт Google.';
+          ? (u.provider === 'telegram'
+              ? `Вы вошли через Telegram как ${u.name || 'Пользователь'}.`
+              : `Вы вошли как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`)
+          : 'Вы не вошли в аккаунт.';
       }
       renderNewsletterStatus();
     }
