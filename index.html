@@ -4122,7 +4122,7 @@
       let stopValue = null;
       const stopAuth = onAuthStateChanged(auth, (user) => {
         if (stopValue) { stopValue(); stopValue = null; }
-        if (user && (user.emailVerified === true || user.providerData?.some(p => p.providerId === 'custom'))) {
+        if (user) {
           stopValue = onValue(ref(db, `userNotifications/${user.uid}`), cb, onError);
         }
       });
@@ -8830,7 +8830,7 @@
         else {
           await window.__FIREBASE_PUBLIC_SET__('galleryLikes/' + postId + '/' + key, true);
           const post = asArray(publicCommunitySnapshot.galleryPosts).find(item => item && String(item.id) === String(postId));
-          if (post) await createSdxNotification(post.ownerUid, 'gallery_like', 'Новый лайк', communityDisplayName() + ' оценил вашу публикацию.', 'COMMUNITY');
+          if (post) await createSdxNotification(post.ownerUid, 'gallery_like', 'Новый лайк', communityDisplayName() + ' оценил вашу публикацию.', String(postId));
         }
       } catch (error) {
         console.error('ShopDrox gallery like failed:', error);
@@ -8856,7 +8856,7 @@
       try {
         await window.__FIREBASE_PUBLIC_SET__('galleryComments/' + postId + '/' + id, comment);
         const post = asArray(publicCommunitySnapshot.galleryPosts).find(item => item && String(item.id) === String(postId));
-        if (post) await createSdxNotification(post.ownerUid, 'gallery_comment', 'Новый комментарий', communityDisplayName() + ': ' + value.slice(0, 140), 'COMMUNITY');
+        if (post) await createSdxNotification(post.ownerUid, 'gallery_comment', 'Новый комментарий', communityDisplayName() + ': ' + value.slice(0, 140), String(postId));
         input.value = '';
       } catch (error) {
         console.error('ShopDrox gallery comment failed:', error);
