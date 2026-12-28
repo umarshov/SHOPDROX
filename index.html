@@ -2964,6 +2964,73 @@
     }
     .shooting-star { will-change: auto !important; }
   </style>
+
+<style id="shopdrox-mobile-comfort-performance">
+/* Phone-only comfort and performance tuning. Desktop styles remain untouched. */
+@media (max-width: 767px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  body { -webkit-text-size-adjust:100%; }
+  *, *::before, *::after { box-sizing:border-box; }
+  img, video, iframe, canvas { max-width:100%; }
+  main, header, footer, section, .container, .main-container, .content,
+  .section-box, .side-panel, .modal-card { min-width:0; }
+  p, label, button, a, input, select, textarea { overflow-wrap:anywhere; }
+  button, .btn, .btn-red, .btn-green, .btn-ghost, .nav-pill,
+  .wallet-top-btn, .tab-btn, .cat-item { min-height:40px; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    min-height:44px; max-width:100%; font-size:16px !important;
+  }
+  textarea { min-height:88px; }
+  .section-box, .market-card, .account-card, .review-card,
+  .tourney-card, .game-guide-box, .global-chat-box {
+    min-width:0; max-width:100%;
+  }
+  .games-grid, .game-grid, .catalog-grid, .market-grid,
+  .accounts-grid, .reviews-grid, .tournaments-grid {
+    grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+    gap:10px !important;
+  }
+  .nav-pill, .tabs-bar, .admin-dashboard-nav {
+    flex-wrap:wrap; gap:6px;
+  }
+  .modal-card, .dialog-box {
+    width:calc(100vw - 20px); max-width:calc(100vw - 20px);
+    max-height:calc(100dvh - 20px); overflow-y:auto;
+  }
+  #snow-layer { contain:strict; }
+  #snow-layer .snowflake {
+    text-shadow:none !important;
+    filter:none !important;
+    will-change:transform;
+  }
+  #snow-layer .shooting-star {
+    box-shadow:none !important;
+    filter:none !important;
+    will-change:transform,opacity;
+  }
+  #bg-ambient-layer { opacity:.48 !important; }
+  #bg-ambient-layer::before, #bg-ambient-layer::after,
+  #bg-ambient-layer .shopdrox-scene,
+  .scene-crystal-main, .scene-crystal-small, .scene-orbit-one,
+  .scene-particles, .scene-sparkles {
+    animation:none !important;
+    will-change:auto !important;
+  }
+}
+@media (max-width: 380px) {
+  .games-grid, .game-grid, .catalog-grid, .market-grid,
+  .accounts-grid, .reviews-grid, .tournaments-grid {
+    grid-template-columns:minmax(0, 1fr) !important;
+  }
+  .section-box, .market-card, .account-card, .review-card { padding:10px !important; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+  #snow-layer .shooting-star { display:none !important; }
+  #bg-ambient-layer, #bg-ambient-layer::before, #bg-ambient-layer::after,
+  #bg-ambient-layer .shopdrox-scene { animation:none !important; }
+}
+</style>
+
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
@@ -10448,7 +10515,7 @@
 
       const isMobile = window.innerWidth < 768;
       // Dense desktop snowfall; a lighter but still visible effect on phones.
-      const count = isMobile ? 50 : 400;
+      const count = isMobile ? 22 : 400;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -10465,7 +10532,7 @@
       }
 
       // Keep 50 shooting stars on desktop and mobile.
-      const starCount = 50;
+      const starCount = isMobile ? 6 : 50;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
