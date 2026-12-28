@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ShopDrox</title>
   <meta name="description" content="ShopDrox — магазин игровых товаров и аккаунтов.">
-  <meta name="theme-color" content="#100b25">
+  <meta name="theme-color" content="#6d28d9">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://umarshov.github.io/SHOPDROX/">
   <meta property="og:site_name" content="ShopDrox">
@@ -2661,6 +2661,36 @@
     .nav-pill.active svg, .cat-item.active svg { color: #fff !important; }
     .game-favorite-btn.is-favorite { color: #f0abfc !important; border-color: #c084fc !important; }
     .sdx-online-dot { background: #c084fc !important; box-shadow: 0 0 10px #a855f7 !important; }
+
+    /* Finish recoloring the remaining orange/gold interface icons and accents. */
+    .don-crown-top, .don-podium-card.rank-1 .don-crown-top {
+      color: #d8b4fe !important;
+      filter: drop-shadow(0 2px 7px rgba(168,85,247,.72)) !important;
+    }
+    .don-avatar-circle {
+      background: linear-gradient(135deg, #c084fc, #6d28d9) !important;
+      color: #fff !important;
+    }
+    .don-podium-card.rank-3 .don-avatar-circle {
+      background: linear-gradient(135deg, #a855f7, #581c87) !important;
+      color: #f5edff !important;
+    }
+    .sdx-accounts-market .tab-btn,
+    .admin-dashboard-nav button, .admin-catalog-game,
+    .admin-catalog-item, #admin-modal .modal-card {
+      border-color: rgba(192,132,252,.36) !important;
+    }
+    .sdx-accounts-market .tab-btn.active,
+    .sdx-accounts-market .tab-btn:hover {
+      border-color: #c084fc !important;
+      background: linear-gradient(135deg, rgba(168,85,247,.25), rgba(109,40,217,.42)) !important;
+      color: #f5edff !important;
+      box-shadow: 0 0 12px rgba(168,85,247,.18) !important;
+    }
+    .admin-dashboard-nav button, .admin-catalog-game summary,
+    .admin-catalog-game summary span { color: #e9d5ff !important; }
+    .admin-dashboard-nav button { border-color: rgba(192,132,252,.38) !important; }
+
 
 
     .sdx-accounts-market { min-width: 0; }
