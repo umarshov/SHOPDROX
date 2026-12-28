@@ -749,6 +749,28 @@
       min-width: 210px;
     }
 
+
+    .game-favorite-btn {
+      position:absolute; right:8px; top:42px; z-index:3; width:34px; height:34px;
+      border:1px solid rgba(255,255,255,.28); border-radius:50%;
+      background:rgba(5,7,14,.88); color:#fff; font-size:19px; cursor:pointer;
+      display:grid; place-items:center; transition:transform .18s, background .18s, color .18s;
+    }
+    .game-favorite-btn:hover { transform:scale(1.08); }
+    .game-favorite-btn.is-favorite { color:#fb7185; border-color:#fb7185; background:rgba(80,12,35,.9); }
+    .catalog-filter-row { display:flex; justify-content:flex-end; margin:-.25rem 0 .7rem; }
+    .catalog-filter-btn { border:1px solid rgba(196,181,253,.38); background:rgba(76,29,149,.22); color:#ddd6fe; border-radius:999px; padding:7px 12px; font-size:.76rem; font-weight:800; cursor:pointer; }
+    .catalog-filter-btn.active { background:linear-gradient(135deg,#6d28d9,#be185d); color:#fff; border-color:#c4b5fd; }
+    .sdx-lightbox { position:fixed; inset:0; z-index:10050; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.94); backdrop-filter:blur(8px); }
+    .sdx-lightbox.open { display:flex; }
+    .sdx-lightbox img { max-width:min(96vw,1400px); max-height:88vh; object-fit:contain; border-radius:12px; box-shadow:0 12px 50px rgba(0,0,0,.65); }
+    .sdx-lightbox-close { position:absolute; top:14px; right:16px; width:42px; height:42px; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:#171323; color:#fff; font-size:26px; cursor:pointer; }
+    .sdx-lightbox-hint { position:absolute; bottom:12px; color:#cbd5e1; font-size:.75rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .game-tile, .game-favorite-btn { transition:none !important; }
+      .game-tile:hover, .game-favorite-btn:hover { transform:none !important; }
+    }
+
     .games-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 0.85rem; }
 
     .game-tile {
@@ -3095,6 +3117,7 @@
             <input type="text" id="game-search" class="search-inline" placeholder="Поиск игры или категории..." aria-label="Поиск игры или категории" oninput="renderGamesGrid()">
           </div>
           <div class="tabs-bar" id="main-game-category-tabs" style="margin-top:0; margin-bottom:0.85rem;"></div>
+          <div class="catalog-filter-row"><button type="button" id="favorites-filter-btn" class="catalog-filter-btn" onclick="toggleFavoritesFilter()" aria-pressed="false">♡ Избранное <span id="favorites-count">0</span></button></div>
           <div class="games-strip" id="games-grid"></div>
         </section>
 
@@ -3615,6 +3638,12 @@
       <button type="button" class="btn-red" onclick="chooseShopdroxNotifications(true)">Разрешить</button>
       <button type="button" class="btn-ghost" onclick="chooseShopdroxNotifications(false)">Блокировать</button>
     </div>
+  </div>
+
+  <div class="sdx-lightbox" id="sdx-image-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения" aria-hidden="true" onclick="if(event.target === this) closeSdxLightbox()">
+    <button type="button" class="sdx-lightbox-close" onclick="closeSdxLightbox()" aria-label="Закрыть просмотр">×</button>
+    <img id="sdx-lightbox-image" src="" alt="Увеличенное изображение">
+    <div class="sdx-lightbox-hint">Нажмите вне изображения или Esc, чтобы закрыть</div>
   </div>
 
   <div class="modal-backdrop" id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
@@ -4684,6 +4713,62 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    const SDX_FAVORITES_STORAGE_KEY = 'shopdrox_favorite_games_v1';
+    let sdxFavorites = new Set();
+    let sdxFavoritesOnly = false;
+    function loadSdxFavorites() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SDX_FAVORITES_STORAGE_KEY) || '[]');
+        sdxFavorites = new Set(Array.isArray(raw) ? raw.map(String) : []);
+      } catch (_) { sdxFavorites = new Set(); }
+    }
+    function saveSdxFavorites() {
+      try { localStorage.setItem(SDX_FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(sdxFavorites))); }
+      catch (_) { /* Browser storage may be disabled; favorites remain for this session. */ }
+    }
+    function isGameFavorite(gameId) { return sdxFavorites.has(String(gameId)); }
+    function updateFavoritesFilterUi() {
+      const btn = document.getElementById('favorites-filter-btn');
+      const count = document.getElementById('favorites-count');
+      if (btn) {
+        btn.classList.toggle('active', sdxFavoritesOnly);
+        btn.setAttribute('aria-pressed', String(sdxFavoritesOnly));
+        btn.innerHTML = (sdxFavoritesOnly ? '♥ Избранное ' : '♡ Избранное ') + '<span id="favorites-count">' + sdxFavorites.size + '</span>';
+      }
+      if (count) count.textContent = String(sdxFavorites.size);
+    }
+    function toggleGameFavorite(gameId) {
+      const id = String(gameId);
+      if (sdxFavorites.has(id)) sdxFavorites.delete(id); else sdxFavorites.add(id);
+      saveSdxFavorites();
+      updateFavoritesFilterUi();
+      renderGamesGrid();
+    }
+    function toggleFavoritesFilter() {
+      sdxFavoritesOnly = !sdxFavoritesOnly;
+      updateFavoritesFilterUi();
+      renderGamesGrid();
+    }
+    function openSdxLightbox(src) {
+      if (!src) return;
+      const modal = document.getElementById('sdx-image-lightbox');
+      const image = document.getElementById('sdx-lightbox-image');
+      if (!modal || !image) return;
+      image.src = src;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSdxLightbox() {
+      const modal = document.getElementById('sdx-image-lightbox');
+      const image = document.getElementById('sdx-lightbox-image');
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      if (image) image.src = '';
+      document.body.style.overflow = '';
     }
     function asArray(v) {
       if (Array.isArray(v)) return v;
@@ -6930,21 +7015,27 @@
     function renderGamesGrid() {
       const grid = document.getElementById('games-grid');
       if (!grid) return;
-      const q = (document.getElementById('game-search')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('game-search')?.value || '').trim().toLocaleLowerCase('ru');
       const filtered = state.games.filter(g => {
         if (selectedGameId !== 'ALL' && g.id !== selectedGameId) return false;
         if (activeMainGameCat !== 'Все игры' && getMainGameCategoryForGame(g) !== activeMainGameCat) return false;
+        if (sdxFavoritesOnly && !isGameFavorite(g.id)) return false;
         if (!q) return true;
-        return g.name.toLowerCase().includes(q) || g.badge.toLowerCase().includes(q) || g.sub.toLowerCase().includes(q);
+        const haystack = [g.name, g.badge, g.sub, g.id].map(v => String(v || '').toLocaleLowerCase('ru')).join(' ');
+        return haystack.includes(q);
       });
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="empty-msg">Игры по заданному фильтру не найдены.</div>';
+        grid.innerHTML = sdxFavoritesOnly && sdxFavorites.size === 0
+          ? '<div class="empty-msg">Избранное пока пусто. Нажмите ♡ на карточке игры, чтобы сохранить её.</div>'
+          : '<div class="empty-msg">Игры по заданному фильтру не найдены.</div>';
+        updateFavoritesFilterUi();
         return;
       }
 
       grid.innerHTML = filtered.map(g => `
         <div class="game-tile" onclick="openGameStorePage('${escapeHtml(g.id)}')" role="button" tabindex="0">
+          <button type="button" class="game-favorite-btn ${isGameFavorite(g.id) ? 'is-favorite' : ''}" aria-label="${isGameFavorite(g.id) ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${isGameFavorite(g.id)}" onclick="event.stopPropagation(); toggleGameFavorite('${escapeHtml(g.id)}')" title="Избранное">${isGameFavorite(g.id) ? '♥' : '♡'}</button>
           <img class="game-cover" src="${escapeHtml(g.img)}" alt="Обложка ${escapeHtml(g.name)}" loading="lazy" decoding="async">
           <span class="game-emblem-pill">${escapeHtml(g.sign || '★')}</span>
           <span class="game-currency-tag">${escapeHtml(g.badge)}</span>
@@ -8577,7 +8668,7 @@
               ${communityCanDeletePost(post) ? `<button type="button" class="sdx-delete-post" onclick="deleteCommunityPost('${escapeHtml(post.id)}')">Удалить</button>` : ''}
             </div>
             ${post.title ? `<h3>${escapeHtml(post.title)}</h3>` : ''}
-            <img class="sdx-gallery-image" src="${escapeHtml(post.image || '')}" alt="Публикация сообщества" loading="lazy">
+            <img class="sdx-gallery-image" src="${escapeHtml(post.image || '')}" alt="Публикация сообщества" loading="lazy" onclick="openSdxLightbox(this.src)" role="button" tabindex="0" title="Открыть на весь экран">
             <a class="sdx-download-image" href="${escapeHtml(post.image || '')}" download="ShopDrox-${escapeHtml(post.id || 'avatar')}.jpg">⬇ Скачать изображение</a>
             ${post.caption ? `<p class="sdx-gallery-caption">${escapeHtml(post.caption)}</p>` : ''}
             <div class="sdx-gallery-actions">
@@ -9826,6 +9917,9 @@
         wordmark.classList.add('shopdrox-intro');
       });
       initKeyboardAccessibility();
+      loadSdxFavorites();
+      updateFavoritesFilterUi();
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSdxLightbox(); });
       initUiClickSounds();
       loadFromFirebase();
       captureReferralTokenFromUrl();
