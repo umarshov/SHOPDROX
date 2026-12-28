@@ -3593,6 +3593,17 @@
           <div class="cards-grid-2" id="referrals-list"></div>
         </section>
       </div>
+      <div class="sub-view" id="view-PROFILE">
+        <section class="section-box" style="max-width:920px;margin:0 auto;">
+          <div class="section-top">
+            <div class="section-heading">👤 Мой профиль ShopDrox</div>
+            <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
+          </div>
+          <div id="sdx-profile-dashboard">
+            <div class="empty-msg">Загрузка профиля...</div>
+          </div>
+        </section>
+      </div>
       <div class="sub-view" id="view-ORDERS">
         <section class="section-box">
           <div class="section-top">
@@ -3620,6 +3631,9 @@
         <div class="right-menu-list">
           <button type="button" class="right-menu-btn" onclick="openGoogleModal()">
             <span class="ico" id="side-google-ico"></span> Войти через Google
+          </button>
+          <button type="button" class="right-menu-btn" onclick="switchTopSection('PROFILE')">
+            👤 Мой профиль
           </button>
           <button type="button" class="right-menu-btn" onclick="switchTopSection('ORDERS')">
             🧾 Мои покупки (<span id="side-orders-badge">0</span>)
@@ -5896,7 +5910,7 @@
     }, true);
 
     function switchTopSection(sec) {
-      const sceneBySection = { MAIN: 'home', GAME: 'games', ACCOUNTS: 'accounts', WALLET: 'wallet', REVIEWS: 'social', COMMUNITY: 'social', DONATORS: 'social', TOURNAMENTS: 'tournaments', REFERRALS: 'social', ORDERS: 'wallet' };
+      const sceneBySection = { MAIN: 'home', GAME: 'games', ACCOUNTS: 'accounts', WALLET: 'wallet', REVIEWS: 'social', COMMUNITY: 'social', DONATORS: 'social', TOURNAMENTS: 'tournaments', REFERRALS: 'social', PROFILE: 'wallet', ORDERS: 'wallet' };
       document.body.dataset.scene = sceneBySection[sec] || 'home';
       document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('view-' + sec);
@@ -5914,6 +5928,7 @@
       if (sec === 'DONATORS') renderDonatorsList();
       if (sec === 'TOURNAMENTS') renderTournamentsList();
       if (sec === 'REFERRALS') renderReferralsPage();
+      if (sec === 'PROFILE') renderProfileDashboard();
       if (sec === 'ORDERS') renderOrdersList();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -6563,6 +6578,7 @@
         promoDiscountAmt,
         playerId,
         method,
+        buyerUid: String((window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || (state.googleUser && state.googleUser.uid) || ''),
         buyerEmail: (state.googleUser && state.googleUser.email) || '',
         status: orderPaidFromWallet ? 'Оплачен с баланса' : 'Ожидает подтверждения оплаты',
         date: new Date().toLocaleString('ru-RU')
@@ -6601,6 +6617,97 @@
       renderReferralsPage();
       closePayModal();
       switchTopSection('ORDERS');
+    }
+
+    function renderProfileDashboard() {
+      const box = document.getElementById('sdx-profile-dashboard');
+      if (!box) return;
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const profileKey = communityProfileKey();
+      const profiles = publicCommunitySnapshot.galleryProfiles || {};
+      const savedProfile = (profileKey && profiles[profileKey]) || {};
+      const signedIn = Boolean(user && state.googleUser);
+      if (!signedIn) {
+        box.innerHTML = '<div class="empty-msg">Войдите через Google, Facebook или Telegram, чтобы открыть профиль.</div><button type="button" class="btn-red" onclick="openGoogleModal()">Войти в ShopDrox</button>';
+        return;
+      }
+      const uid = String(user.uid || '');
+      const name = String(savedProfile.name || state.googleUser.name || 'Игрок');
+      const avatar = String(savedProfile.avatar || state.googleUser.photoURL || '');
+      const created = user.metadata && user.metadata.creationTime ? new Date(user.metadata.creationTime) : null;
+      const createdLabel = created && !Number.isNaN(created.getTime()) ? created.toLocaleDateString('ru-RU', {day:'2-digit',month:'long',year:'numeric'}) : 'Дата регистрации недоступна';
+      const mine = asArray(state.orders).filter(order => order && String(order.buyerUid || '') === uid);
+      const confirmed = mine.filter(order => /оплачен|подтверждён|подтвержден|выполнен|завершён|завершен/i.test(String(order.status || '')));
+      const games = new Set(confirmed.map(order => String(order.gameName || '').trim()).filter(Boolean));
+      const achievements = [
+        { icon:'🌟', title:'Первый заказ', desc:'Первый подтверждённый заказ ShopDrox', unlocked:confirmed.length >= 1 },
+        { icon:'🏆', title:'Постоянный покупатель', desc:'Пять подтверждённых заказов', unlocked:confirmed.length >= 5 },
+        { icon:'🎮', title:'Коллекция игр', desc:'Покупки в трёх разных играх', unlocked:games.size >= 3 }
+      ];
+      const historyMarkup = mine.length
+        ? mine.slice().sort((a,b) => Number(b.createdAt || 0)-Number(a.createdAt || 0)).map(order => `
+            <article class="market-card">
+              <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <strong>${escapeHtml(order.id || 'Заказ')}</strong><span class="item-price">${escapeHtml(order.priceStr || '')}</span>
+              </div>
+              <div style="font-weight:700;margin-top:5px;">${escapeHtml(order.gameName || '')} — ${escapeHtml(order.itemName || '')}</div>
+              <div style="font-size:.76rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(order.date || '')} · ${escapeHtml(order.status || 'Статус неизвестен')}</div>
+            </article>`).join('')
+        : '<div class="empty-msg">История заказов появится здесь после подключения персонального сохранения заказов. Сейчас сайт не хранит клиентские заказы отдельно от общей административной базы.</div>';
+      box.innerHTML = `
+        <div class="market-card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;">
+          <img src="${escapeHtml(avatar || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%233b1b68%22/%3E%3Ctext x=%2250%22 y=%2264%22 text-anchor=%22middle%22 font-size=%2248%22 fill=%22white%22%3E%3F%3C/text%3E%3C/svg%3E')}" alt="Аватар профиля" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:2px solid #a78bfa;">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-size:1.25rem;font-weight:900;">${escapeHtml(name)}</div>
+            <div style="font-size:.8rem;color:var(--text-muted);overflow-wrap:anywhere;">${escapeHtml(state.googleUser.email || '')}</div>
+            <div style="font-size:.78rem;color:#c4b5fd;margin-top:5px;">UID: ${escapeHtml(uid)}</div>
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:3px;">Дата регистрации: ${escapeHtml(createdLabel)}</div>
+          </div>
+        </div>
+        <div class="market-card" style="margin-top:12px;">
+          <strong>Изменить профиль</strong>
+          <label class="label-dark" for="sdx-profile-dashboard-name" style="display:block;margin-top:10px;">Никнейм</label>
+          <input id="sdx-profile-dashboard-name" class="input-dark" maxlength="48" value="${escapeHtml(name)}" placeholder="Ваш никнейм">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+            <button type="button" class="btn-red" onclick="saveProfileDashboardName()">Сохранить никнейм</button>
+            <label class="btn-ghost" for="sdx-profile-dashboard-avatar" style="cursor:pointer;">Загрузить аватар</label>
+            <input id="sdx-profile-dashboard-avatar" type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleProfileDashboardAvatar(event)">
+          </div>
+          <div id="sdx-profile-dashboard-status" style="font-size:.78rem;color:#86efac;margin-top:8px;"></div>
+        </div>
+        <div style="margin-top:18px;">
+          <div class="section-heading" style="margin-bottom:10px;">🏅 Коллекция достижений</div>
+          <div class="cards-grid-2">
+            ${achievements.map(item => `
+              <article class="market-card" style="border-color:${item.unlocked ? 'rgba(250,204,21,.55)' : 'rgba(148,163,184,.22)'};opacity:${item.unlocked ? '1' : '.72'};">
+                <div style="font-size:1.8rem;">${item.icon}</div>
+                <strong>${escapeHtml(item.title)} ${item.unlocked ? '✓' : '🔒'}</strong>
+                <div style="font-size:.76rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(item.desc)}</div>
+              </article>`).join('')}
+          </div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:8px;">Достижения открываются только по подтверждённым заказам, а не по неподтверждённым заявкам.</div>
+        </div>
+        <div style="margin-top:18px;">
+          <div class="section-heading" style="margin-bottom:10px;">🧾 История заказов</div>
+          <div class="cards-grid-2">${historyMarkup}</div>
+        </div>`;
+    }
+
+    async function saveProfileDashboardName() {
+      const input = document.getElementById('sdx-profile-dashboard-name');
+      const communityInput = document.getElementById('sdx-profile-name-input');
+      const status = document.getElementById('sdx-profile-dashboard-status');
+      if (!input || !communityInput) { if(status) status.textContent = 'Откройте раздел «Аватарки» и повторите.'; return; }
+      communityInput.value = String(input.value || '').trim();
+      await saveCommunityProfileName();
+      renderProfileDashboard();
+    }
+
+    function handleProfileDashboardAvatar(event) {
+      handleCommunityAvatarUpload(event);
+      const status = document.getElementById('sdx-profile-dashboard-status');
+      if (status) status.textContent = 'Сохраняем аватар…';
+      setTimeout(renderProfileDashboard, 900);
     }
 
     function renderOrdersList() {
@@ -8749,6 +8856,7 @@
           await window.__FIREBASE_PUBLIC_SET__('galleryProfiles/' + key, profile);
           communitySetStatus('Аватарка обновлена!');
           renderCommunityProfile();
+          renderProfileDashboard();
         } catch (error) {
           console.error('ShopDrox community avatar failed:', error);
           const errorCode = String((error && error.code) || 'unknown');
@@ -8869,6 +8977,7 @@
         renderGoogleAuthUi();
         renderAll();
         communitySetStatus('Имя профиля обновлено!');
+        renderProfileDashboard();
       } catch (error) {
         console.error('ShopDrox profile name update failed:', error);
         communitySetStatus('Не удалось сохранить имя. Проверьте правила Firebase.', true);
@@ -10215,6 +10324,7 @@
       renderTournamentsList();
       renderReferralsPage();
       renderOrdersList();
+      renderProfileDashboard();
       renderGlobalChat();
       renderCommunityProfile();
       renderCommunityGallery();
