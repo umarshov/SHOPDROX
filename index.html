@@ -10452,5 +10452,51 @@
       setTimeout(hideSplashScreen, 3200);
     });
   </script>
+
+  <style id="shopdrox-24h-bot-style">
+    #sdx-bot-launcher{position:fixed;right:22px;bottom:22px;z-index:99990;border:1px solid rgba(196,181,253,.65);border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;font:700 14px/1.2 inherit;box-shadow:0 8px 28px rgba(76,29,149,.42);cursor:pointer}
+    #sdx-bot-panel{position:fixed;right:22px;bottom:82px;z-index:99991;width:min(370px,calc(100vw - 28px));height:min(540px,calc(100vh - 120px));display:none;grid-template-rows:auto 1fr auto auto auto;background:#100d1d;color:#f8f5ff;border:1px solid rgba(167,139,250,.45);border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+    #sdx-bot-panel.sdx-open{display:grid}.sdx-bot-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:linear-gradient(110deg,#5b21b6,#31205f);border-bottom:1px solid rgba(196,181,253,.2)}.sdx-bot-head small{display:block;color:#ddd6fe;font-size:11px;margin-top:3px}#sdx-bot-close{border:0;background:transparent;color:white;font-size:25px;cursor:pointer}
+    #sdx-bot-messages{padding:13px;overflow:auto;display:flex;flex-direction:column;gap:10px}.sdx-bot-msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.sdx-bot-msg.bot{align-self:flex-start;background:#241b3b;border:1px solid rgba(167,139,250,.18)}.sdx-bot-msg.user{align-self:flex-end;background:#5b21b6;color:#fff}
+    #sdx-bot-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}#sdx-bot-quick button{border:1px solid #7652b5;background:#211735;color:#e9ddff;border-radius:20px;padding:6px 9px;font-size:11px;cursor:pointer}
+    #sdx-bot-form{display:flex;gap:7px;padding:10px;border-top:1px solid rgba(167,139,250,.22)}#sdx-bot-input{min-width:0;flex:1;background:#1d1730;border:1px solid #59427e;border-radius:10px;color:#fff;padding:10px;font-size:13px}#sdx-bot-form button{border:0;border-radius:10px;background:#7c3aed;color:white;padding:0 14px;font-weight:700;cursor:pointer}
+    #sdx-bot-human{margin:0 10px 10px;border:1px solid #7652b5;background:#211735;color:#e9ddff;border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
+    @media(max-width:520px){#sdx-bot-launcher{right:14px;bottom:14px}#sdx-bot-panel{right:10px;bottom:72px;width:calc(100vw - 20px);height:min(560px,calc(100vh - 95px))}}
+  </style>
+  <button id="sdx-bot-launcher" type="button" aria-label="Открыть чат-помощник ShopDrox">💬 Помощник 24/7</button>
+  <section id="sdx-bot-panel" aria-label="Автоматическая поддержка ShopDrox" aria-live="polite">
+    <header class="sdx-bot-head"><div><strong>🤖 ShopDrox · Помощник</strong><small>Автоответы 24/7 · бесплатно</small></div><button id="sdx-bot-close" type="button" aria-label="Закрыть">×</button></header>
+    <div id="sdx-bot-messages"></div>
+    <div id="sdx-bot-quick"><button type="button" data-question="Как купить донат?">Как купить?</button><button type="button" data-question="Как оплатить заказ?">Оплата</button><button type="button" data-question="Где мой заказ?">Мой заказ</button><button type="button" data-question="Как использовать промокод DROX777?">Промокод</button></div>
+    <button id="sdx-bot-human" type="button">Связаться с оператором</button>
+    <form id="sdx-bot-form"><input id="sdx-bot-input" maxlength="500" autocomplete="off" placeholder="Напишите свой вопрос..." aria-label="Ваш вопрос"><button type="submit">➤</button></form>
+  </section>
+  <script id="shopdrox-24h-bot">
+  (() => {
+    const panel=document.getElementById('sdx-bot-panel'), launch=document.getElementById('sdx-bot-launcher');
+    const feed=document.getElementById('sdx-bot-messages'), form=document.getElementById('sdx-bot-form'), input=document.getElementById('sdx-bot-input');
+    if(!panel||!launch||!feed||!form||!input)return;
+    const add=(text,who='bot')=>{const el=document.createElement('div');el.className='sdx-bot-msg '+who;el.textContent=text;feed.appendChild(el);feed.scrollTop=feed.scrollHeight;};
+    const normalize=s=>String(s||'').toLowerCase().replace(/[ё]/g,'е').replace(/[^a-zа-я0-9\s]/gi,' ').replace(/\s+/g,' ').trim();
+    const answers=[
+      {keys:['купить','покупка','заказать','заказ','донат','пополнить','как оформить'],answer:'Чтобы оформить покупку: выберите игру → нужный товар → внимательно введите игровой ID/UID → проверьте данные и итоговую сумму → следуйте инструкции на странице оплаты. Не отправляйте никому пароль от игрового аккаунта или коды подтверждения.'},
+      {keys:['оплата','оплатить','платеж','платёж','карта','банк','alif','эскхата','амонат'],answer:'Доступные способы оплаты отображаются в форме заказа на сайте. Выберите показанный способ и следуйте инструкции. Перед подтверждением проверьте сумму и реквизиты. Если платёж прошёл, а заказ не обновился, сохраните подтверждение и напишите оператору.'},
+      {keys:['uid','айди','id игрока','игровой id','где найти id'],answer:'UID — это игровой идентификатор вашего аккаунта. Найдите его в профиле игры и скопируйте без пробелов. Перед оплатой ещё раз сравните UID с профилем. Не передавайте пароль.'},
+      {keys:['мой заказ','статус','где заказ','проверить заказ','не пришел','не пришёл','долго','ожидание'],answer:'Проверьте раздел заказов или личный кабинет на сайте. Если статус не меняется или товар не поступил, обратитесь к оператору и укажите номер заказа, игру и время оплаты. Не публикуйте данные банковской карты.'},
+      {keys:['промокод','drox777','скидка','купон'],answer:'Введите DROX777 в поле промокода при оформлении заказа. Если код действует для выбранного товара, сайт покажет применённую скидку до оплаты. Если скидка не появилась, не оплачивайте заказ в расчёте на неё — обратитесь к оператору.'},
+      {keys:['ошибка','не работает','не получается','проблема','не могу'],answer:'Попробуйте обновить страницу и проверить введённые данные. Если ошибка повторяется, отправьте оператору текст ошибки, название игры и номер заказа (если он есть). Никогда не отправляйте пароль или одноразовые коды.'},
+      {keys:['возврат','вернуть деньги','отмена','отменить'],answer:'Вопросы возврата и отмены проверяются оператором индивидуально по данным заказа и оплаты. Напишите оператору номер заказа и кратко опишите ситуацию.'},
+      {keys:['аккаунт','вход','регистрация','google'],answer:'Для просмотра личных заказов и переписки поддержки может потребоваться вход в аккаунт. Используйте только собственный аккаунт и не сообщайте никому пароль или коды входа.'},
+      {keys:['привет','здравствуй','салом','hello'],answer:'Здравствуйте! Я автоматический помощник ShopDrox и отвечаю круглосуточно. Можете спросить о покупке, оплате, UID, промокоде или статусе заказа.'}
+    ];
+    function reply(question){const q=normalize(question);if(!q)return;add(question,'user');let found=null,score=0;for(const item of answers){let n=0;for(const key of item.keys)if(q.includes(normalize(key)))n++;if(n>score){score=n;found=item;}}if(found)add(found.answer);else add('Пока я не нашёл точный ответ на этот вопрос. Нажмите «Связаться с оператором» — команда поддержки поможет разобраться. Автоматический помощник не видит ваши платежи и не может менять заказы.');}
+    launch.addEventListener('click',()=>{panel.classList.add('sdx-open');if(!feed.dataset.started){add('Здравствуйте! Я автоматический помощник ShopDrox. Работаю 24/7 и бесплатно отвечаю на частые вопросы. Чем помочь?');feed.dataset.started='1';}input.focus();});
+    document.getElementById('sdx-bot-close').addEventListener('click',()=>panel.classList.remove('sdx-open'));
+    form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';reply(q);});
+    document.querySelectorAll('#sdx-bot-quick button').forEach(b=>b.addEventListener('click',()=>reply(b.dataset.question)));
+    document.getElementById('sdx-bot-human').addEventListener('click',()=>{if(typeof window.openSupportCenter==='function'){window.openSupportCenter();}else{window.open('https://t.me/protocol_x7','_blank','noopener');}});
+  })();
+  </script>
+
 </body>
 </html>
