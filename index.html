@@ -3791,6 +3791,7 @@
       <button type="button" class="modal-x" onclick="closeSupportCenter()" aria-label="Закрыть поддержку">&times;</button>
       <h2 id="support-modal-title" style="margin-bottom:6px;">🎧 Поддержка ShopDrox</h2>
       <div id="support-auth-hint" class="admin-dashboard-subtitle">Войдите через подтверждённый Google-аккаунт, чтобы создать обращение и видеть ответы.</div>
+      <button type="button" id="support-login-btn" class="btn-red" style="display:none;margin:8px 0;" onclick="closeSupportCenter();openGoogleModal()">Войти через Google</button>
       <form id="support-ticket-form" onsubmit="createSupportTicket(event)" class="admin-panel-box" style="margin-top:12px;">
         <label class="label-dark" for="support-category">Тема обращения</label>
         <select id="support-category" class="input-dark" style="margin-bottom:8px;">
@@ -9034,11 +9035,15 @@
       const form = document.getElementById('support-ticket-form');
       if (!user || user.emailVerified !== true) {
         if (hint) hint.textContent = 'Чтобы создать обращение и видеть переписку, войдите через Google и подтвердите почту.';
+        const loginBtn = document.getElementById('support-login-btn');
+        if (loginBtn) loginBtn.style.display = 'inline-flex';
         if (form) form.style.display = 'none';
         const list = document.getElementById('support-ticket-list');
         if (list) list.innerHTML = '<div class="empty-msg">Войдите через Google, чтобы открыть поддержку.</div>';
         return;
       }
+      const loginBtn = document.getElementById('support-login-btn');
+      if (loginBtn) loginBtn.style.display = 'none';
       if (hint) hint.textContent = isAdminSession() ? 'Входящие обращения покупателей. Откройте обращение, чтобы ответить.' : 'Создайте обращение — ответ администратора появится здесь.';
       if (form) form.style.display = isAdminSession() ? 'none' : 'block';
       if (supportListenerStop) supportListenerStop();
@@ -9147,7 +9152,7 @@
       const message = { id: messageId, ownerUid: user.uid, sender: isAdminSession() ? 'Поддержка ShopDrox' : (user.displayName || user.email || 'Покупатель'), text: textValue.slice(0,1200), createdAt: Date.now(), isAdmin: isAdminSession() };
       try {
         await window.__FIREBASE_SUPPORT_ADD_MESSAGE__(activeSupportTicketUid, activeSupportTicketId, message);
-        if (isAdminSession()) await window.__FIREBASE_SUPPORT_SET_STATUS__(activeSupportTicketUid, activeSupportTicketId, 'answered');
+        await window.__FIREBASE_SUPPORT_SET_STATUS__(activeSupportTicketUid, activeSupportTicketId, isAdminSession() ? 'answered' : 'open');
         const input = document.getElementById('support-reply-text');
         if (input) input.value = '';
       } catch (error) {
@@ -9185,7 +9190,9 @@
       const pendingOrders = orders.filter(o => /ожидает|провер/i.test(String(o.status || '')));
       const revenue = paidOrders.reduce((sum, o) => sum + (Number(o.priceNum) || parsePriceNumber(o.priceStr)), 0);
       const activatedRefs = asArray(state.referralRecords).filter(r => r && r.firstTopupDone).length;
+      const currentAdmin = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       const metrics = [
+        ['Администратор', String(currentAdmin && currentAdmin.email || '—')],
         ['Заказы всего', orders.length],
         ['Подтверждённые заказы', paidOrders.length],
         ['Ожидают проверки', pendingOrders.length],
@@ -9321,8 +9328,10 @@
       game.items = asArray(game.items);
       game.catalogManuallyCleared = false;
       game.items.push({ id: 'itm_' + Date.now(), cat, name, price, priceRub, img });
+      recordAdminAudit('Добавлен товар', game.name + ' · ' + name);
       e.target.reset();
       saveState();
+      renderAdminAnalytics();
       if (currentGamePageId === game.id) renderGamePage();
     }
 
@@ -9371,6 +9380,7 @@
       saveState();
       renderAdCarousel();
       renderAdminAdsList();
+      renderAdminAnalytics();
     }
 
     function savePromoAdSettings(idx, field, value) {
@@ -9394,6 +9404,7 @@
       saveState();
       renderAdCarousel();
       renderAdminAdsList();
+      renderAdminAnalytics();
     }
 
     function renderAdminAdsList() {
