@@ -34,6 +34,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "buyerLevel": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
           }
         },
         ".read": true
@@ -62,6 +65,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "buyerLevel": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
           }
         },
         ".read": true
@@ -118,6 +124,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "buyerLevel": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
           }
         },
         ".read": true
@@ -153,6 +162,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "buyerLevel": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
             }
           }
         },
