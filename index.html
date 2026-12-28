@@ -8985,10 +8985,6 @@
       if (totalEl) totalEl.textContent = String(recs.length);
       if (lvl1El) lvl1El.textContent = String(activatedCount);
       if (lvl2El) lvl2El.textContent = String(credits);
-      const bonusSummary = document.getElementById('ref-bonus-summary');
-      const usedCredits = Number((asObject(state.referralDiscountUsedBy))[myKey] || 0);
-      if (bonusSummary) bonusSummary.innerHTML = `Доступно реферальных скидок 5%: <strong style="color:#86efac;">${credits}</strong> · Использовано: <strong>${usedCredits}</strong><br>Промокод <strong style="color:#c4b5fd;">DROX777</strong> даёт дополнительную скидку 2% на товары. Скидка 5% начисляется после первого пополнения приглашённого друга.`;
-
       const box = document.getElementById('referrals-list');
       if (!box) return;
       const extraLinks = asArray(state.referrals).filter(r => r && isWithinReferralPeriod(r.createdAt));
