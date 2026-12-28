@@ -235,6 +235,61 @@
           }
         }
       }
+    },
+    "supportTickets": {
+      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com')",
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && ((auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com')) || auth.uid === $uid)",
+        "$ticketId": {
+          "ownerUid": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "subject": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 72"
+          },
+          "category": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+          },
+          "createdAt": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "status": {
+            ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com') || (auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists())",
+            ".validate": "newData.isString() && (newData.val() === 'open' || newData.val() === 'answered' || newData.val() === 'closed')"
+          },
+          "messages": {
+            "$messageId": {
+              ".write": "auth != null && auth.token.email_verified === true && ((auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com')) || (auth.uid === $uid && !data.exists() && newData.child('ownerUid').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['id','ownerUid','sender','text','createdAt','isAdmin'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val() === $messageId"
+              },
+              "ownerUid": {
+                ".validate": "newData.isString() && newData.val() === auth.uid"
+              },
+              "sender": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber() && newData.val() > 0"
+              },
+              "isAdmin": {
+                ".validate": "newData.isBoolean() && ((auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com')) ? newData.val() === true : newData.val() === false)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
