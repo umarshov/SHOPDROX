@@ -3753,6 +3753,13 @@
       <button type="button" class="modal-x" onclick="closeGoogleModal()" aria-label="Закрыть окно входа">&times;</button>
       <h2 id="google-modal-title" style="margin-bottom:0.6rem;">Аккаунт Google и данные</h2>
       <p id="google-auth-status" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">Вы не вошли в аккаунт Google.</p>
+      <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(15,23,42,.35);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:.9rem;">История входов</strong>
+          <span style="font-size:.72rem;color:var(--text-muted);">Последние 10</span>
+        </div>
+        <div id="login-history-list" style="font-size:.8rem;color:var(--text-muted);">Войдите в аккаунт, чтобы посмотреть историю.</div>
+      </section>
       <label class="consent-check-row">
         <input type="checkbox" id="google-newsletter-chk">
         <span>Согласен получать информационные сообщения (по умолчанию выключено; можно отключить в любой момент).</span>
@@ -4208,9 +4215,61 @@
       }
     };
 
+    function renderLoginHistory(snapshot) {
+      const box = document.getElementById('login-history-list');
+      if (!box) return;
+      const data = snapshot && snapshot.exists() ? snapshot.val() : {};
+      const entries = Object.entries(data || {}).map(([id, item]) => ({ id, ...(item || {}) }))
+        .filter(item => Number.isFinite(Number(item.timestamp)))
+        .sort((a, b) => Number(b.timestamp) - Number(a.timestamp))
+        .slice(0, 10);
+      if (!entries.length) {
+        box.textContent = 'История входов пока пуста.';
+        return;
+      }
+      box.innerHTML = entries.map(item => {
+        const method = item.provider === 'telegram' ? 'Telegram' : 'Google';
+        const date = new Date(Number(item.timestamp)).toLocaleString('ru-RU');
+        return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.14);"><span>' + method + '</span><time style="text-align:right;">' + date + '</time></div>';
+      }).join('');
+    }
+
+    function watchLoginHistory(uid) {
+      if (!uid) return;
+      onValue(ref(db, 'loginHistory/' + uid), renderLoginHistory, (error) => {
+        const box = document.getElementById('login-history-list');
+        if (box) box.textContent = 'Не удалось загрузить историю входов. Проверьте правила Firebase.';
+        console.warn('Login history read failed:', error);
+      });
+    }
+
+    async function recordLoginHistory(user, provider) {
+      let pending = '';
+      try {
+        pending = sessionStorage.getItem('sdx_login_pending') || '';
+        if (pending === provider) sessionStorage.removeItem('sdx_login_pending');
+      } catch (_) {}
+      if (pending !== provider || !user || !user.uid) return;
+      const timestamp = Date.now();
+      const eventId = String(timestamp);
+      try {
+        await set(ref(db, 'loginHistory/' + user.uid + '/' + eventId), {
+          provider,
+          timestamp
+        });
+        watchLoginHistory(user.uid);
+      } catch (error) {
+        console.warn('Login history save failed:', error);
+        const box = document.getElementById('login-history-list');
+        if (box) box.textContent = 'Не удалось сохранить историю. Проверьте правила Firebase.';
+      }
+    }
+
     onAuthStateChanged(auth, async (user) => {
       if (!user) return;
       if (user.email) {
+        await recordLoginHistory(user, 'google');
+        watchLoginHistory(user.uid);
         if (typeof window.__ON_FIREBASE_GOOGLE_USER__ === 'function') {
           window.__ON_FIREBASE_GOOGLE_USER__({
             uid: user.uid,
@@ -4225,6 +4284,8 @@
         const tokenInfo = await user.getIdTokenResult();
         if (tokenInfo.claims && tokenInfo.claims.provider === 'telegram' &&
             typeof window.__ON_FIREBASE_TELEGRAM_USER__ === 'function') {
+          await recordLoginHistory(user, 'telegram');
+          watchLoginHistory(user.uid);
           const pending = window.__SDX_PENDING_TELEGRAM_PROFILE__ || {};
           window.__ON_FIREBASE_TELEGRAM_USER__({
             uid: user.uid,
