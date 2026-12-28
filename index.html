@@ -3034,6 +3034,7 @@
         <button type="button" class="nav-pill" data-sec="REFERRALS" onclick="switchTopSection('REFERRALS')">
           🎁 Рефералы (-5%)
         </button>
+        <button type="button" class="nav-pill" onclick="openSupportCenter()">🎧 Поддержка</button>
       </nav>
 
       <div class="header-right">
@@ -3501,6 +3502,11 @@
             </div>
           </div>
 
+          <div class="admin-panel-box" style="margin-top:12px;">
+            <div style="font-weight:900;margin-bottom:5px;">🎁 Бонусная программа ShopDrox</div>
+            <div id="ref-bonus-summary" style="font-size:.82rem;color:var(--text-muted);line-height:1.55;">Реферальная скидка 5% после первого пополнения приглашённого друга. Промокод DROX777 даёт 2% скидки на товары.</div>
+          </div>
+
           <div class="ref-partners-banner" onclick="switchTopSection('DONATORS')" role="button" tabindex="0">
             <span>🏆 ТОП Партнёров и донатеров</span>
             <span>›</span>
@@ -3780,6 +3786,41 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+    <div class="modal-card" style="max-width:760px;">
+      <button type="button" class="modal-x" onclick="closeSupportCenter()" aria-label="Закрыть поддержку">&times;</button>
+      <h2 id="support-modal-title" style="margin-bottom:6px;">🎧 Поддержка ShopDrox</h2>
+      <div id="support-auth-hint" class="admin-dashboard-subtitle">Войдите через подтверждённый Google-аккаунт, чтобы создать обращение и видеть ответы.</div>
+      <form id="support-ticket-form" onsubmit="createSupportTicket(event)" class="admin-panel-box" style="margin-top:12px;">
+        <label class="label-dark" for="support-category">Тема обращения</label>
+        <select id="support-category" class="input-dark" style="margin-bottom:8px;">
+          <option value="Заказ или оплата">Заказ или оплата</option>
+          <option value="Проблема с донатом">Проблема с донатом</option>
+          <option value="Аккаунт или вход">Аккаунт или вход</option>
+          <option value="Другое">Другое</option>
+        </select>
+        <label class="label-dark" for="support-ticket-text">Опишите вопрос</label>
+        <textarea id="support-ticket-text" class="input-dark" rows="3" maxlength="1200" required placeholder="Напишите, чем мы можем помочь..."></textarea>
+        <button type="submit" class="btn-red" style="margin-top:8px;">Создать обращение</button>
+      </form>
+      <div id="support-ticket-thread" class="admin-panel-box" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong id="support-thread-title">Обращение</strong>
+          <button type="button" class="btn-ghost" onclick="closeSupportTicketThread()">← К списку</button>
+        </div>
+        <div id="support-ticket-messages" style="display:grid;gap:8px;margin:12px 0;"></div>
+        <form onsubmit="sendSupportMessage(event)">
+          <textarea id="support-reply-text" class="input-dark" rows="2" maxlength="1200" placeholder="Ваш ответ..." required></textarea>
+          <button type="submit" class="btn-red" style="margin-top:7px;">Отправить сообщение</button>
+        </form>
+        <div id="support-admin-status-actions" style="margin-top:8px;"></div>
+      </div>
+      <div style="font-weight:800;margin:12px 0 7px;">Мои обращения</div>
+      <div id="support-ticket-list" class="cards-grid-2"></div>
+      <div style="font-size:.75rem;color:var(--text-muted);margin-top:10px;">Не отправляйте пароли, коды подтверждения или данные банковской карты.</div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
     <div class="modal-card">
       <button type="button" class="modal-x" onclick="closeAdminSiteModal()" aria-label="Закрыть панель администратора">&times;</button>
@@ -3794,7 +3835,16 @@
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('DONATORS')">Топ донатеров</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('REFERRALS')">Рефералы</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ORDERS')">Заказы</button>
+        <button type="button" class="btn-ghost" onclick="openSupportCenter()">Поддержка покупателей</button>
       </div>
+
+      <section class="admin-panel-box" id="admin-analytics-section">
+        <div style="font-weight:900;margin-bottom:8px;">📊 Статистика ShopDrox</div>
+        <div id="admin-analytics-grid" class="ref-stats-grid"></div>
+        <div style="font-weight:800;margin:12px 0 6px;">🔐 Журнал действий администраторов</div>
+        <div class="admin-dashboard-subtitle">Последние изменения, выполненные через панель администратора.</div>
+        <div id="admin-audit-log"></div>
+      </section>
 
       <section id="admin-catalog-section" class="admin-panel-box">
         <div style="font-weight:900;margin-bottom:8px;">🕹 Каталог игр и товаров</div>
@@ -4042,6 +4092,31 @@
         if (!user || user.emailVerified !== true) return;
         const isAdmin = window.__SDX_ADMIN_EMAILS__.includes(String(user.email || '').trim().toLowerCase());
         stopValue = onValue(ref(db, isAdmin ? 'accountChats' : `accountChats/${user.uid}`), cb, onError);
+      });
+      return () => { stopAuth(); if (stopValue) stopValue(); };
+    };
+    window.__FIREBASE_SUPPORT_CREATE__ = async (uid, ticketId, ticket, firstMessage) => {
+      const base = `supportTickets/${uid}/${ticketId}`;
+      await Promise.all([
+        set(ref(db, base + '/ownerUid'), ticket.ownerUid),
+        set(ref(db, base + '/subject'), ticket.subject),
+        set(ref(db, base + '/category'), ticket.category),
+        set(ref(db, base + '/createdAt'), ticket.createdAt),
+        set(ref(db, base + '/status'), 'open'),
+        set(ref(db, base + '/messages/' + firstMessage.id), firstMessage)
+      ]);
+    };
+    window.__FIREBASE_SUPPORT_ADD_MESSAGE__ = (uid, ticketId, message) =>
+      set(ref(db, `supportTickets/${uid}/${ticketId}/messages/${message.id}`), message);
+    window.__FIREBASE_SUPPORT_SET_STATUS__ = (uid, ticketId, status) =>
+      set(ref(db, `supportTickets/${uid}/${ticketId}/status`), status);
+    window.__FIREBASE_SUPPORT_ON_VALUE__ = (cb, onError) => {
+      let stopValue = null;
+      const stopAuth = onAuthStateChanged(auth, (user) => {
+        if (stopValue) { stopValue(); stopValue = null; }
+        if (!user || user.emailVerified !== true) return;
+        const isAdmin = window.__SDX_ADMIN_EMAILS__.includes(String(user.email || '').trim().toLowerCase());
+        stopValue = onValue(ref(db, isAdmin ? 'supportTickets' : `supportTickets/${user.uid}`), cb, onError);
       });
       return () => { stopAuth(); if (stopValue) stopValue(); };
     };
@@ -4382,6 +4457,7 @@
         referralRecords: [],
         referralDiscountCredits: {},
         referralDiscountUsedBy: {},
+        adminAuditLog: [],
         pendingIncomingRefToken: '',
         orders: [],
         globalChat: [],
@@ -4511,6 +4587,20 @@
       return Boolean(fbUser && fbUser.email);
     }
 
+    function recordAdminAudit(action, detail) {
+      if (!isAdminSession()) return;
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      state.adminAuditLog = asArray(state.adminAuditLog);
+      state.adminAuditLog.unshift({
+        id: 'audit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        action: String(action || 'Изменение'),
+        detail: String(detail || '').slice(0, 180),
+        adminEmail: String(user && user.email || ''),
+        createdAt: Date.now()
+      });
+      state.adminAuditLog = state.adminAuditLog.slice(0, 100);
+    }
+
     function getUserIdentityKey() {
       const email = ((state.googleUser && state.googleUser.email) || '').trim().toLowerCase();
       if (email) return `user:${email}`;
@@ -4596,6 +4686,7 @@
         referralRecords: state.referralRecords,
         referralDiscountCredits: state.referralDiscountCredits,
         referralDiscountUsedBy: state.referralDiscountUsedBy,
+        adminAuditLog: asArray(state.adminAuditLog).slice(0, 100),
         orders: state.orders,
         globalChat: state.globalChat,
         accountChat: state.accountChat,
@@ -4804,6 +4895,7 @@
       if (remote.referralDiscountUsedBy && typeof remote.referralDiscountUsedBy === 'object') {
         state.referralDiscountUsedBy = { ...asObject(remote.referralDiscountUsedBy) };
       }
+      if (Array.isArray(remote.adminAuditLog)) state.adminAuditLog = remote.adminAuditLog.filter(Boolean).slice(0, 100);
       if (Array.isArray(remote.orders)) state.orders = remote.orders.filter(Boolean);
 
       if (typeof remote.walletBalance === 'number' && Number.isFinite(remote.walletBalance)) {
@@ -8862,6 +8954,9 @@
 
       const statusEl = document.getElementById('referral-user-discount-status');
       const credits = Number((asObject(state.referralDiscountCredits))[myKey] || 0);
+      const usedCredits = Number((asObject(state.referralDiscountUsedBy))[myKey] || 0);
+      const bonusSummary = document.getElementById('ref-bonus-summary');
+      if (bonusSummary) bonusSummary.innerHTML = `Доступно реферальных скидок 5%: <strong style="color:#86efac;">${credits}</strong> · Использовано: <strong>${usedCredits}</strong><br>Промокод <strong style="color:#c4b5fd;">DROX777</strong> даёт дополнительную скидку 2% на товары. Реферальная скидка начисляется после первого пополнения приглашённого пользователя.`;
       if (statusEl) {
         if (credits > 0) {
           statusEl.style.color = '#4ade80';
@@ -8889,6 +8984,9 @@
       if (totalEl) totalEl.textContent = String(recs.length);
       if (lvl1El) lvl1El.textContent = String(activatedCount);
       if (lvl2El) lvl2El.textContent = String(credits);
+      const bonusSummary = document.getElementById('ref-bonus-summary');
+      const usedCredits = Number((asObject(state.referralDiscountUsedBy))[myKey] || 0);
+      if (bonusSummary) bonusSummary.innerHTML = `Доступно реферальных скидок 5%: <strong style="color:#86efac;">${credits}</strong> · Использовано: <strong>${usedCredits}</strong><br>Промокод <strong style="color:#c4b5fd;">DROX777</strong> даёт дополнительную скидку 2% на товары. Скидка 5% начисляется после первого пополнения приглашённого друга.`;
 
       const box = document.getElementById('referrals-list');
       if (!box) return;
@@ -8922,15 +9020,184 @@
       box.innerHTML = myStatusCard + adminCards;
     }
 
+    let supportTicketsCache = {};
+    let supportListenerStop = null;
+    let activeSupportTicketUid = '';
+    let activeSupportTicketId = '';
+
+    function openSupportCenter() {
+      const modal = document.getElementById('support-modal');
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (modal) modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const hint = document.getElementById('support-auth-hint');
+      const form = document.getElementById('support-ticket-form');
+      if (!user || user.emailVerified !== true) {
+        if (hint) hint.textContent = 'Чтобы создать обращение и видеть переписку, войдите через Google и подтвердите почту.';
+        if (form) form.style.display = 'none';
+        const list = document.getElementById('support-ticket-list');
+        if (list) list.innerHTML = '<div class="empty-msg">Войдите через Google, чтобы открыть поддержку.</div>';
+        return;
+      }
+      if (hint) hint.textContent = isAdminSession() ? 'Входящие обращения покупателей. Откройте обращение, чтобы ответить.' : 'Создайте обращение — ответ администратора появится здесь.';
+      if (form) form.style.display = isAdminSession() ? 'none' : 'block';
+      if (supportListenerStop) supportListenerStop();
+      if (typeof window.__FIREBASE_SUPPORT_ON_VALUE__ === 'function') {
+        supportListenerStop = window.__FIREBASE_SUPPORT_ON_VALUE__((snap) => {
+          supportTicketsCache = snap && typeof snap.val === 'function' ? (snap.val() || {}) : {};
+          renderSupportCenter();
+        }, error => {
+          console.error('ShopDrox support listener failed:', error);
+          if (hint) hint.textContent = 'Не удалось загрузить обращения. Проверьте Firebase Realtime Database Rules.';
+        });
+      }
+    }
+
+    function closeSupportCenter() {
+      const modal = document.getElementById('support-modal');
+      if (modal) modal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (supportListenerStop) { supportListenerStop(); supportListenerStop = null; }
+    }
+
+    function renderSupportCenter() {
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const list = document.getElementById('support-ticket-list');
+      if (!user || !list) return;
+      const isAdmin = isAdminSession();
+      const rows = [];
+      if (isAdmin) {
+        Object.entries(asObject(supportTicketsCache)).forEach(([uid, tickets]) => {
+          Object.entries(asObject(tickets)).forEach(([ticketId, ticket]) => rows.push({ uid, ticketId, ticket }));
+        });
+      } else {
+        Object.entries(asObject(supportTicketsCache)).forEach(([ticketId, ticket]) => rows.push({ uid: user.uid, ticketId, ticket }));
+      }
+      rows.sort((a,b) => Number(b.ticket.createdAt || 0) - Number(a.ticket.createdAt || 0));
+      list.innerHTML = rows.length ? rows.map(row => `<button type="button" class="market-card" style="text-align:left;color:#fff;width:100%;" onclick="openSupportTicket('${escapeHtml(row.uid)}','${escapeHtml(row.ticketId)}')"><strong>${escapeHtml(row.ticket.subject || 'Обращение')}</strong><div style="font-size:.75rem;color:var(--text-muted);">${escapeHtml(row.ticket.category || '')} · ${escapeHtml(row.ticket.status || 'open')} · ${escapeHtml(row.ticket.createdAt ? new Date(row.ticket.createdAt).toLocaleString('ru-RU') : '')}</div><div style="font-size:.8rem;margin-top:4px;">Сообщений: ${asArray(row.ticket.messages).length || Object.keys(asObject(row.ticket.messages)).length}</div></button>`).join('') : '<div class="empty-msg">Обращений пока нет.</div>';
+      if (activeSupportTicketUid && activeSupportTicketId) renderSupportTicketThread();
+    }
+
+    function openSupportTicket(uid, ticketId) {
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!user || (!isAdminSession() && user.uid !== uid)) return;
+      activeSupportTicketUid = String(uid);
+      activeSupportTicketId = String(ticketId);
+      const thread = document.getElementById('support-ticket-thread');
+      const form = document.getElementById('support-ticket-form');
+      if (thread) thread.style.display = 'block';
+      if (form) form.style.display = 'none';
+      renderSupportTicketThread();
+    }
+
+    function closeSupportTicketThread() {
+      activeSupportTicketUid = '';
+      activeSupportTicketId = '';
+      const thread = document.getElementById('support-ticket-thread');
+      const form = document.getElementById('support-ticket-form');
+      if (thread) thread.style.display = 'none';
+      if (form) form.style.display = isAdminSession() ? 'none' : 'block';
+    }
+
+    function renderSupportTicketThread() {
+      const ticket = asObject(asObject(supportTicketsCache)[activeSupportTicketUid])[activeSupportTicketId];
+      if (!ticket) return;
+      const title = document.getElementById('support-thread-title');
+      const feed = document.getElementById('support-ticket-messages');
+      const actions = document.getElementById('support-admin-status-actions');
+      if (title) title.textContent = (ticket.subject || 'Обращение') + ' · ' + (ticket.status || 'open');
+      const messages = Object.values(asObject(ticket.messages)).sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+      if (feed) feed.innerHTML = messages.map(m => `<div class="chat-msg-bubble ${m.isAdmin ? 'mine' : ''}"><div style="font-size:.72rem;color:#86efac;font-weight:800;">${escapeHtml(m.sender || 'Пользователь')} · ${escapeHtml(m.createdAt ? new Date(m.createdAt).toLocaleString('ru-RU') : '')}</div><div style="margin-top:4px;white-space:pre-wrap;">${escapeHtml(m.text || '')}</div></div>`).join('') || '<div class="empty-msg">Сообщений пока нет.</div>';
+      if (feed) feed.scrollTop = feed.scrollHeight;
+      if (actions) actions.innerHTML = isAdminSession() && ticket.status !== 'closed' ? '<button type="button" class="btn-ghost" onclick="setSupportTicketStatus(\'closed\')">Закрыть обращение</button>' : (isAdminSession() ? '<span style="font-size:.78rem;color:#86efac;">Обращение закрыто</span>' : '');
+    }
+
+    async function createSupportTicket(event) {
+      event.preventDefault();
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const textValue = String(document.getElementById('support-ticket-text')?.value || '').trim();
+      if (!user || user.emailVerified !== true || !textValue || typeof window.__FIREBASE_SUPPORT_CREATE__ !== 'function') return;
+      const id = 'SUP-' + Date.now().toString(36).toUpperCase();
+      const now = Date.now();
+      const firstMessage = { id: 'msg_' + now, ownerUid: user.uid, sender: user.displayName || user.email || 'Покупатель', text: textValue.slice(0,1200), createdAt: now, isAdmin: false };
+      const ticket = { ownerUid: user.uid, subject: textValue.slice(0,72), category: String(document.getElementById('support-category')?.value || 'Другое'), createdAt: now };
+      try {
+        await window.__FIREBASE_SUPPORT_CREATE__(user.uid, id, ticket, firstMessage);
+        const input = document.getElementById('support-ticket-text');
+        if (input) input.value = '';
+        activeSupportTicketUid = user.uid;
+        activeSupportTicketId = id;
+        const thread = document.getElementById('support-ticket-thread');
+        if (thread) thread.style.display = 'block';
+        if (typeof event.target.reset === 'function') event.target.reset();
+        renderSupportCenter();
+      } catch (error) {
+        console.error('Support ticket create failed:', error);
+        alert('Не удалось создать обращение. Проверьте, опубликованы ли новые Realtime Database Rules.');
+      }
+    }
+
+    async function sendSupportMessage(event) {
+      event.preventDefault();
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const textValue = String(document.getElementById('support-reply-text')?.value || '').trim();
+      if (!user || user.emailVerified !== true || !activeSupportTicketUid || !activeSupportTicketId || !textValue) return;
+      if (!isAdminSession() && user.uid !== activeSupportTicketUid) return;
+      const messageId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+      const message = { id: messageId, ownerUid: user.uid, sender: isAdminSession() ? 'Поддержка ShopDrox' : (user.displayName || user.email || 'Покупатель'), text: textValue.slice(0,1200), createdAt: Date.now(), isAdmin: isAdminSession() };
+      try {
+        await window.__FIREBASE_SUPPORT_ADD_MESSAGE__(activeSupportTicketUid, activeSupportTicketId, message);
+        if (isAdminSession()) await window.__FIREBASE_SUPPORT_SET_STATUS__(activeSupportTicketUid, activeSupportTicketId, 'answered');
+        const input = document.getElementById('support-reply-text');
+        if (input) input.value = '';
+      } catch (error) {
+        console.error('Support reply failed:', error);
+        alert('Не удалось отправить сообщение. Проверьте Realtime Database Rules.');
+      }
+    }
+
+    async function setSupportTicketStatus(status) {
+      if (!isAdminSession() || !activeSupportTicketUid || !activeSupportTicketId || !['open','answered','closed'].includes(status)) return;
+      try { await window.__FIREBASE_SUPPORT_SET_STATUS__(activeSupportTicketUid, activeSupportTicketId, status); }
+      catch (error) { console.error('Support status update failed:', error); alert('Не удалось изменить статус обращения.'); }
+    }
+
     function openAdminSiteModal() {
       if (!isAdminSession()) return;
       populateGameSelects();
       renderAdminAdsList();
       renderAdminCatalogManager();
+      renderAdminAnalytics();
+      renderAdminAnalytics();
       const m = document.getElementById('admin-modal');
       if (m) {
         m.classList.add('open');
         document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function renderAdminAnalytics() {
+      if (!isAdminSession()) return;
+      const grid = document.getElementById('admin-analytics-grid');
+      const log = document.getElementById('admin-audit-log');
+      const orders = asArray(state.orders);
+      const paidOrders = orders.filter(o => /оплачен|выполнен|заверш[её]н/i.test(String(o.status || '')));
+      const pendingOrders = orders.filter(o => /ожидает|провер/i.test(String(o.status || '')));
+      const revenue = paidOrders.reduce((sum, o) => sum + (Number(o.priceNum) || parsePriceNumber(o.priceStr)), 0);
+      const activatedRefs = asArray(state.referralRecords).filter(r => r && r.firstTopupDone).length;
+      const metrics = [
+        ['Заказы всего', orders.length],
+        ['Подтверждённые заказы', paidOrders.length],
+        ['Ожидают проверки', pendingOrders.length],
+        ['Подтверждённая выручка', formatTjs(revenue)],
+        ['Аккаунты в продаже', asArray(state.accounts).length],
+        ['Активные рефералы', activatedRefs],
+        ['Отзывы', asArray(state.reviews).length]
+      ];
+      if (grid) grid.innerHTML = metrics.map(([label, value]) => `<div class="ref-stat-card"><div class="ref-stat-val" style="font-size:1.05rem;">${escapeHtml(value)}</div><div class="ref-stat-lbl">${escapeHtml(label)}</div></div>`).join('');
+      if (log) {
+        const entries = asArray(state.adminAuditLog).slice(0, 60);
+        log.innerHTML = entries.length ? entries.map(item => `<div class="ad-list-item" style="display:block;"><strong>${escapeHtml(item.action || 'Изменение')}</strong><div style="font-size:.76rem;color:var(--text-muted);">${escapeHtml(item.adminEmail || '')} · ${escapeHtml(item.createdAt ? new Date(item.createdAt).toLocaleString('ru-RU') : '')}</div><div style="font-size:.8rem;margin-top:3px;">${escapeHtml(item.detail || '')}</div></div>`).join('') : '<div class="empty-msg">Пока нет записей. Действия администраторов будут появляться здесь.</div>';
       }
     }
 
@@ -8957,7 +9224,9 @@
       game.name = name;
       if (cover) game.img = cover;
       game.customCover = cover || game.customCover || '';
+      recordAdminAudit('Изменена игра', game.name);
       saveState();
+      renderAdminAnalytics();
       renderAdminCatalogManager();
       renderAll();
     }
@@ -8972,7 +9241,9 @@
       if (!name || !price) { alert('Заполните название и цену товара.'); return; }
       item.name = name;
       item.price = price;
+      recordAdminAudit('Изменён товар', game.name + ' · ' + item.name);
       saveState();
+      renderAdminAnalytics();
       renderAdminCatalogManager();
       if (currentGamePageId === gameId) renderGamePage();
     }
@@ -8984,7 +9255,9 @@
       const item = asArray(game.items).find(x => String(x.id) === String(itemId));
       if (!item || !confirm('Удалить товар «' + String(item.name || 'Без названия') + '»?')) return;
       game.items = asArray(game.items).filter(x => String(x.id) !== String(itemId));
+      recordAdminAudit('Удалён товар', game.name + ' · ' + item.name);
       saveState();
+      renderAdminAnalytics();
       renderAdminCatalogManager();
       if (currentGamePageId === gameId) renderGamePage();
     }
@@ -8995,7 +9268,9 @@
       if (!game || !confirm('Удалить игру «' + String(game.name || '') + '» вместе со всем её каталогом? Это действие нельзя отменить.')) return;
       state.games = asArray(state.games).filter(g => String(g.id) !== String(gameId));
       if (currentGamePageId === gameId) currentGamePageId = null;
+      recordAdminAudit('Удалена игра', game.name);
       saveState();
+      renderAdminAnalytics();
       populateGameSelects();
       renderAdminCatalogManager();
       renderAll();
@@ -9086,6 +9361,7 @@
       }
       state.ads = asArray(state.ads);
       state.ads.unshift({ id: 'ad_' + Date.now(), type, title, url, gameId, targetType, ctaLabel });
+      recordAdminAudit('Добавлена реклама', title);
       if (state.ads.length > MAX_ADS) state.ads = state.ads.slice(0, MAX_ADS);
       uploadedAdDataUrl = '';
       e.target.reset();
@@ -9111,6 +9387,8 @@
 
     function deletePromoAd(idx) {
       if (!isAdminSession()) return;
+      const removedAd = asArray(state.ads)[Number(idx)];
+      recordAdminAudit('Удалена реклама', removedAd && removedAd.title || 'Рекламный слайд');
       state.ads = asArray(state.ads).filter((a, i) => i !== Number(idx));
       if (activeAdIndex >= state.ads.length) activeAdIndex = 0;
       saveState();
@@ -9256,6 +9534,7 @@
       renderCommunityGallery();
       renderOnlineCount();
       renderStats();
+      renderAdminAnalytics();
       renderNewsletterStatus();
     }
 
