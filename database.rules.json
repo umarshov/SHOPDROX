@@ -313,7 +313,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$noticeId": {
-          ".write": "auth != null && (auth.uid === $uid || (!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $uid))",
+          ".write": "auth != null && (auth.uid === $uid || (!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $uid && ((newData.child('type').val() === 'chat_activity' && newData.child('senderUid').val() === $uid) || ((newData.child('type').val() === 'gallery_like' || newData.child('type').val() === 'gallery_comment') && root.child('publicCommunity/galleryPosts').child(newData.child('link').val()).child('ownerUid').val() === $uid))))",
           ".validate": "newData.hasChildren(['id','recipientUid','senderUid','type','title','body','createdAt','read']) && newData.child('id').val() === $noticeId && newData.child('recipientUid').val() === $uid",
           "id": {
             ".validate": "newData.isString() && newData.val() === $noticeId"
