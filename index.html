@@ -2742,6 +2742,95 @@
       .admin-catalog-item { grid-template-columns:1fr 1fr; }
       .admin-catalog-item button { width:100%; }
     }
+
+    /* Final ShopDrox palette: purple first, a little red, and clean white. */
+    :root {
+      --red-main:#a855f7 !important;
+      --red-dark:#6d28d9 !important;
+      --red-soft:rgba(168,85,247,.18) !important;
+      --gold:#c084fc !important;
+      --green:#a855f7 !important;
+      --text-main:#ffffff !important;
+      --text-muted:#d8c9ef !important;
+      --sdx-accent:#a855f7 !important;
+      --sdx-accent-bright:#e9d5ff !important;
+      --sdx-accent-soft:rgba(168,85,247,.18) !important;
+      --sdx-accent-border:rgba(192,132,252,.48) !important;
+    }
+    body {
+      color:#ffffff !important;
+      background:
+        radial-gradient(ellipse at 12% 14%,rgba(168,85,247,.24),transparent 42%),
+        radial-gradient(ellipse at 88% 18%,rgba(220,38,38,.09),transparent 40%),
+        radial-gradient(ellipse at 50% 95%,rgba(109,40,217,.22),transparent 48%),
+        linear-gradient(180deg,#080511 0%,#130a20 55%,#080511 100%) !important;
+      background-attachment:fixed !important;
+    }
+    #bg-ambient-layer {
+      background:
+        radial-gradient(ellipse at 18% 28%,rgba(168,85,247,.20),transparent 38%),
+        radial-gradient(ellipse at 82% 25%,rgba(220,38,38,.09),transparent 40%),
+        radial-gradient(ellipse at 52% 82%,rgba(109,40,217,.16),transparent 44%) !important;
+    }
+    header {
+      background:rgba(10,6,19,.97) !important;
+      border-bottom-color:rgba(192,132,252,.58) !important;
+      box-shadow:0 8px 28px rgba(0,0,0,.72),0 1px 16px rgba(168,85,247,.2) !important;
+    }
+    .brand-crown {
+      background:#10091d !important;
+      border:1px solid rgba(192,132,252,.9) !important;
+      box-shadow:0 0 14px rgba(168,85,247,.42),inset 0 0 10px rgba(168,85,247,.14) !important;
+    }
+    .brand-name,.brand-name > span {
+      color:#e9d5ff !important;
+      -webkit-text-fill-color:#e9d5ff !important;
+      background:none !important;
+      text-shadow:0 0 5px rgba(255,255,255,.42),0 0 12px rgba(168,85,247,.78) !important;
+    }
+    .brand-name { filter:drop-shadow(0 0 8px rgba(168,85,247,.45)) !important; }
+    .splash-title span { color:#e9d5ff !important; -webkit-text-fill-color:#e9d5ff !important; }
+    .splash-ring {
+      border-top-color:#ffffff !important;
+      border-right-color:#a855f7 !important;
+      border-bottom-color:#ef4444 !important;
+      border-left-color:#6d28d9 !important;
+      box-shadow:0 0 26px rgba(168,85,247,.38) !important;
+    }
+    .section-box,.global-chat-box,.promo-strip-wrap,.ref-screen-wrap,
+    .game-tile,.market-card,.account-card,.review-card,.tourney-card,.item-box,
+    .panel,.modal-card,.wallet-ref-card,.admin-panel-box {
+      background-color:rgba(22,12,36,.94) !important;
+      border-color:rgba(192,132,252,.38) !important;
+    }
+    .nav-pill,.wallet-top-btn,.google-chip,.btn-ghost,.burger-cat-btn,
+    .cat-item,.input-dark,.tab-btn,.wallet-preset-btn,.wallet-pay-tile {
+      border-color:rgba(192,132,252,.48) !important;
+      color:#ffffff !important;
+    }
+    .nav-pill:hover,.nav-pill.active,.burger-cat-btn:hover,.burger-cat-btn.open,
+    .cat-item:hover,.cat-item.active,.tab-btn.active,.wallet-preset-btn.active {
+      background:linear-gradient(120deg,#6d28d9,#a855f7 78%,#ef4444) !important;
+      border-color:#e9d5ff !important;
+      color:#ffffff !important;
+      box-shadow:0 0 15px rgba(168,85,247,.3) !important;
+    }
+    .btn-red,.btn-green,.tourney-open-btn,.admin-save-btn,
+    .wallet-submit-btn,.promo-cta-btn {
+      background:linear-gradient(120deg,#6d28d9,#a855f7 78%,#c084fc) !important;
+      border-color:rgba(233,213,255,.72) !important;
+      color:#ffffff !important;
+    }
+    .section-heading,.panel-heading,.game-guide-kicker,
+    .game-guide-support a,.wallet-ref-title,.ref-link-label {
+      color:#e9d5ff !important;
+    }
+    a { color:#d8b4fe !important; }
+    a:hover { color:#ffffff !important; }
+    input,select,textarea {
+      accent-color:#a855f7;
+      border-color:rgba(192,132,252,.5) !important;
+    }
   </style>
   <style>
     .sdx-online-chip { white-space:nowrap; gap:7px; padding:.36rem .62rem; }
@@ -5760,7 +5849,7 @@
     }
 
     const STATIC_ICONS = {
-      crown: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shopDroxOrange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a3"/><stop offset=".48" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c2410c"/></linearGradient><filter id="sdGlow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#090909" stroke="url(#shopDroxOrange)" stroke-width="2.5"/><rect x="5" y="5" width="54" height="54" rx="11" fill="none" stroke="#ff9a36" stroke-opacity=".32"/><path d="M10 13h44" stroke="#ff9a36" stroke-opacity=".35" stroke-width="1"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="-2.5" fill="url(#shopDroxOrange)" filter="url(#sdGlow)">SD</text></svg>',
+      crown: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shopDroxPurple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#a855f7"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><filter id="sdGlow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#10091d" stroke="url(#shopDroxPurple)" stroke-width="2.5"/><rect x="5" y="5" width="54" height="54" rx="11" fill="none" stroke="#ef4444" stroke-opacity=".34"/><path d="M10 13h44" stroke="#ffffff" stroke-opacity=".45" stroke-width="1"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="-2.5" fill="url(#shopDroxPurple)" filter="url(#sdGlow)">SD</text></svg>',
       home: '<svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10l-9-7z"/></svg>',
       star: '<svg viewBox="0 0 24 24"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>',
       bag: '<svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 1 1 12 0v1h3v15H3V7h3zm2 0h8V6a4 4 0 0 0-8 0v1z"/></svg>',
