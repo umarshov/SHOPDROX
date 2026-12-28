@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://umarshov.github.io/SHOPDROX/">
   <meta property="og:title" content="ShopDrox">
   <meta property="og:description" content="Магазин игровых товаров и аккаунтов ShopDrox.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22o%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%23ffe0a3%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23ff8a1f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c2410c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2262%22 height=%2262%22 rx=%2215%22 fill=%22%23090909%22 stroke=%22url(%23o)%22 stroke-width=%222.5%22/%3E%3Ctext x=%2232%22 y=%2243%22 text-anchor=%22middle%22 font-family=%22Arial,sans-serif%22 font-size=%2228%22 font-weight=%22900%22 letter-spacing=%22-2%22 fill=%22url(%23o)%22%3ESD%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22o%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%23f3e8ff%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23a855f7%22/%3E%3Cstop offset=%221%22 stop-color=%22%236d28d9%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2262%22 height=%2262%22 rx=%2215%22 fill=%22%23090909%22 stroke=%22url(%23o)%22 stroke-width=%222.5%22/%3E%3Ctext x=%2232%22 y=%2243%22 text-anchor=%22middle%22 font-family=%22Arial,sans-serif%22 font-size=%2228%22 font-weight=%22900%22 letter-spacing=%22-2%22 fill=%22url(%23o)%22%3ESD%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -2529,19 +2529,24 @@
     #snow-layer .snowflake { animation-name: snowFall !important; animation-timing-function: linear !important; }
     #snow-layer .shooting-star { animation-name: starFall !important; animation-timing-function: linear !important; }
 
-    /* ShopDrox black + royal gold + crimson theme, matched to the SD favicon. */
+    /* ShopDrox modern violet theme. The existing page and ambient backgrounds are intentionally preserved. */
     :root {
       --bg-dark: #050505 !important;
-      --bg-panel: rgba(12, 10, 9, .96) !important;
-      --bg-card: rgba(20, 14, 12, .97) !important;
-      --red-main: #dc2626 !important;
-      --red-glow: rgba(220, 38, 38, .38) !important;
-      --red-border: rgba(212, 175, 55, .42) !important;
-      --gold: #d4af37 !important;
-      --green: #d4af37 !important;
-      --text-main: #fffaf0 !important;
-      --text-muted: #d6c9ad !important;
+      --bg-panel: rgba(12, 10, 20, .96) !important;
+      --bg-card: rgba(18, 14, 29, .97) !important;
+      --red-main: #8b5cf6 !important;
+      --red-glow: rgba(139, 92, 246, .38) !important;
+      --red-border: rgba(168, 85, 247, .42) !important;
+      --gold: #a78bfa !important;
+      --green: #8b5cf6 !important;
+      --text-main: #f8f7ff !important;
+      --text-muted: #c4bdd8 !important;
+      --sdx-accent: #a855f7;
+      --sdx-accent-bright: #c084fc;
+      --sdx-accent-soft: rgba(168, 85, 247, .18);
+      --sdx-accent-border: rgba(192, 132, 252, .42);
     }
+    /* Keep the current background exactly as it is. */
     body {
       color: #fffaf0 !important;
       background:
@@ -2559,91 +2564,103 @@
     }
     header {
       background: rgba(7,6,5,.97) !important;
-      border-bottom-color: rgba(212,175,55,.58) !important;
-      box-shadow: 0 8px 28px rgba(0,0,0,.75), 0 1px 12px rgba(212,175,55,.08) !important;
+      border-bottom-color: var(--sdx-accent-border) !important;
+      box-shadow: 0 8px 28px rgba(0,0,0,.75), 0 1px 14px rgba(168,85,247,.12) !important;
     }
     .brand-crown {
-      background: linear-gradient(135deg, #fff1a6, #d4af37 52%, #8f1d1d) !important;
-      color: #160d05 !important;
-      box-shadow: 0 0 16px rgba(212,175,55,.34) !important;
+      background: linear-gradient(135deg, #f3e8ff, #a855f7 52%, #6d28d9) !important;
+      color: #160d25 !important;
+      box-shadow: 0 0 16px rgba(168,85,247,.38) !important;
     }
     .brand-name span, .section-heading, .panel-heading,
     .game-guide-kicker, .game-guide-support a {
-      color: #e7c65a !important;
+      color: #c084fc !important;
     }
-    a { color: #e7c65a !important; }
-    a:hover { color: #ff6666 !important; }
+    a { color: #c4a1ff !important; }
+    a:hover { color: #e9d5ff !important; }
     .nav-pill, .wallet-top-btn, .google-chip, .btn-ghost,
     .burger-cat-btn, .cat-item, .input-dark {
-      background-color: rgba(18,12,10,.94) !important;
-      border-color: rgba(212,175,55,.42) !important;
-      color: #fff4d6 !important;
+      background-color: rgba(18,12,28,.94) !important;
+      border-color: var(--sdx-accent-border) !important;
+      color: #f5edff !important;
     }
     .nav-pill:hover, .nav-pill.active,
     .burger-cat-btn:hover, .burger-cat-btn.open,
     .cat-item:hover, .cat-item.active {
-      background: linear-gradient(135deg, #8f1d1d, #c99b2e) !important;
-      border-color: #f2d675 !important;
-      color: #fffaf0 !important;
-      box-shadow: 0 0 13px rgba(212,175,55,.22) !important;
+      background: linear-gradient(135deg, #6d28d9, #a855f7) !important;
+      border-color: #d8b4fe !important;
+      color: #fff !important;
+      box-shadow: 0 0 15px rgba(168,85,247,.28) !important;
     }
-    .btn-red, .btn-green, .tourney-open-btn {
-      background: linear-gradient(135deg, #8f1717 0%, #c08b22 100%) !important;
-      border-color: rgba(242,214,117,.72) !important;
-      color: #fffaf0 !important;
-      box-shadow: 0 0 14px rgba(180,35,35,.22) !important;
+    .btn-red, .btn-green, .tourney-open-btn,
+    .admin-dashboard-nav button.active, .tab-btn.active {
+      background: linear-gradient(135deg, #6d28d9 0%, #a855f7 100%) !important;
+      border-color: rgba(216,180,254,.78) !important;
+      color: #fff !important;
+      box-shadow: 0 0 14px rgba(139,92,246,.24) !important;
     }
     .btn-ghost:hover, .wallet-top-btn:hover, .wallet-top-btn.active,
     .google-chip:hover {
-      background: rgba(143,29,29,.28) !important;
-      border-color: #e7c65a !important;
+      background: rgba(109,40,217,.28) !important;
+      border-color: #c084fc !important;
     }
     .side-panel, .section-box, .global-chat-box, .promo-strip-wrap,
     .market-card, .account-card, .review-card, .tourney-card,
     .game-guide-box, .modal-content, .modal-card, .dialog-box {
-      border-color: rgba(212,175,55,.30) !important;
-      background-color: rgba(14,10,9,.94) !important;
-      box-shadow: 0 10px 28px rgba(0,0,0,.48), 0 0 14px rgba(212,175,55,.045) !important;
+      border-color: rgba(192,132,252,.32) !important;
+      box-shadow: 0 10px 28px rgba(0,0,0,.48), 0 0 15px rgba(168,85,247,.07) !important;
     }
     .global-chat-feed, .global-chat-line, .game-guide-steps li {
-      background-color: rgba(5,4,4,.82) !important;
-      border-color: rgba(212,175,55,.20) !important;
+      border-color: rgba(192,132,252,.22) !important;
     }
     .panel-heading, .section-heading, .game-guide-box h2,
-    .game-guide-steps strong { color: #f0d77b !important; }
+    .game-guide-steps strong { color: #d8b4fe !important; }
     .cat-icon-badge, .game-guide-steps li::before {
-      background: linear-gradient(135deg, #e7c65a, #a87920) !important;
-      color: #1a1007 !important;
-      border-color: #f2d675 !important;
+      background: linear-gradient(135deg, #c084fc, #7e22ce) !important;
+      color: #fff !important;
+      border-color: #d8b4fe !important;
     }
-    .promo-strip-wrap { border-color: rgba(212,175,55,.58) !important; }
+    .promo-strip-wrap { border-color: rgba(192,132,252,.48) !important; }
     .promo-garland {
-      background: repeating-linear-gradient(90deg, #d4af37 0 12px, #8f1d1d 12px 24px, #f2d675 24px 36px, #090604 36px 48px) !important;
+      background: repeating-linear-gradient(90deg, #a855f7 0 12px, #6d28d9 12px 24px, #d8b4fe 24px 36px, #090604 36px 48px) !important;
     }
     .game-guide-warning {
-      border-color: rgba(212,175,55,.35) !important;
-      background: rgba(120,53,15,.16) !important;
-      color: #f5df9a !important;
+      border-color: rgba(192,132,252,.35) !important;
+      background: rgba(88,28,135,.16) !important;
+      color: #e9d5ff !important;
     }
-    input, select, textarea {
-      accent-color: #d4af37;
-    }
+    input, select, textarea { accent-color: #a855f7 !important; }
     input:not([type="checkbox"]):not([type="radio"]), select, textarea {
-      border-color: rgba(212,175,55,.32) !important;
-      background-color: rgba(8,7,6,.94) !important;
-      color: #fff4d6 !important;
+      border-color: rgba(192,132,252,.34) !important;
+      color: #f5edff !important;
     }
     input:focus, select:focus, textarea:focus {
-      border-color: #e7c65a !important;
-      box-shadow: 0 0 0 2px rgba(212,175,55,.14) !important;
+      border-color: #c084fc !important;
+      box-shadow: 0 0 0 2px rgba(168,85,247,.17) !important;
     }
-    .snowflake {
-      color: rgba(255,239,190,.9) !important;
-      text-shadow: 0 0 7px rgba(212,175,55,.45), 0 0 13px rgba(220,38,38,.22) !important;
+    :focus-visible { outline-color: #c084fc !important; }
+    .sdx-accounts-market .tab-btn,
+    .admin-dashboard-nav button, .admin-catalog-game,
+    .admin-catalog-item, #admin-modal .admin-panel-box {
+      border-color: rgba(192,132,252,.32) !important;
     }
-    .shooting-star {
-      box-shadow: 0 0 7px 2px rgba(255,239,190,.95), 0 0 18px 5px rgba(212,175,55,.55) !important;
+    .sdx-accounts-market .tab-btn.active,
+    .sdx-accounts-market .tab-btn:hover {
+      border-color: #c084fc !important;
+      background: linear-gradient(135deg, rgba(168,85,247,.25), rgba(109,40,217,.42)) !important;
+      color: #f5edff !important;
+      box-shadow: 0 0 12px rgba(168,85,247,.18) !important;
     }
+    .admin-catalog-game summary, .admin-dashboard-nav button,
+    .admin-catalog-game summary span { color: #e9d5ff !important; }
+    .sdx-notification-bell { border-color: rgba(192,132,252,.42) !important; background: rgba(88,28,135,.3) !important; color: #f5d0fe !important; }
+    .sdx-notification-panel { border-color: rgba(192,132,252,.4) !important; }
+    .sdx-notification-item.unread { background: rgba(126,34,206,.22) !important; border-color: rgba(192,132,252,.3) !important; }
+    .ico, .cat-icon-badge svg, .nav-pill svg, .btn-ghost svg,
+    .wallet-top-btn svg, .burger-cat-btn svg { color: #c084fc !important; }
+    .nav-pill.active svg, .cat-item.active svg { color: #fff !important; }
+    .game-favorite-btn.is-favorite { color: #f0abfc !important; border-color: #c084fc !important; }
+    .sdx-online-dot { background: #c084fc !important; box-shadow: 0 0 10px #a855f7 !important; }
 
 
     .sdx-accounts-market { min-width: 0; }
@@ -5759,22 +5776,20 @@
         if (uiSoundContext.state === 'suspended') uiSoundContext.resume();
         const ctx = uiSoundContext;
         const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const filter = ctx.createBiquadFilter();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.045);
-        filter.type = 'lowpass';
-        filter.frequency.value = 1500;
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.09);
+        [740, 988].forEach((frequency, index) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startAt = now + index * 0.045;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(frequency, startAt);
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.018, startAt + 0.009);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.105);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.11);
+        });
       } catch (_) {}
     }
 
@@ -5937,40 +5952,7 @@
     }
 
 
-    // Soft two-note navigation sound. No audio file or external service is used.
-    let shopdroxAudioContext = null;
-    function shopdroxSoftClick() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!shopdroxAudioContext) shopdroxAudioContext = new AudioCtx();
-        if (shopdroxAudioContext.state === 'suspended') shopdroxAudioContext.resume();
-        const ctx = shopdroxAudioContext;
-        const now = ctx.currentTime;
-        [620, 830].forEach((frequency, index) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(frequency, now + index * 0.055);
-          gain.gain.setValueAtTime(0.0001, now + index * 0.055);
-          gain.gain.exponentialRampToValueAtTime(0.026, now + index * 0.055 + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.055 + 0.19);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + index * 0.055);
-          osc.stop(now + index * 0.055 + 0.20);
-        });
-      } catch (error) {
-        // Audio is optional; navigation must continue even if the browser blocks it.
-      }
-    }
-
-    document.addEventListener('click', (event) => {
-      const soundTarget = event.target.closest(
-        '#left-category-list .cat-item, #top-nav .nav-pill, .tab-btn, .brand-logo, #cat-burger-btn'
-      );
-      if (soundTarget) shopdroxSoftClick();
-    }, true);
+    // One shared click chime handles categories, products, buttons and navigation.
 
     function switchTopSection(sec) {
       const sceneBySection = { MAIN: 'home', GAME: 'games', ACCOUNTS: 'accounts', WALLET: 'wallet', REVIEWS: 'social', COMMUNITY: 'social', DONATORS: 'social', TOURNAMENTS: 'tournaments', REFERRALS: 'social', PROFILE: 'wallet', ORDERS: 'wallet' };
