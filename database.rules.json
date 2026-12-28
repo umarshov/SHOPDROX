@@ -258,7 +258,7 @@
             ".validate": "newData.isNumber() && newData.val() > 0"
           },
           "status": {
-            ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com') || (auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists())",
+            ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com') || (auth != null && auth.token.email_verified === true && auth.uid === $uid && newData.val() === 'open')",
             ".validate": "newData.isString() && (newData.val() === 'open' || newData.val() === 'answered' || newData.val() === 'closed')"
           },
           "messages": {
