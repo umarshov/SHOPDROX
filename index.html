@@ -6772,6 +6772,24 @@
       `).join('');
     }
 
+    function getShopDroxBuyerLevel(uid) {
+      if (isAdminSession()) return 99;
+      const currentUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!currentUser || !uid || String(currentUser.uid) !== String(uid)) return 1;
+      const history = asObject(window.__SHOPDROX_BONUS_DATA__ && window.__SHOPDROX_BONUS_DATA__.history);
+      const purchases = Object.values(history).filter(entry => entry && Number(entry.purchaseAmount) > 0).length;
+      return Math.max(1, Math.min(99, purchases + 1));
+    }
+
+    function shopDroxRankBadge(level) {
+      const n = Math.max(1, Math.min(99, Math.floor(Number(level) || 1)));
+      const hue = n >= 99 ? null : Math.round((n - 1) * 3.55);
+      const style = n >= 99
+        ? 'background:linear-gradient(100deg,#ff3b3b,#ffb020,#fff04a,#32d27a,#32c5ff,#8b5cf6,#ff4fc8);color:#170d25;border:1px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.4);'
+        : `background:hsla(${hue},78%,48%,.22);color:hsl(${hue},95%,78%);border:1px solid hsla(${hue},85%,68%,.7);box-shadow:0 0 8px hsla(${hue},85%,55%,.22);`;
+      return `<span class="sdx-buyer-rank" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;padding:2px 7px;border-radius:999px;font-size:.65rem;font-weight:900;letter-spacing:.2px;white-space:nowrap;${style}">${n === 99 ? '👑 ADMIN · LVL 99' : 'LVL ' + n}</span>`;
+    }
+
     function getGlobalChatSenderLabel() {
       if (isAdminSession()) return 'Администратор';
       if (state.googleUser && (state.googleUser.name || state.googleUser.email)) {
@@ -6810,7 +6828,7 @@
       feed.innerHTML = msgs.map(m => `
         <div class="global-chat-line">
           <div style="min-width:0; flex:1;">
-            <strong style="color:#fde047;">${escapeHtml(m.sender || 'Участник')}:</strong>
+            <strong style="color:#fde047;">${escapeHtml(m.sender || 'Участник')}</strong>${shopDroxRankBadge(m.buyerLevel)}:
             <span>${escapeHtml(m.text || '')}</span>
           </div>
           ${isAdminSession() ? `<button type="button" class="btn-ghost" style="padding:0.12rem 0.38rem; font-size:0.66rem; flex-shrink:0;" onclick="deleteGlobalChatMessage('${escapeHtml(m.id)}')" title="Удалить сообщение у всех">✕</button>` : ''}
@@ -6830,7 +6848,7 @@
       const id = 'gmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       if (!authUser || !authUser.emailVerified) { alert('Требуется подтверждённый вход через Google.'); return; }
-      const entry = { id, ownerUid: authUser.uid, sender: String(getGlobalChatSenderLabel()).slice(0, 60), text: txt, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
+      const entry = { id, ownerUid: authUser.uid, buyerLevel: getShopDroxBuyerLevel(authUser.uid), sender: String(getGlobalChatSenderLabel()).slice(0, 60), text: txt, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
       const submit = inp.form && inp.form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
       try {
@@ -9046,7 +9064,7 @@
           <article class="sdx-gallery-card">
             <div class="sdx-gallery-author">
               <img src="${escapeHtml(avatar || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 rx=%2240%22 fill=%22%233b1b68%22/%3E%3Ctext x=%2240%22 y=%2252%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22%3E%3F%3C/text%3E%3C/svg%3E')}" alt="" loading="lazy">
-              <div><strong>${escapeHtml(post.author || 'Игрок')}</strong><small>${escapeHtml(new Date(Number(post.createdAt || Date.now())).toLocaleString('ru-RU'))}</small></div>
+              <div><strong>${escapeHtml(post.author || 'Игрок')}</strong>${shopDroxRankBadge(post.buyerLevel)}<small>${escapeHtml(new Date(Number(post.createdAt || Date.now())).toLocaleString('ru-RU'))}</small></div>
               ${communityCanDeletePost(post) ? `<button type="button" class="sdx-delete-post" onclick="deleteCommunityPost('${escapeHtml(post.id)}')">Удалить</button>` : ''}
             </div>
             ${post.title ? `<h3>${escapeHtml(post.title)}</h3>` : ''}
@@ -9058,7 +9076,7 @@
               <span>💬 ${postComments.length}</span>
             </div>
             <div class="sdx-gallery-comments">
-              ${postComments.slice(-8).map(c => `<div class="sdx-gallery-comment"><strong>${escapeHtml(c.author || 'Игрок')}:</strong> ${escapeHtml(c.text || '')}</div>`).join('')}
+              ${postComments.slice(-8).map(c => `<div class="sdx-gallery-comment"><strong>${escapeHtml(c.author || 'Игрок')}</strong>${shopDroxRankBadge(c.buyerLevel)}: ${escapeHtml(c.text || '')}</div>`).join('')}
             </div>
             <form class="sdx-comment-form" onsubmit="addCommunityComment(event, '${escapeHtml(post.id)}')">
               <input class="input-dark" maxlength="180" placeholder="Написать комментарий..." required>
@@ -9186,7 +9204,7 @@
       const value = String(input && input.value || '').trim();
       if (!value || value.length > 180) return;
       const id = 'comment_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      const comment = { id, ownerUid: authUser.uid, author: communityDisplayName(), text: value, createdAt: Date.now() };
+      const comment = { id, ownerUid: authUser.uid, buyerLevel: getShopDroxBuyerLevel(authUser.uid), author: communityDisplayName(), text: value, createdAt: Date.now() };
       const submit = event.submitter;
       if (submit) submit.disabled = true;
       try {
@@ -9310,7 +9328,7 @@
       if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') { alert('Связь с Firebase ещё не готова. Обновите страницу.'); return; }
       const author = (state.googleUser && (state.googleUser.name || state.googleUser.email)) || 'Гость';
       const id = 'rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const entry = { id, ownerUid: authUser.uid, author: String(author).slice(0, 60), rating, text, date: new Date().toLocaleDateString('ru-RU'), createdAt: Date.now() };
+      const entry = { id, ownerUid: authUser.uid, buyerLevel: getShopDroxBuyerLevel(authUser.uid), author: String(author).slice(0, 60), rating, text, date: new Date().toLocaleDateString('ru-RU'), createdAt: Date.now() };
       const submit = e.submitter;
       if (submit) submit.disabled = true;
       try {
@@ -9347,7 +9365,7 @@
       box.innerHTML = list.map(r => `
         <div class="market-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong>${escapeHtml(r.author || 'Покупатель')}</strong>
+            <strong>${escapeHtml(r.author || 'Покупатель')}</strong>${shopDroxRankBadge(r.buyerLevel)}
             <span style="color:#86efac;">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span>
           </div>
           <div style="font-size:0.84rem;">${escapeHtml(r.text)}</div>
