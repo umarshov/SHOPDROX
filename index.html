@@ -3034,7 +3034,6 @@
         <button type="button" class="nav-pill" data-sec="REFERRALS" onclick="switchTopSection('REFERRALS')">
           🎁 Рефералы (-5%)
         </button>
-        <button type="button" class="nav-pill" onclick="openSupportCenter()">🎧 Поддержка</button>
       </nav>
 
       <div class="header-right">
@@ -3836,7 +3835,6 @@
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('DONATORS')">Топ донатеров</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('REFERRALS')">Рефералы</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ORDERS')">Заказы</button>
-        <button type="button" class="btn-ghost" onclick="openSupportCenter()">Поддержка покупателей</button>
       </div>
 
       <section class="admin-panel-box" id="admin-analytics-section">
@@ -5902,6 +5900,9 @@
         if (!code) {
           status.style.color = 'var(--text-muted)';
           status.textContent = '';
+        } else if (code === 'DROX777') {
+          status.style.color = '#86efac';
+          status.textContent = 'Промокод применён — скидка 2%.';
         } else {
           status.style.color = '#f87171';
           status.textContent = 'Промокод не найден.';
@@ -5921,7 +5922,7 @@
       }
       const item = items[selectedGameItemIdx];
       const dockPromoCode = String(document.getElementById('dock-promo-code')?.value || '').trim().toUpperCase();
-      if (dockPromoCode) {
+      if (dockPromoCode && dockPromoCode !== 'DROX777') {
         const promoStatus = document.getElementById('dock-promo-status');
         if (promoStatus) { promoStatus.style.color = '#f87171'; promoStatus.textContent = 'Промокод не найден. Проверьте ввод.'; }
         return;
@@ -5940,7 +5941,7 @@
         priceNum: parsePriceNumber(item.price),
         defaultId: getComposedPlayerIdValue(),
         defaultMethod: selectedBankMethod,
-        promoCode: ''
+        promoCode: dockPromoCode
       });
     }
 
@@ -5982,13 +5983,15 @@
       const pricing = computeOrderPriceWithReferral(basePrice);
       const promoInput = document.getElementById('pay-promo-code');
       const code = String(promoInput && promoInput.value || '').trim().toUpperCase();
-      const promoValid = false;
-      const promoDiscount = 0;
-      const finalAmt = pricing.finalAmt;
+      const promoValid = code === 'DROX777' && basePrice > 0;
+      const promoDiscount = promoValid ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
+      const finalAmt = Math.max(0, Math.round((pricing.finalAmt - promoDiscount) * 100) / 100);
       const referralLine = pricing.eligible && pricing.discountAmt > 0
         ? `<div style="font-size:0.8rem;color:#4ade80;">Реферальная скидка 5%: −${formatTjs(pricing.discountAmt)}</div>`
         : '';
-      const promoLine = code ? '<div style="font-size:0.78rem;color:#f87171;">Промокод не найден.</div>' : '';
+      const promoLine = promoValid
+        ? `<div style="font-size:0.8rem;color:#86efac;">Дополнительная скидка 2%: −${formatTjs(promoDiscount)}</div>`
+        : (code ? '<div style="font-size:0.78rem;color:#f87171;">Промокод не найден.</div>' : '');
       box.innerHTML = `
         <div style="font-weight:800;font-size:0.95rem;">${escapeHtml(pendingCheckout.gameName)} — ${escapeHtml(pendingCheckout.itemName)}</div>
         <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Базовая цена: ${formatTjs(basePrice)}</div>
@@ -6043,11 +6046,14 @@
       const pricing = computeOrderPriceWithReferral(basePrice);
       const enteredPromoCode = String(document.getElementById('pay-promo-code')?.value || '').trim().toUpperCase();
       const promoCode = enteredPromoCode || String(pendingCheckout.promoCode || '').trim().toUpperCase();
-      if (promoCode) {
+      if (promoCode && promoCode !== 'DROX777') {
         showError('Промокод не найден. Проверьте правильность ввода.');
         return;
       }
-      const promoDiscountAmt = 0;
+      const promoDiscountAmt = promoCode === 'DROX777'
+        ? Math.round(pricing.finalAmt * 0.02 * 100) / 100
+        : 0;
+      pricing.finalAmt = Math.max(0, Math.round((pricing.finalAmt - promoDiscountAmt) * 100) / 100);
       if (!Number.isFinite(pricing.finalAmt) || pricing.finalAmt <= 0) {
         showError('Не удалось проверить сумму заказа. Попробуйте ещё раз.');
         return;
@@ -6253,12 +6259,15 @@
       const refBadge = document.getElementById('order-dock-ref-badge');
       if (item && selEl && priceEl) {
         const pricing = computeOrderPriceWithReferral(parsePriceNumber(item.price));
-        const displayTotal = pricing.finalAmt;
+        const dockCode = String(document.getElementById('dock-promo-code')?.value || '').trim().toUpperCase();
+        const promoDiscount = dockCode === 'DROX777' ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
+        const displayTotal = Math.max(0, Math.round((pricing.finalAmt - promoDiscount) * 100) / 100);
         selEl.textContent = `${game.name} — ${item.name}`;
         priceEl.textContent = `${formatTjs(displayTotal)} / ≈ ₽${Math.round(displayTotal * RUB_PER_TJS)}`;
         if (refBadge) {
           const lines = [];
           if (pricing.eligible && pricing.discountAmt > 0) lines.push(`Реферальная скидка 5%: −${formatTjs(pricing.discountAmt)}`);
+          if (promoDiscount > 0) lines.push(`Дополнительная скидка 2%: −${formatTjs(promoDiscount)}`);
           refBadge.style.display = lines.length ? 'block' : 'none';
           refBadge.textContent = lines.join(' · ');
         }
