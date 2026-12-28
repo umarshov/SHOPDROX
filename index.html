@@ -10611,7 +10611,7 @@
     document.getElementById('sdx-bot-close').addEventListener('click',()=>panel.classList.remove('sdx-open'));
     form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';reply(q);});
     document.querySelectorAll('#sdx-bot-quick button').forEach(b=>b.addEventListener('click',()=>reply(b.dataset.question)));
-    document.getElementById('sdx-bot-human').addEventListener('click',()=>{if(typeof window.openSupportCenter==='function'){window.openSupportCenter();}else{window.open('https://t.me/protocol_x7','_blank','noopener');}});
+    document.getElementById('sdx-bot-human').addEventListener('click',()=>{window.open('https://t.me/protocol_x7','_blank','noopener,noreferrer');});
   })();
   </script>
 
