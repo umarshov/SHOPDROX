@@ -3954,15 +3954,11 @@
       </section>
 
       <section class="admin-panel-box" id="admin-bonus-section">
-        <div style="font-weight:900;margin-bottom:6px;">🎁 ShopDrox Bonus — ручное начисление</div>
-        <div class="admin-dashboard-subtitle">После фактической проверки оплаченного заказа укажите UID покупателя, уникальный номер заказа и подтверждённую сумму. Система начислит 1% и защитит от повторного начисления по тому же номеру заказа.</div>
+        <div style="font-weight:900;margin-bottom:6px;">🎁 ShopDrox Bonus — по подтверждённому заказу</div>
+        <div class="admin-dashboard-subtitle">Введите только номер заказа. ShopDrox самостоятельно найдёт его в Firebase и проверит статус, UID покупателя и сумму. Начисление 1% возможно только для подтверждённого заказа; повторное начисление блокируется.</div>
         <form onsubmit="awardShopDroxBonus(event)" style="margin-top:10px;">
-          <div class="form-row-2">
-            <div><label class="label-dark" for="sdx-bonus-admin-uid">UID покупателя</label><input id="sdx-bonus-admin-uid" class="input-dark" required maxlength="128" placeholder="Firebase UID"></div>
-            <div><label class="label-dark" for="sdx-bonus-admin-order">Номер подтверждённого заказа</label><input id="sdx-bonus-admin-order" class="input-dark" required maxlength="80" placeholder="Например: ORD-123456"></div>
-          </div>
-          <div><label class="label-dark" for="sdx-bonus-admin-amount">Подтверждённая сумма покупки (TJS)</label><input id="sdx-bonus-admin-amount" class="input-dark" type="number" min="0.01" max="1000000" step="0.01" required placeholder="Например: 100"></div>
-          <button type="submit" class="btn-green" style="margin-top:9px;">Начислить 1% бонусов</button>
+          <div><label class="label-dark" for="sdx-bonus-admin-order">Номер заказа</label><input id="sdx-bonus-admin-order" class="input-dark" required maxlength="48" pattern="ORD-[A-Za-z0-9_-]{1,40}" placeholder="Например: ORD-123456"></div>
+          <button type="submit" class="btn-green" style="margin-top:9px;">Проверить заказ и начислить 1%</button>
           <div id="sdx-bonus-admin-status" style="font-size:.78rem;margin-top:8px;" aria-live="polite"></div>
         </form>
       </section>
@@ -4057,7 +4053,7 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-    import { getDatabase, ref, set, onValue, remove, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+    import { getDatabase, ref, set, get, onValue, remove, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
     import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
@@ -4209,14 +4205,24 @@
     };
     window.__FIREBASE_PUBLIC_SET__ = (path, payload) => set(ref(db, `publicCommunity/${path}`), payload);
     window.__FIREBASE_PUBLIC_REMOVE__ = (path) => remove(ref(db, `publicCommunity/${path}`));
-    window.__FIREBASE_BONUS_AWARD__ = async (uid, orderId, purchaseAmount) => {
+    window.__FIREBASE_BONUS_AWARD__ = async (orderId) => {
       const admin = auth.currentUser;
       const adminEmail = String((admin && admin.email) || '').trim().toLowerCase();
       if (!admin || admin.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(adminEmail)) throw new Error('Только подтверждённый администратор может начислять бонусы.');
-      const safeUid = String(uid || '').trim();
-      const safeOrderId = String(orderId || '').trim().replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
-      const amount = Number(purchaseAmount);
-      if (!/^[A-Za-z0-9_-]{1,128}$/.test(safeUid) || !safeOrderId || !Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Проверьте UID, номер заказа и сумму покупки.');
+      const safeOrderId = String(orderId || '').trim();
+      if (!/^ORD-[A-Za-z0-9_-]{1,40}$/.test(safeOrderId)) throw new Error('Укажите корректный номер заказа.');
+      // Read the order from the admin-protected Firebase record, never trust an amount or UID typed into the form.
+      const ordersSnapshot = await get(ref(db, 'siteState/orders'));
+      const rawOrders = ordersSnapshot.exists() ? ordersSnapshot.val() : null;
+      const orders = Array.isArray(rawOrders) ? rawOrders : (rawOrders && typeof rawOrders === 'object' ? Object.values(rawOrders) : []);
+      const order = orders.find(item => item && String(item.id || '') === safeOrderId);
+      if (!order) throw new Error('Заказ не найден в сохранённых данных Firebase.');
+      const confirmedStatuses = new Set(['оплачен с баланса', 'подтверждён', 'подтвержден', 'выполнен', 'завершён', 'завершен']);
+      const normalizedStatus = String(order.status || '').trim().toLowerCase();
+      if (!confirmedStatuses.has(normalizedStatus)) throw new Error('Бонус начисляется только после подтверждения оплаты или выполнения заказа.');
+      const safeUid = String(order.buyerUid || '').trim();
+      const amount = Number(order.priceNum);
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(safeUid) || !Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('В сохранённом заказе отсутствует корректный UID покупателя или сумма.');
       const bonus = Math.round(amount * 0.01 * 100) / 100;
       if (bonus <= 0) throw new Error('Сумма бонуса слишком мала для начисления.');
       const target = ref(db, 'userBonuses/' + safeUid);
@@ -4224,14 +4230,13 @@
         const data = current && typeof current === 'object' ? current : { balance: 0, history: {} };
         const history = data.history && typeof data.history === 'object' ? { ...data.history } : {};
         if (history[safeOrderId]) return;
-        history[safeOrderId] = { orderId: safeOrderId, purchaseAmount: Math.round(amount * 100) / 100, bonusAmount: bonus, createdAt: Date.now(), adminEmail };
+        history[safeOrderId] = { orderId: safeOrderId, purchaseAmount: Math.round(amount * 100) / 100, bonusAmount: bonus, createdAt: Date.now(), adminEmail, orderStatus: normalizedStatus };
         const entries = Object.entries(history).sort((a,b) => Number(b[1] && b[1].createdAt || 0) - Number(a[1] && a[1].createdAt || 0));
         return { balance: Math.round(((Number(data.balance) || 0) + bonus) * 100) / 100, history: Object.fromEntries(entries), updatedAt: Date.now() };
       }, { applyLocally: false });
       if (!result.committed) return { credited: false, duplicate: true, bonus };
-      return { credited: true, duplicate: false, bonus, balance: Number(result.snapshot.val() && result.snapshot.val().balance || 0) };
-    };
-    window.__FIREBASE_NOTIFICATION_SET__ = (uid, id, payload) => set(ref(db, `userNotifications/${uid}/${id}`), payload);
+      return { credited: true, duplicate: false, bonus, balance: Number(result.snapshot.val() && result.snapshot.val().balance || 0), uid: safeUid, amount };
+    };    window.__FIREBASE_NOTIFICATION_SET__ = (uid, id, payload) => set(ref(db, `userNotifications/${uid}/${id}`), payload);
     window.__FIREBASE_NOTIFICATION_ON_VALUE__ = (cb, onError) => {
       let stopValue = null;
       const stopAuth = onAuthStateChanged(auth, (user) => {
@@ -6065,26 +6070,24 @@
     async function awardShopDroxBonus(e) {
       if (e) e.preventDefault();
       if (!isAdminSession()) return;
-      const uid = String(document.getElementById('sdx-bonus-admin-uid')?.value || '').trim();
       const orderId = String(document.getElementById('sdx-bonus-admin-order')?.value || '').trim();
-      const amount = Number(document.getElementById('sdx-bonus-admin-amount')?.value);
       const status = document.getElementById('sdx-bonus-admin-status');
-      if (status) { status.style.color = '#c4b5fd'; status.textContent = 'Проверяем данные и начисляем бонус…'; }
+      if (status) { status.style.color = '#c4b5fd'; status.textContent = 'Проверяем заказ в Firebase…'; }
       try {
         if (typeof window.__FIREBASE_BONUS_AWARD__ !== 'function') throw new Error('Firebase ещё загружается. Обновите страницу.');
-        const result = await window.__FIREBASE_BONUS_AWARD__(uid, orderId, amount);
+        const result = await window.__FIREBASE_BONUS_AWARD__(orderId);
         if (result.duplicate) {
-          if (status) { status.style.color = '#fbbf24'; status.textContent = 'По этому номеру заказа бонус уже начислялся. Повторное начисление запрещено.'; }
+          if (status) { status.style.color = '#fbbf24'; status.textContent = 'По этому заказу бонус уже начислялся. Повторное начисление запрещено.'; }
           return;
         }
-        recordAdminAudit('Начисление ShopDrox Bonus', orderId + ': ' + formatTjs(amount) + ' покупка, +' + formatTjs(result.bonus) + ' бонусов для UID ' + uid);
+        recordAdminAudit('Начисление ShopDrox Bonus', orderId + ': подтверждённая покупка ' + formatTjs(result.amount) + ', +' + formatTjs(result.bonus) + ' бонусов для UID ' + result.uid);
         saveState();
-        if (status) { status.style.color = '#86efac'; status.textContent = 'Успешно начислено ' + formatTjs(result.bonus) + ' бонусов. Новый баланс: ' + formatTjs(result.balance) + '.'; }
-        const amountInput = document.getElementById('sdx-bonus-admin-amount');
-        if (amountInput) amountInput.value = '';
+        if (status) { status.style.color = '#86efac'; status.textContent = 'Заказ подтверждён. Начислено ' + formatTjs(result.bonus) + ' бонусов покупателю. Новый баланс: ' + formatTjs(result.balance) + '.'; }
+        const orderInput = document.getElementById('sdx-bonus-admin-order');
+        if (orderInput) orderInput.value = '';
       } catch (error) {
         console.error('ShopDrox bonus award failed:', error);
-        if (status) { status.style.color = '#f87171'; status.textContent = error && error.message ? error.message : 'Не удалось начислить бонусы. Проверьте правила Firebase.'; }
+        if (status) { status.style.color = '#f87171'; status.textContent = error && error.message ? error.message : 'Не удалось проверить заказ. Проверьте правила Firebase.'; }
       }
     }
 
