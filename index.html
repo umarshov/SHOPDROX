@@ -3820,6 +3820,10 @@
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" style="flex:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.91 46.98 24.55z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           Войти через Google
         </button>
+        <button type="button" class="btn-ghost auth-provider-button" onclick="signInWithFacebookAccount()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;background:#1877f2;border-color:#1877f2;color:#fff;">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex:none;fill:currentColor;"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.49 0-1.955.93-1.955 1.884v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg>
+          Войти через Facebook
+        </button>
         <div class="telegram-login-wrap">
           <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="ShopDroxAuthBot" data-size="large" data-userpic="false" data-onauth="onTelegramAuth(user)" data-request-access="write"></script>
         </div>
@@ -4006,7 +4010,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
     const firebaseConfig = {
@@ -4091,6 +4095,9 @@
     };
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
+    const facebookProvider = new FacebookAuthProvider();
+    facebookProvider.addScope('email');
+    facebookProvider.setCustomParameters({ display: 'popup' });
 
     window.__FIREBASE_AUTH__ = auth;
     // Refresh this tab once when the signed-in Firebase identity changes (Google or Telegram).
@@ -4260,6 +4267,30 @@
       }
     };
 
+    window.__FIREBASE_FACEBOOK_SIGNIN__ = async () => {
+      const status = document.getElementById('google-auth-status');
+      try {
+        if (status) status.textContent = 'Открываем безопасный вход через Facebook…';
+        const result = await signInWithPopup(auth, facebookProvider);
+        const user = result && result.user;
+        if (!user) throw new Error('Facebook не вернул данные аккаунта.');
+        if (typeof window.__ON_FIREBASE_FACEBOOK_USER__ === 'function') {
+          window.__ON_FIREBASE_FACEBOOK_USER__({
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || 'Пользователь Facebook',
+            photoURL: user.photoURL || ''
+          });
+        }
+        const modal = document.getElementById('google-modal');
+        if (modal) modal.classList.remove('open');
+      } catch (error) {
+        const message = formatAuthError(error);
+        if (status) status.textContent = 'Ошибка входа через Facebook: ' + message + '. Проверьте настройки Facebook в Firebase Console.';
+        console.error('Facebook Sign-In error:', error);
+      }
+    };
+
     window.__FIREBASE_GOOGLE_SIGNOUT__ = () => signOut(auth).catch(() => {});
 
     window.__FIREBASE_TELEGRAM_SIGNIN__ = async (telegramData) => {
@@ -4317,7 +4348,7 @@
         return;
       }
       box.innerHTML = entries.map(item => {
-        const method = item.provider === 'telegram' ? 'Telegram' : 'Google';
+        const method = item.provider === 'telegram' ? 'Telegram' : item.provider === 'facebook' ? 'Facebook' : 'Google';
         const date = new Date(Number(item.timestamp)).toLocaleString('ru-RU');
         return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.14);"><span>' + method + '</span><time style="text-align:right;">' + date + '</time></div>';
       }).join('');
@@ -4356,6 +4387,20 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) return;
+      const facebookLogin = Array.isArray(user.providerData) && user.providerData.some(item => item && item.providerId === 'facebook.com');
+      if (facebookLogin) {
+        await recordLoginHistory(user, 'facebook');
+        watchLoginHistory(user.uid);
+        if (typeof window.__ON_FIREBASE_FACEBOOK_USER__ === 'function') {
+          window.__ON_FIREBASE_FACEBOOK_USER__({
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || 'Пользователь Facebook',
+            photoURL: user.photoURL || ''
+          });
+        }
+        return;
+      }
       if (user.email) {
         await recordLoginHistory(user, 'google');
         watchLoginHistory(user.uid);
@@ -9885,6 +9930,16 @@
       if (st) st.textContent = 'Модуль входа через Google ещё загружается. Повторите через секунду.';
     }
 
+    function signInWithFacebookAccount() {
+      try { sessionStorage.setItem('sdx_login_pending', 'facebook'); } catch (_) {}
+      if (typeof window.__FIREBASE_FACEBOOK_SIGNIN__ === 'function') {
+        window.__FIREBASE_FACEBOOK_SIGNIN__();
+        return;
+      }
+      const st = document.getElementById('google-auth-status');
+      if (st) st.textContent = 'Модуль входа через Facebook ещё загружается. Повторите через секунду.';
+    }
+
     function showSuccessfulLoginNotice(provider, userName) {
       let pending = '';
       try {
@@ -9893,7 +9948,7 @@
       } catch (_) {}
       if (pending !== provider) return;
       const st = document.getElementById('google-auth-status');
-      const method = provider === 'telegram' ? 'Telegram' : 'Google';
+      const method = provider === 'telegram' ? 'Telegram' : provider === 'facebook' ? 'Facebook' : 'Google';
       const time = new Date().toLocaleString('ru-RU');
       if (st) st.textContent = 'Успешный вход через ' + method + (userName ? ' · ' + userName : '') + ' · ' + time;
     }
@@ -9918,6 +9973,28 @@
     }
 
     window.__ON_FIREBASE_GOOGLE_USER__ = applyGoogleUser;
+
+    function applyFacebookUser(userObj) {
+      if (!userObj || !userObj.uid) return;
+      const chk = document.getElementById('google-newsletter-chk');
+      const email = String(userObj.email || ('facebook:' + userObj.uid)).trim();
+      state.googleUser = {
+        uid: String(userObj.uid),
+        provider: 'facebook',
+        email,
+        name: String(userObj.displayName || 'Пользователь Facebook').trim(),
+        photoURL: String(userObj.photoURL || '').trim()
+      };
+      if (chk) state.newsletterOptIn = Boolean(chk.checked);
+      bindIncomingReferralOnRegistration();
+      saveState();
+      renderGoogleAuthUi();
+      syncAdminUiVisibility();
+      renderAll();
+      showSuccessfulLoginNotice('facebook', state.googleUser.name);
+    }
+
+    window.__ON_FIREBASE_FACEBOOK_USER__ = applyFacebookUser;
 
     function applyTelegramUser(userObj) {
       if (!userObj || !userObj.uid) return;
@@ -9981,7 +10058,9 @@
         st.textContent = u
           ? (u.provider === 'telegram'
               ? `Вы вошли через Telegram как ${u.name || 'Пользователь'}.`
-              : `Вы вошли как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`)
+              : u.provider === 'facebook'
+                ? `Вы вошли через Facebook как ${u.name || 'Пользователь'}.`
+                : `Вы вошли как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`)
           : 'Вы не вошли в аккаунт.';
       }
       renderNewsletterStatus();
