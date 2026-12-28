@@ -6581,6 +6581,7 @@
         buyerUid: String((window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || (state.googleUser && state.googleUser.uid) || ''),
         buyerEmail: (state.googleUser && state.googleUser.email) || '',
         status: orderPaidFromWallet ? 'Оплачен с баланса' : 'Ожидает подтверждения оплаты',
+        createdAt: Date.now(),
         date: new Date().toLocaleString('ru-RU')
       });
 
