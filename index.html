@@ -3905,12 +3905,13 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
     const storage = getStorage(app);
+    window.__SDX_ADMIN_EMAILS__ = ['akhmedhalimov649@gmail.com', 'davaeeee001@gmail.com'];
     window.handleAccVideoUpload = async (event) => {
       const file = event.target.files && event.target.files[0];
       const status = document.getElementById('acc-video-upload-status');
       const hidden = document.getElementById('acc-video-url');
       if (!file) return;
-      if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') {
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) {
         if (status) status.textContent = 'Загрузка доступна только администратору.';
         event.target.value = '';
         return;
@@ -3935,7 +3936,7 @@
     window.handleAccPhotosUpload = async (event) => {
       const selectedFiles = Array.from(event.target.files || []);
       const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-      if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') { const st=document.getElementById('acc-photo-upload-status'); if(st) st.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) { const st=document.getElementById('acc-photo-upload-status'); if(st) st.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
       const grid=document.getElementById('acc-extra-photos-grid');
       const existing=grid ? grid.querySelectorAll('.acc-extra-img').length : 0;
       const main=document.getElementById('acc-img')?.value.trim() ? 1 : 0;
@@ -3947,7 +3948,7 @@
         event.target.value = '';
         return;
       }
-      if(!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') { if(status) status.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
+      if(!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) { if(status) status.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
       try {
         if(status) status.textContent='Загружаем скриншоты...';
         const grid=document.getElementById('acc-extra-photos-grid');
@@ -3981,7 +3982,7 @@
       const stopAuth = onAuthStateChanged(auth, (user) => {
         if (stopValue) { stopValue(); stopValue = null; }
         const email = String((user && user.email) || '').trim().toLowerCase();
-        if (user && user.emailVerified === true && email === 'akhmedhalimov649@gmail.com') {
+        if (user && user.emailVerified === true && window.__SDX_ADMIN_EMAILS__.includes(email)) {
           stopValue = onValue(ref(db, 'siteState'), cb, onError);
         }
       });
@@ -4017,7 +4018,7 @@
     };
     window.__FIREBASE_PRESENCE_ON_VALUE__ = (cb, onError) => onValue(ref(db, 'publicCommunity/presence'), cb, onError);
     window.__FIREBASE_DELETE_ACCOUNT_MEDIA__ = async (urls) => {
-      if (!auth.currentUser || auth.currentUser.emailVerified !== true || String(auth.currentUser.email || '').toLowerCase() !== 'akhmedhalimov649@gmail.com') throw new Error('Только администратор может удалять медиа аккаунтов.');
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) throw new Error('Только администратор может удалять медиа аккаунтов.');
       const jobs = (Array.isArray(urls) ? urls : [urls]).filter(Boolean).map(async (url) => {
         try {
           const parsed = new URL(String(url));
@@ -4039,7 +4040,7 @@
       const stopAuth = onAuthStateChanged(auth, (user) => {
         if (stopValue) { stopValue(); stopValue = null; }
         if (!user || user.emailVerified !== true) return;
-        const isAdmin = String(user.email || '').trim().toLowerCase() === 'akhmedhalimov649@gmail.com';
+        const isAdmin = window.__SDX_ADMIN_EMAILS__.includes(String(user.email || '').trim().toLowerCase());
         stopValue = onValue(ref(db, isAdmin ? 'accountChats' : `accountChats/${user.uid}`), cb, onError);
       });
       return () => { stopAuth(); if (stopValue) stopValue(); };
@@ -4094,7 +4095,7 @@
   <script>
     const STORAGE_KEY = 'DONAT_SHOP_TJ_STATE_V4';
     const LEGACY_KEYS = ['DONAT_SHOP_TJ_STATE_V3', 'DONAT_SHOP_TJ_STATE_V2', 'DONAT_SHOP_TJ_STATE_V1'];
-    const ADMIN_GOOGLE_EMAIL = 'akhmedhalimov649@gmail.com';
+    const ADMIN_GOOGLE_EMAILS = ['akhmedhalimov649@gmail.com', 'davaeeee001@gmail.com'];
     const TG_CHANNEL_URL = 'https://t.me/donatshoptj1';
     const MAX_ADS = 12;
     const SUPPORT_LINKS = ['https://t.me/protocol_x7', 'https://t.me/Chel_ovek_01'];
@@ -4502,7 +4503,7 @@
     function isAdminSession() {
       const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       const email = String((user && user.email) || '').trim().toLowerCase();
-      return Boolean(user && user.emailVerified === true && email === ADMIN_GOOGLE_EMAIL);
+      return Boolean(user && user.emailVerified === true && ADMIN_GOOGLE_EMAILS.includes(email));
     }
 
     function hasFirebaseAuthUser() {
