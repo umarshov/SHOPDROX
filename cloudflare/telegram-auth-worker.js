@@ -20,13 +20,13 @@ function base64url(input) {
   const bytes = input instanceof Uint8Array ? input : new TextEncoder().encode(input);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
 function pemToArrayBuffer(pem) {
   const body = pem.replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\\s/g, "");
+    .replace(/\s/g, "");
   const binary = atob(body);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -64,7 +64,7 @@ async function verifyTelegram(data, botToken) {
     .filter((key) => key !== "hash" && data[key] !== undefined && data[key] !== null)
     .sort()
     .map((key) => `${key}=${String(data[key])}`)
-    .join("\\n");
+    .join("\n");
 
   const secretKey = await sha256(new TextEncoder().encode(botToken));
   const expected = await hmacSha256(secretKey, checkString);
@@ -130,7 +130,7 @@ export default {
       }
 
       const telegramId = String(telegramData.id || "");
-      if (!/^\\d{1,20}$/.test(telegramId)) return json({ error: "Invalid Telegram user ID" }, 400);
+      if (!/^\d{1,20}$/.test(telegramId)) return json({ error: "Invalid Telegram user ID" }, 400);
 
       let serviceAccount;
       try {
