@@ -111,7 +111,7 @@
             ".validate": "newData.isString() && newData.val().length <= 240"
           },
           "image": {
-            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 1000000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/)"
+            ".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 1000000"
           },
           "createdAt": {
             ".validate": "newData.isNumber() && newData.val() > 0"
