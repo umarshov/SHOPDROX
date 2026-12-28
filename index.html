@@ -7021,7 +7021,7 @@
         if (activeMainGameCat !== 'Все игры' && getMainGameCategoryForGame(g) !== activeMainGameCat) return false;
         if (sdxFavoritesOnly && !isGameFavorite(g.id)) return false;
         if (!q) return true;
-        const haystack = [g.name, g.badge, g.sub, g.id].map(v => String(v || '').toLocaleLowerCase('ru')).join(' ');
+        const haystack = [g.name, g.badge, g.sub, g.id, getMainGameCategoryForGame(g)].map(v => String(v || '').toLocaleLowerCase('ru')).join(' ');
         return haystack.includes(q);
       });
 
@@ -8668,7 +8668,7 @@
               ${communityCanDeletePost(post) ? `<button type="button" class="sdx-delete-post" onclick="deleteCommunityPost('${escapeHtml(post.id)}')">Удалить</button>` : ''}
             </div>
             ${post.title ? `<h3>${escapeHtml(post.title)}</h3>` : ''}
-            <img class="sdx-gallery-image" src="${escapeHtml(post.image || '')}" alt="Публикация сообщества" loading="lazy" onclick="openSdxLightbox(this.src)" role="button" tabindex="0" title="Открыть на весь экран">
+            <img class="sdx-gallery-image" src="${escapeHtml(post.image || '')}" alt="Публикация сообщества" loading="lazy" onclick="openSdxLightbox(this.src)" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();openSdxLightbox(this.src)}" role="button" tabindex="0" title="Открыть на весь экран">
             <a class="sdx-download-image" href="${escapeHtml(post.image || '')}" download="ShopDrox-${escapeHtml(post.id || 'avatar')}.jpg">⬇ Скачать изображение</a>
             ${post.caption ? `<p class="sdx-gallery-caption">${escapeHtml(post.caption)}</p>` : ''}
             <div class="sdx-gallery-actions">
