@@ -347,6 +347,12 @@
           }
         }
       }
+    },
+    "userBonuses": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')"
+      }
     }
   }
 }
