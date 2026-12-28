@@ -3504,7 +3504,7 @@
 
           <div class="admin-panel-box" style="margin-top:12px;">
             <div style="font-weight:900;margin-bottom:5px;">🎁 Бонусная программа ShopDrox</div>
-            <div id="ref-bonus-summary" style="font-size:.82rem;color:var(--text-muted);line-height:1.55;">Реферальная скидка 5% после первого пополнения приглашённого друга. Промокод DROX777 даёт 2% скидки на товары.</div>
+            <div id="ref-bonus-summary" style="font-size:.82rem;color:var(--text-muted);line-height:1.55;">Реферальная скидка 5% после первого пополнения приглашённого друга.</div>
           </div>
 
           <div class="ref-partners-banner" onclick="switchTopSection('DONATORS')" role="button" tabindex="0">
@@ -5902,9 +5902,6 @@
         if (!code) {
           status.style.color = 'var(--text-muted)';
           status.textContent = '';
-        } else if (code === 'DROX777') {
-          status.style.color = '#86efac';
-          status.textContent = 'Промокод DROX777 применён — скидка 2%.';
         } else {
           status.style.color = '#f87171';
           status.textContent = 'Промокод не найден.';
@@ -5924,7 +5921,7 @@
       }
       const item = items[selectedGameItemIdx];
       const dockPromoCode = String(document.getElementById('dock-promo-code')?.value || '').trim().toUpperCase();
-      if (dockPromoCode && dockPromoCode !== 'DROX777') {
+      if (dockPromoCode) {
         const promoStatus = document.getElementById('dock-promo-status');
         if (promoStatus) { promoStatus.style.color = '#f87171'; promoStatus.textContent = 'Промокод не найден. Проверьте ввод.'; }
         return;
@@ -5943,7 +5940,7 @@
         priceNum: parsePriceNumber(item.price),
         defaultId: getComposedPlayerIdValue(),
         defaultMethod: selectedBankMethod,
-        promoCode: dockPromoCode
+        promoCode: ''
       });
     }
 
@@ -5985,15 +5982,13 @@
       const pricing = computeOrderPriceWithReferral(basePrice);
       const promoInput = document.getElementById('pay-promo-code');
       const code = String(promoInput && promoInput.value || '').trim().toUpperCase();
-      const promoValid = code === 'DROX777' && basePrice > 0;
-      const promoDiscount = promoValid ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
-      const finalAmt = Math.max(0, Math.round((pricing.finalAmt - promoDiscount) * 100) / 100);
+      const promoValid = false;
+      const promoDiscount = 0;
+      const finalAmt = pricing.finalAmt;
       const referralLine = pricing.eligible && pricing.discountAmt > 0
         ? `<div style="font-size:0.8rem;color:#4ade80;">Реферальная скидка 5%: −${formatTjs(pricing.discountAmt)}</div>`
         : '';
-      const promoLine = promoValid
-        ? `<div style="font-size:0.8rem;color:#86efac;">Промокод DROX777 — скидка 2%: −${formatTjs(promoDiscount)}</div>`
-        : (code ? '<div style="font-size:0.78rem;color:#f87171;">Промокод не найден.</div>' : '<div style="font-size:0.78rem;color:var(--text-muted);">Промокод DROX777 даёт скидку 2% на все товары.</div>');
+      const promoLine = code ? '<div style="font-size:0.78rem;color:#f87171;">Промокод не найден.</div>' : '';
       box.innerHTML = `
         <div style="font-weight:800;font-size:0.95rem;">${escapeHtml(pendingCheckout.gameName)} — ${escapeHtml(pendingCheckout.itemName)}</div>
         <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Базовая цена: ${formatTjs(basePrice)}</div>
@@ -6048,14 +6043,11 @@
       const pricing = computeOrderPriceWithReferral(basePrice);
       const enteredPromoCode = String(document.getElementById('pay-promo-code')?.value || '').trim().toUpperCase();
       const promoCode = enteredPromoCode || String(pendingCheckout.promoCode || '').trim().toUpperCase();
-      if (promoCode && promoCode !== 'DROX777') {
+      if (promoCode) {
         showError('Промокод не найден. Проверьте правильность ввода.');
         return;
       }
-      const promoDiscountAmt = promoCode === 'DROX777'
-        ? Math.round(pricing.finalAmt * 0.02 * 100) / 100
-        : 0;
-      pricing.finalAmt = Math.max(0, Math.round((pricing.finalAmt - promoDiscountAmt) * 100) / 100);
+      const promoDiscountAmt = 0;
       if (!Number.isFinite(pricing.finalAmt) || pricing.finalAmt <= 0) {
         showError('Не удалось проверить сумму заказа. Попробуйте ещё раз.');
         return;
@@ -6161,7 +6153,6 @@
           <div style="font-size:0.84rem; font-weight:700;">${escapeHtml(o.gameName)} — ${escapeHtml(o.itemName)}</div>
           <div style="font-size:0.76rem; color:var(--text-muted);">Получатель: ${escapeHtml(o.playerId || '—')} · Оплата: ${escapeHtml(o.method || '—')}</div>
           ${o.referralDiscountApplied ? '<div style="font-size:0.74rem; color:#4ade80;">Применена реферальная скидка 5%</div>' : ''}
-          ${o.promoCode === 'DROX777' && Number(o.promoDiscountAmt) > 0 ? '<div style="font-size:0.74rem;color:#86efac;">Промокод DROX777: скидка 2% (−' + formatTjs(o.promoDiscountAmt) + ')</div>' : ''}
           <div style="font-size:0.76rem; color:#4ade80;">Статус: ${escapeHtml(o.status || 'Принят')}</div>
           ${o.deliveryInfo && /оплачен|подтвержд/i.test(String(o.status || '')) ? '<div style="margin-top:8px;padding:9px;border:1px solid rgba(34,197,94,.35);border-radius:9px;background:rgba(34,197,94,.08);font-size:.82rem;white-space:pre-line;"><strong>Информация после оплаты:</strong> '+escapeHtml(o.deliveryInfo)+'</div>' : ''}
           <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(o.date || '')}</div>
@@ -6262,15 +6253,12 @@
       const refBadge = document.getElementById('order-dock-ref-badge');
       if (item && selEl && priceEl) {
         const pricing = computeOrderPriceWithReferral(parsePriceNumber(item.price));
-        const dockCode = String(document.getElementById('dock-promo-code')?.value || '').trim().toUpperCase();
-        const promoDiscount = dockCode === 'DROX777' ? Math.round(pricing.finalAmt * 0.02 * 100) / 100 : 0;
-        const displayTotal = Math.max(0, Math.round((pricing.finalAmt - promoDiscount) * 100) / 100);
+        const displayTotal = pricing.finalAmt;
         selEl.textContent = `${game.name} — ${item.name}`;
         priceEl.textContent = `${formatTjs(displayTotal)} / ≈ ₽${Math.round(displayTotal * RUB_PER_TJS)}`;
         if (refBadge) {
           const lines = [];
           if (pricing.eligible && pricing.discountAmt > 0) lines.push(`Реферальная скидка 5%: −${formatTjs(pricing.discountAmt)}`);
-          if (promoDiscount > 0) lines.push(`DROX777: −${formatTjs(promoDiscount)} (2%)`);
           refBadge.style.display = lines.length ? 'block' : 'none';
           refBadge.textContent = lines.join(' · ');
         }
@@ -8957,7 +8945,7 @@
       const credits = Number((asObject(state.referralDiscountCredits))[myKey] || 0);
       const usedCredits = Number((asObject(state.referralDiscountUsedBy))[myKey] || 0);
       const bonusSummary = document.getElementById('ref-bonus-summary');
-      if (bonusSummary) bonusSummary.innerHTML = `Доступно реферальных скидок 5%: <strong style="color:#86efac;">${credits}</strong> · Использовано: <strong>${usedCredits}</strong><br>Промокод <strong style="color:#c4b5fd;">DROX777</strong> даёт дополнительную скидку 2% на товары. Реферальная скидка начисляется после первого пополнения приглашённого пользователя.`;
+      if (bonusSummary) bonusSummary.innerHTML = `Доступно реферальных скидок 5%: <strong style="color:#86efac;">${credits}</strong> · Использовано: <strong>${usedCredits}</strong><br>Реферальная скидка начисляется после первого пополнения приглашённого пользователя.`;
       if (statusEl) {
         if (credits > 0) {
           statusEl.style.color = '#4ade80';
