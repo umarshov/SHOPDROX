@@ -9518,12 +9518,26 @@
     }
 
     function signInWithGoogleAccount() {
+      try { sessionStorage.setItem('sdx_login_pending', 'google'); } catch (_) {}
       if (typeof window.__FIREBASE_GOOGLE_SIGNIN__ === 'function') {
         window.__FIREBASE_GOOGLE_SIGNIN__();
         return;
       }
       const st = document.getElementById('google-auth-status');
       if (st) st.textContent = 'Модуль входа через Google ещё загружается. Повторите через секунду.';
+    }
+
+    function showSuccessfulLoginNotice(provider, userName) {
+      let pending = '';
+      try {
+        pending = sessionStorage.getItem('sdx_login_pending') || '';
+        if (pending === provider) sessionStorage.removeItem('sdx_login_pending');
+      } catch (_) {}
+      if (pending !== provider) return;
+      const st = document.getElementById('google-auth-status');
+      const method = provider === 'telegram' ? 'Telegram' : 'Google';
+      const time = new Date().toLocaleString('ru-RU');
+      if (st) st.textContent = 'Успешный вход через ' + method + (userName ? ' · ' + userName : '') + ' · ' + time;
     }
 
     function applyGoogleUser(userObj) {
@@ -9542,6 +9556,7 @@
       renderGoogleAuthUi();
       syncAdminUiVisibility();
       renderAll();
+      showSuccessfulLoginNotice('google', state.googleUser.name);
     }
 
     window.__ON_FIREBASE_GOOGLE_USER__ = applyGoogleUser;
@@ -9562,10 +9577,12 @@
       renderGoogleAuthUi();
       syncAdminUiVisibility();
       renderAll();
+      showSuccessfulLoginNotice('telegram', state.googleUser.name);
     }
 
     window.__ON_FIREBASE_TELEGRAM_USER__ = applyTelegramUser;
     window.onTelegramAuth = (telegramData) => {
+      try { sessionStorage.setItem('sdx_login_pending', 'telegram'); } catch (_) {}
       if (typeof window.__FIREBASE_TELEGRAM_SIGNIN__ === 'function') {
         window.__FIREBASE_TELEGRAM_SIGNIN__(telegramData);
       } else {
