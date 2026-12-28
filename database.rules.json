@@ -308,6 +308,45 @@
           }
         }
       }
+    },
+    "userNotifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$noticeId": {
+          ".write": "auth != null && (auth.uid === $uid || (!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $uid))",
+          ".validate": "newData.hasChildren(['id','recipientUid','senderUid','type','title','body','createdAt','read']) && newData.child('id').val() === $noticeId && newData.child('recipientUid').val() === $uid",
+          "id": {
+            ".validate": "newData.isString() && newData.val() === $noticeId"
+          },
+          "recipientUid": {
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "senderUid": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+          },
+          "type": {
+            ".validate": "newData.isString() && (newData.val() === 'gallery_like' || newData.val() === 'gallery_comment' || newData.val() === 'chat_activity')"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "body": {
+            ".validate": "newData.isString() && newData.val().length <= 180"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "read": {
+            ".validate": "newData.isBoolean()"
+          },
+          "link": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 120)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
