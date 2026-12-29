@@ -384,6 +384,8 @@ function handleClick(event){
   if(game){selectedGame=game.dataset.marketGame;renderGameTabs();renderListings();return;}
   const tab=event.target.closest('[data-market-tab]');
   if(tab){const key=tab.dataset.marketTab;selectedStatus=key==='mine'?'mine':'all';if(key==='inbox'){openInbox();return;}renderListings();return;}
+  const thread=event.target.closest('[data-market-open-thread]');
+  if(thread){openInboxThread(thread.dataset.marketOpenThread);return;}
   const open=event.target.closest('[data-market-open]');
   if(open){const item=findListing(open.dataset.marketOpen);if(item)openDetail(item);return;}
   const action=event.target.closest('[data-market-action]');
