@@ -10970,7 +10970,7 @@ function switchWalletMode(mode) {
           if (!user) throw new Error('Сначала войдите в аккаунт администратора.');
           if (status) status.textContent = 'Проверяем права администратора…';
           const idToken = await user.getIdToken(true);
-          const signResponse = await fetch(SDX_CLOUDINARY_SIGNER_URL.replace(/\\/$/, '') + '/sign', {
+          const signResponse = await fetch(SDX_CLOUDINARY_SIGNER_URL.replace(/\/$/, '') + '/sign', {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + idToken, 'Content-Type': 'application/json' },
             body: '{}'
