@@ -469,7 +469,7 @@
       ".read": "auth != null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
       "$listingId": {
         "$reporterUid": {
-          ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child($listingId).exists()",
+          ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child($listingId).exists()))",
           ".validate": "newData.hasChildren(['ownerUid','sellerUid','reason','createdAt']) && newData.child('ownerUid').val() === $reporterUid",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === $reporterUid"
@@ -674,6 +674,30 @@
           },
           "text": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "accountMarketSellerReports": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      "$sellerUid": {
+        "$reporterUid": {
+          ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $reporterUid && !data.exists() && auth.uid !== $sellerUid && root.child('accountMarketProfiles').child($sellerUid).exists()))",
+          ".validate": "newData.hasChildren(['ownerUid','sellerUid','reason','createdAt']) && newData.child('ownerUid').val() === $reporterUid && newData.child('sellerUid').val() === $sellerUid",
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val() === $reporterUid"
+          },
+          "sellerUid": {
+            ".validate": "newData.isString() && newData.val() === $sellerUid"
+          },
+          "reason": {
+            ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 240"
           },
           "createdAt": {
             ".validate": "newData.isNumber() && newData.val() > 0"
