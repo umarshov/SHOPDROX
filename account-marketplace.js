@@ -585,19 +585,19 @@ function addStyles(){
     .sdx-market-login,.sdx-market-games button,.sdx-market-tabs button,.sdx-market-secondary{border:1px solid rgba(167,139,250,.28);background:rgba(35,25,57,.75);color:#eee7ff;border-radius:10px;padding:9px 12px;cursor:pointer}
     .sdx-market-user-label{display:inline-flex;align-items:center;gap:7px;max-width:240px;padding:7px 10px;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(35,25,57,.38);color:#e9ddff;font-size:12px;font-weight:800}
     .sdx-market-cabinet-button{white-space:nowrap}
-    .sdx-market-guide{margin-top:18px;padding:clamp(12px,1.7vw,20px);border:1px solid rgba(167,139,250,.28);border-radius:15px;background:linear-gradient(145deg,rgba(23,16,42,.96),rgba(8,12,25,.96));box-shadow:0 10px 24px rgba(0,0,0,.2)}
+    .sdx-market-guide{margin-top:18px;padding:clamp(10px,1.4vw,16px);border:1px solid rgba(167,139,250,.28);border-radius:15px;background:linear-gradient(145deg,rgba(23,16,42,.96),rgba(8,12,25,.96));box-shadow:0 10px 24px rgba(0,0,0,.2)}
     .sdx-market-guide-heading{text-align:center;max-width:760px;margin:0 auto 15px}
     .sdx-market-guide-heading>span{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#c4b5fd}
-    .sdx-market-guide-heading h2{font-size:clamp(18px,2.2vw,25px);line-height:1.2;margin:6px 0;color:#fff}
+    .sdx-market-guide-heading h2{font-size:clamp(17px,2vw,23px);line-height:1.2;margin:6px 0;color:#fff}
     .sdx-market-guide-heading p{font-size:11px;line-height:1.55;color:#cbd5e1}
     .sdx-market-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .sdx-market-guide-card{position:relative;min-width:0;padding:14px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:linear-gradient(145deg,rgba(45,29,73,.62),rgba(12,16,31,.88))}
+    .sdx-market-guide-card{position:relative;min-width:0;padding:12px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:linear-gradient(145deg,rgba(45,29,73,.62),rgba(12,16,31,.88))}
     .sdx-market-guide-number{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#c4b5fd;margin-bottom:7px}
     .sdx-market-guide-card h3{font-size:14px;line-height:1.3;color:#fff;margin-bottom:7px}
     .sdx-market-guide-card p,.sdx-market-guide-card li{font-size:11px;line-height:1.55;color:#d5cde7}
     .sdx-market-guide-card ul{padding-left:16px;margin:7px 0 0;display:grid;gap:4px}
     .sdx-market-guide-note{margin-top:11px;padding:11px 13px;border-left:3px solid #a78bfa;border-radius:9px;background:rgba(124,58,237,.10);font-size:10.5px;line-height:1.55;color:#ddd6fe}
-    @media(max-width:760px){.sdx-market-guide-grid{grid-template-columns:1fr}.sdx-market-guide-card{padding:16px}.sdx-market-guide-heading{text-align:left}.sdx-market-topbar{align-items:flex-start}.sdx-market-top-actions{width:100%;justify-content:stretch}.sdx-market-top-actions button{flex:1}.sdx-market-user{max-width:100%}.sdx-market-cabinet-button{width:auto}}
+    @media(max-width:760px){.sdx-market-guide-grid{grid-template-columns:1fr}.sdx-market-guide-card{padding:13px}.sdx-market-guide-heading{text-align:left}.sdx-market-topbar{align-items:flex-start}.sdx-market-top-actions{width:100%;justify-content:stretch}.sdx-market-top-actions button{flex:1}.sdx-market-user{max-width:100%}.sdx-market-cabinet-button{width:auto}}
 
     .sdx-market-games,.sdx-market-tabs{display:flex;gap:7px;overflow:auto;padding:12px 0;scrollbar-width:thin}.sdx-market-games button{white-space:nowrap}.sdx-market-games button.active,.sdx-market-tabs button.active{background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:#a78bfa}
     .sdx-market-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:9px;margin:5px 0 14px}.sdx-market-toolbar input,.sdx-market-toolbar select,.sdx-market-field input,.sdx-market-field select,.sdx-market-field textarea,.sdx-market-modal textarea,.sdx-market-chat-card input{width:100%;min-width:0;background:#12101e;color:#f8f5ff;border:1px solid rgba(167,139,250,.3);border-radius:10px;padding:11px;box-sizing:border-box}
