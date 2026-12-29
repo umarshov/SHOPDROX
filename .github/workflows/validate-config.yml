@@ -71,7 +71,7 @@ jobs:
           }
 
           const storageMatches = [...storage.matchAll(/request\.resource\.contentType\.matches\(([^)]+)\)/g)];
-          if (storageMatches.length !== 2 || storageMatches.some(match => !match[1].startsWith("'") && !match[1].startsWith('"'))) {
+          if (storageMatches.length !== 3 || storageMatches.some(match => !match[1].startsWith("'") && !match[1].startsWith('"'))) {
             throw new Error('Expected two quoted Storage MIME type regex checks');
           }
           console.log('JSON and required Firebase rule checks passed.');
@@ -114,7 +114,10 @@ jobs:
           }
           if (!checked) throw new Error('No inline JavaScript blocks were found');
           console.log('Found ' + checked + ' inline JavaScript blocks.');
+          const marketplace = fs.readFileSync('account-marketplace.js', 'utf8');
+          fs.writeFileSync('/tmp/shopdrox-marketplace.mjs', marketplace);
           NODE
+          node --check /tmp/shopdrox-marketplace.mjs
           for file in /tmp/shopdrox-inline-*.js /tmp/shopdrox-inline-*.mjs; do
             [ -f "$file" ] && node --check "$file"
           done
