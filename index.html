@@ -5229,6 +5229,46 @@
       return `${formatTjs(tjs)} <span style="color:#c4b5fd;">/ ≈ ₽${rub}</span>`;
     }
 
+    let sdxAgeGateAction = null;
+    let sdxAgeGateBypass = '';
+
+    function showSdxAdultGate(action, onYes) {
+      const modal = document.getElementById('sdx-adult-gate');
+      const yes = document.getElementById('sdx-adult-gate-yes');
+      const no = document.getElementById('sdx-adult-gate-no');
+      if (!modal || !yes || !no) {
+        alert('Подтвердите возраст в окне ShopDrox.');
+        return;
+      }
+      sdxAgeGateAction = typeof onYes === 'function' ? onYes : null;
+      const title = document.getElementById('sdx-adult-gate-title');
+      const detail = document.getElementById('sdx-adult-gate-detail');
+      if (title) title.textContent = 'Вам уже исполнилось 18 лет?';
+      if (detail) detail.textContent = action === 'chat'
+        ? 'Подтвердите возраст один раз, чтобы продолжить использование общего чата.'
+        : 'Подтвердите возраст, чтобы продолжить оформление. Это самостоятельное заявление, а не проверка документов.';
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      yes.focus();
+      yes.onclick = () => {
+        const callback = sdxAgeGateAction;
+        sdxAgeGateAction = null;
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (callback) callback();
+      };
+      no.onclick = () => {
+        sdxAgeGateAction = null;
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (typeof switchTopSection === 'function') switchTopSection('MAIN');
+        else window.location.href = 'https://umarshov.github.io/SHOPDROX/';
+      };
+    }
+
     function isAdminSession() {
       const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       const email = String((user && user.email) || '').trim().toLowerCase();
@@ -6121,6 +6161,16 @@
     // One shared click chime handles categories, products, buttons and navigation.
 
     function switchTopSection(sec) {
+      if (sec === 'WALLET' && !isAdminSession()) {
+        if (sdxAgeGateBypass !== 'wallet') {
+          showSdxAdultGate('topup', () => {
+            sdxAgeGateBypass = 'wallet';
+            switchTopSection('WALLET');
+          });
+          return;
+        }
+        sdxAgeGateBypass = '';
+      }
       const sceneBySection = { MAIN: 'home', GAME: 'games', ACCOUNTS: 'accounts', WALLET: 'wallet', REVIEWS: 'social', COMMUNITY: 'social', DONATORS: 'social', TOURNAMENTS: 'tournaments', REFERRALS: 'social', PROFILE: 'wallet', ORDERS: 'wallet' };
       document.body.dataset.scene = sceneBySection[sec] || 'home';
       document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
@@ -6377,6 +6427,16 @@
     }
 
     function payWalletWithMethod(methodName) {
+      if (!isAdminSession()) {
+        if (sdxAgeGateBypass !== 'wallet-payment') {
+          showSdxAdultGate('topup', () => {
+            sdxAgeGateBypass = 'wallet-payment';
+            payWalletWithMethod(methodName);
+          });
+          return;
+        }
+        sdxAgeGateBypass = '';
+      }
       const consent = document.getElementById('wallet-consent-chk');
       const st = document.getElementById('wallet-promo-status');
       if (consent && !consent.checked) {
@@ -6647,6 +6707,16 @@
     }
 
     function openCheckoutModal(cfg) {
+      if (!isAdminSession()) {
+        if (sdxAgeGateBypass !== 'checkout') {
+          showSdxAdultGate('purchase', () => {
+            sdxAgeGateBypass = 'checkout';
+            openCheckoutModal(cfg);
+          });
+          return;
+        }
+        sdxAgeGateBypass = '';
+      }
       pendingCheckout = cfg;
       const pricing = computeOrderPriceWithReferral(cfg.priceNum);
       const modal = document.getElementById('pay-modal');
@@ -7034,6 +7104,17 @@
 
     async function sendGlobalChatMessage(e) {
       e.preventDefault();
+      if (!isAdminSession()) {
+        let chatAgeConfirmed = false;
+        try { chatAgeConfirmed = localStorage.getItem('shopdrox_chat_age_confirmed_v1') === 'yes'; } catch (_) {}
+        if (!chatAgeConfirmed) {
+          showSdxAdultGate('chat', () => {
+            try { localStorage.setItem('shopdrox_chat_age_confirmed_v1', 'yes'); } catch (_) {}
+            sendGlobalChatMessage(e);
+          });
+          return;
+        }
+      }
       const inp = document.getElementById('global-chat-input');
       if (!inp) return;
       const txt = inp.value.trim();
@@ -10799,5 +10880,22 @@
   })();
   </script>
 
+
+<div id="sdx-adult-gate" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sdx-adult-gate-title"
+  style="position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,15,.82);backdrop-filter:blur(8px);">
+  <div style="width:min(100%,420px);padding:24px;border:1px solid rgba(168,85,247,.55);border-radius:20px;background:#171329;color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.55);text-align:center;">
+    <div style="font-size:30px;margin-bottom:10px;">🔞</div>
+    <h2 id="sdx-adult-gate-title" style="font-size:1.25rem;margin:0 0 10px;">Вам уже исполнилось 18 лет?</h2>
+    <p id="sdx-adult-gate-detail" style="font-size:.9rem;line-height:1.5;color:#d8cfea;margin:0 0 18px;">Подтвердите возраст, чтобы продолжить.</p>
+    <div style="display:flex;gap:10px;">
+      <button type="button" id="sdx-adult-gate-no" style="flex:1;min-height:46px;border:1px solid #6b5b83;border-radius:12px;background:#2a2238;color:#fff;font-weight:800;">Нет</button>
+      <button type="button" id="sdx-adult-gate-yes" style="flex:1;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#9333ea,#6d28d9);color:#fff;font-weight:800;">Да</button>
+    </div>
+    <p style="font-size:.7rem;line-height:1.4;color:#a99cba;margin:14px 0 0;">Ответ не является документальной проверкой возраста.</p>
+  </div>
+</div>
+<style>
+  #sdx-adult-gate:not([hidden]) { display:flex !important; }
+</style>
 </body>
 </html>
