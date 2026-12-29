@@ -3955,6 +3955,11 @@
       </div>
       <div id="pay-summary-box" class="pay-summary-box"></div>
       <form onsubmit="submitOrderPayment(event)">
+        <div style="margin:0 0 12px;">
+          <label class="label-dark" for="pay-promo-code">Промокод на товар</label>
+          <input type="text" id="pay-promo-code" class="input-dark" maxlength="40" placeholder="Введите промокод, например DROX777" autocomplete="off" oninput="updateCheckoutPromoPreview()">
+          <div style="font-size:.74rem;color:var(--text-muted);margin-top:4px;">Введите промокод, чтобы увидеть скидку в итоговой сумме.</div>
+        </div>
         <div class="form-row-2">
           <div><label class="label-dark" for="pay-player-id">ID игрока / аккаунт / контакт</label><input type="text" id="pay-player-id" class="input-dark" required></div>
           <div>
@@ -6697,6 +6702,12 @@
     }
 
     function openCheckoutModal(cfg) {
+      if (!hasFirebaseAuthUser()) {
+        openGoogleModal();
+        const loginStatus = document.getElementById('google-auth-status');
+        if (loginStatus) loginStatus.textContent = 'Чтобы купить товар или аккаунт, сначала войдите через Google, Telegram или Facebook. После входа нажмите «Купить» ещё раз.';
+        return;
+      }
       if (!isAdminSession()) {
         if (sdxAgeGateBypass !== 'checkout') {
           showSdxAdultGate('purchase', () => {
