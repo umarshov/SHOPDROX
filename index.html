@@ -3521,11 +3521,11 @@
             <p style="font-size:.86rem;line-height:1.55;color:#d8d2e8;margin-bottom:12px;">Выберите способ вывода:</p>
             <div class="wallet-pay-grid" style="margin:12px 0;">
               <button type="button" id="wallet-withdraw-alif" class="wallet-pay-tile" aria-pressed="false" onclick="selectWalletWithdrawMethod('alif')">
-                <span class="wallet-pay-img" style="display:block;background:#fff;border:1px solid rgba(255,255,255,.55);"></span>
+                <img class="wallet-pay-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQw2NWi-HdD0vi-IrQaoyTRzMAAvQMBok3aZFUgswcPKWeATYIhKVEXstY&s=10" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2316a34a%27/%3E%3Ctext x=%2732%27 y=%2738%27 font-size=%2718%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%23ffffff%27%3Ealif%3C/text%3E%3C/svg%3E';" alt="Alif">
                 <span style="flex:1;">Alif</span><span id="wallet-withdraw-alif-check" aria-hidden="true">○</span>
               </button>
               <button type="button" id="wallet-withdraw-dcity" class="wallet-pay-tile" aria-pressed="false" onclick="selectWalletWithdrawMethod('dcity')">
-                <span class="wallet-pay-img" style="display:block;background:#fff;border:1px solid rgba(255,255,255,.55);"></span>
+                <img class="wallet-pay-img" src="https://yt3.googleusercontent.com/5L_Me8LRAVGpbS5NVreRyiewVCyxr5uoPrX3yUh9f5jLW2nrHq3t6C89OgAVQp7tQd2v_i24dw=s900-c-k-c0x00ffffff-no-rj" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232563eb%27/%3E%3Ctext x=%2732%27 y=%2739%27 font-size=%2720%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%23ffffff%27%3EDC%3C/text%3E%3C/svg%3E';" alt="Dushanbe City">
                 <span style="flex:1;">Dushanbe City</span><span id="wallet-withdraw-dcity-check" aria-hidden="true">○</span>
               </button>
             </div>
@@ -3842,6 +3842,11 @@
             <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
           </div>
           <div class="cards-grid-2" id="orders-list"></div>
+          <section style="margin-top:18px;">
+            <div class="section-heading" style="font-size:1rem;margin-bottom:10px;">История вывода</div>
+            <div id="withdraw-history-list" class="cards-grid-2"><div class="empty-msg">История вывода пока пуста.</div></div>
+            <div class="wallet-hint-line">Здесь отображаются только демонстрационные записи текущего сеанса. Реальные заявки и переводы не выполняются.</div>
+          </section>
         </section>
       </div>
     </main>
@@ -6557,7 +6562,13 @@
         if (amountInput) amountInput.focus();
         return;
       }
-      if (status) status.textContent = 'Демонстрационный выбор подтверждён (' + amount.toFixed(2) + ' TJS). Данные не отправлены и не сохранены; заявка не создана, баланс не изменён.';
+      walletWithdrawDemoHistory.push({
+        method: walletWithdrawSelectedMethod === 'alif' ? 'Alif' : 'Dushanbe City',
+        amount: amount.toFixed(2),
+        date: new Date().toLocaleString()
+      });
+      renderWalletWithdrawHistory();
+      if (status) status.textContent = 'Демонстрационная запись добавлена в «Мои покупки → История вывода». Перевод не выполняется, баланс не изменён.';
     }
 
 function switchWalletMode(mode) {
@@ -7128,24 +7139,46 @@ function switchWalletMode(mode) {
 
     function renderOrdersList() {
       const box = document.getElementById('orders-list');
-      if (!box) return;
-      const list = asArray(state.orders);
-      if (!list.length) {
-        box.innerHTML = '<div class="empty-msg">У вас пока нет оформленных заказов.</div>';
+      if (box) {
+        const list = asArray(state.orders);
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-msg">У вас пока нет оформленных заказов.</div>';
+        } else {
+          box.innerHTML = list.map(o => `
+            <div class="market-card">
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                <strong>${escapeHtml(o.id)}</strong>
+                <span class="item-price">${escapeHtml(o.priceStr)}</span>
+              </div>
+              <div style="font-size:0.84rem; font-weight:700;">${escapeHtml(o.gameName)} — ${escapeHtml(o.itemName)}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">Получатель: ${escapeHtml(o.playerId || '—')} · Оплата: ${escapeHtml(o.method || '—')}</div>
+              ${o.referralDiscountApplied ? '<div style="font-size:0.74rem; color:#4ade80;">Применена реферальная скидка 5%</div>' : ''}
+              <div style="font-size:0.76rem; color:#4ade80;">Статус: ${escapeHtml(o.status || 'Принят')}</div>
+              ${o.deliveryInfo && /оплачен|подтвержд/i.test(String(o.status || '')) ? '<div style="margin-top:8px;padding:9px;border:1px solid rgba(34,197,94,.35);border-radius:9px;background:rgba(34,197,94,.08);font-size:.82rem;white-space:pre-line;"><strong>Информация после оплаты:</strong> '+escapeHtml(o.deliveryInfo)+'</div>' : ''}
+              <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(o.date || '')}</div>
+            </div>
+          `).join('');
+        }
+      }
+      renderWalletWithdrawHistory();
+    }
+
+    const walletWithdrawDemoHistory = [];
+    function renderWalletWithdrawHistory() {
+      const historyBox = document.getElementById('withdraw-history-list');
+      if (!historyBox) return;
+      if (!walletWithdrawDemoHistory.length) {
+        historyBox.innerHTML = '<div class="empty-msg">История вывода пока пуста.</div>';
         return;
       }
-      box.innerHTML = list.map(o => `
+      historyBox.innerHTML = walletWithdrawDemoHistory.slice().reverse().map(item => `
         <div class="market-card">
-          <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
-            <strong>${escapeHtml(o.id)}</strong>
-            <span class="item-price">${escapeHtml(o.priceStr)}</span>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <strong>${escapeHtml(item.method)}</strong>
+            <span class="item-price">${escapeHtml(item.amount)} TJS</span>
           </div>
-          <div style="font-size:0.84rem; font-weight:700;">${escapeHtml(o.gameName)} — ${escapeHtml(o.itemName)}</div>
-          <div style="font-size:0.76rem; color:var(--text-muted);">Получатель: ${escapeHtml(o.playerId || '—')} · Оплата: ${escapeHtml(o.method || '—')}</div>
-          ${o.referralDiscountApplied ? '<div style="font-size:0.74rem; color:#4ade80;">Применена реферальная скидка 5%</div>' : ''}
-          <div style="font-size:0.76rem; color:#4ade80;">Статус: ${escapeHtml(o.status || 'Принят')}</div>
-          ${o.deliveryInfo && /оплачен|подтвержд/i.test(String(o.status || '')) ? '<div style="margin-top:8px;padding:9px;border:1px solid rgba(34,197,94,.35);border-radius:9px;background:rgba(34,197,94,.08);font-size:.82rem;white-space:pre-line;"><strong>Информация после оплаты:</strong> '+escapeHtml(o.deliveryInfo)+'</div>' : ''}
-          <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(o.date || '')}</div>
+          <div style="font-size:.76rem;color:var(--text-muted);">${escapeHtml(item.date)}</div>
+          <div style="font-size:.76rem;color:#facc15;">Статус: Демонстрация — заявка не создана</div>
         </div>
       `).join('');
     }
