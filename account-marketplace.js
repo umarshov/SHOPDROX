@@ -15,6 +15,9 @@ let selectedListing = null;
 let activeThread = null;
 let stopChat = null;
 let stopInbox = null;
+let stopBuyerInbox = null;
+let sellerInboxData = {};
+let buyerInboxData = {};
 let photoFiles = [];
 let allListings = [];
 
@@ -190,6 +193,8 @@ async function refreshListings() {
   catch(error){console.error('Marketplace listings read failed:',error);}
 }
 function render() {
+  const tabs=$('sdx-market-tabs');
+  if(tabs&&ADMIN()&&!tabs.querySelector('[data-market-tab="moderation"]')) tabs.insertAdjacentHTML('beforeend','<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>');
   const userState=$('sdx-market-user-state');
   if(userState)userState.innerHTML=googleUser()?'<span class="sdx-market-online-dot"></span>'+esc(currentUser.displayName||currentUser.email)+' · Google':'<button type="button" class="sdx-market-login" data-market-action="login">Войти через Google</button>';
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
@@ -256,7 +261,7 @@ function handleClick(event){
   const open=event.target.closest('[data-market-open]');
   if(open){const item=findListing(open.dataset.marketOpen);if(item)openDetail(item);return;}
   const action=event.target.closest('[data-market-action]');
-  if(action?.dataset.marketAction==='login'){window.openGoogleModal?.();return;}
+  if(action?.dataset.marketAction==='login'){$('google-modal')?.classList.add('open');return;}
   const del=event.target.closest('[data-market-delete]');
   if(del){deleteOwnListing(del.dataset.marketDelete);return;}
   const status=event.target.closest('[data-market-status]');
@@ -312,34 +317,50 @@ async function sendMarketMessage(event){
   const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:String(currentUser.displayName||currentUser.email.split('@')[0]||'Участник').slice(0,48),senderRole:role,text,createdAt:Date.now()};
   try{
     await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
+    if(role==='buyer'){
+      const threadKey=activeThread.sellerUid+'_'+activeThread.listingId;
+      await API.set(API.ref(API.db,'accountMarketBuyerThreads/'+activeThread.buyerUid+'/'+threadKey),{
+        ownerUid:activeThread.buyerUid,sellerUid:activeThread.sellerUid,listingId:activeThread.listingId,buyerUid:activeThread.buyerUid,updatedAt:Date.now(),lastText:text.slice(0,120)
+      });
+    }
     input.value='';
   }catch(error){console.error('Marketplace chat send failed:',error);alert('Не удалось отправить сообщение. Проверьте правила Firebase.');}
 }
 function openInbox(adminAll=false){
-  if(!googleUser()){alert('Для чатов войдите через Google.');window.openGoogleModal?.();return;}
+  if(!googleUser()){alert('Для чатов войдите через Google.');$('google-modal')?.classList.add('open');return;}
   if(stopInbox){stopInbox();stopInbox=null;}
-  const path=adminAll?'accountMarketChats':'accountMarketChats/'+currentUser.uid;
-  stopInbox=API.onValue(API.ref(API.db,path),snap=>{
-    inboxData=snap.val()||{};
+  if(stopBuyerInbox){stopBuyerInbox();stopBuyerInbox=null;}
+  const renderInboxRows=()=>{
     const rows=[];
     if(adminAll){
-      Object.entries(inboxData).forEach(([sellerUid,byListing])=>Object.entries(byListing||{}).forEach(([listingId,byBuyer])=>Object.entries(byBuyer||{}).forEach(([buyerUid,msgs])=>rows.push({sellerUid,listingId,buyerUid,msgs}))));
+      Object.entries(inboxData||{}).forEach(([sellerUid,byListing])=>Object.entries(byListing||{}).forEach(([listingId,byBuyer])=>Object.entries(byBuyer||{}).forEach(([buyerUid,msgs])=>rows.push({sellerUid,listingId,buyerUid,msgs,kind:'admin'}))));
     }else{
-      Object.entries(inboxData).forEach(([listingId,byBuyer])=>Object.entries(byBuyer||{}).forEach(([buyerUid,msgs])=>rows.push({sellerUid:currentUser.uid,listingId,buyerUid,msgs})));
+      Object.entries(sellerInboxData||{}).forEach(([listingId,byBuyer])=>Object.entries(byBuyer||{}).forEach(([buyerUid,msgs])=>rows.push({sellerUid:currentUser.uid,listingId,buyerUid,msgs,kind:'seller'})));
+      Object.values(buyerInboxData||{}).forEach(meta=>{
+        if(meta&&meta.sellerUid&&meta.listingId) rows.push({sellerUid:meta.sellerUid,listingId:meta.listingId,buyerUid:currentUser.uid,msgs:{},kind:'buyer'});
+      });
     }
-    const side=$('sdx-market-side-content');
-    const entries=rows.map(row=>{
+    const unique=new Map(rows.map(r=>[r.sellerUid+'|'+r.listingId+'|'+r.buyerUid,r]));
+    const entries=Array.from(unique.values()).map(row=>{
       const item=allListings.find(x=>x.id===row.listingId)||{gameName:'Аккаунт',title:row.listingId,sellerUid:row.sellerUid};
       const msgs=Object.values(row.msgs||{}).filter(Boolean).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
       const last=msgs[0];
-      return '<div class="sdx-market-own-row"><span><b>'+esc(item.gameName+' · '+item.title)+'</b><small>'+esc(adminAll?'Покупатель: '+row.buyerUid:'Покупатель: '+row.buyerUid)+' · '+msgs.length+' сообщ.</small><small>'+esc(last?.text||'')+'</small></span><button data-market-open-thread="'+esc(row.sellerUid)+'|'+esc(row.listingId)+'|'+esc(row.buyerUid)+'">Открыть</button></div>';
+      return '<div class="sdx-market-own-row"><span><b>'+esc(item.gameName+' · '+item.title)+'</b><small>'+(row.kind==='buyer'?'Ваш диалог с продавцом':'Покупатель: '+esc(row.buyerUid))+' · '+msgs.length+' сообщ.</small><small>'+esc(last?.text||'Откройте диалог')+'</small></span><button data-market-open-thread="'+esc(row.sellerUid)+'|'+esc(row.listingId)+'|'+esc(row.buyerUid)+'">Открыть</button></div>';
     }).join('');
-    if(side)side.innerHTML='<div class="sdx-market-aside-card"><b>'+(adminAll?'Все чаты':'Входящие сообщения')+'</b>'+(entries||'<small>Чатов пока нет.</small>')+'</div>';
+    const side=$('sdx-market-side-content');
+    if(side)side.innerHTML='<div class="sdx-market-aside-card"><b>'+(adminAll?'Все чаты':'Мои чаты')+'</b>'+(entries||'<small>Чатов пока нет.</small>')+'</div>';
     $('sdx-market-results-title').textContent=adminAll?'Все чаты':'Мои чаты';
     $('sdx-market-listings').innerHTML='';
-    $('sdx-market-results-count').textContent=rows.length+' диалогов';
-    $('sdx-market-inbox-count').textContent=String(rows.length);
-  },error=>console.error('Marketplace inbox read failed:',error));
+    $('sdx-market-results-count').textContent=unique.size+' диалогов';
+    $('sdx-market-inbox-count').textContent=String(unique.size);
+  };
+  if(adminAll){
+    if(!ADMIN())return;
+    stopInbox=API.onValue(API.ref(API.db,'accountMarketChats'),snap=>{inboxData=snap.val()||{};renderInboxRows();},error=>console.error('Admin marketplace inbox failed:',error));
+  }else{
+    stopInbox=API.onValue(API.ref(API.db,'accountMarketChats/'+currentUser.uid),snap=>{sellerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Seller inbox read failed:',error));
+    stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Buyer inbox read failed:',error));
+  }
 }
 async function deleteOwnListing(id){
   const item=findListing(id);if(!item||!googleUser()||item.sellerUid!==currentUser.uid){alert('Можно удалить только собственное объявление.');return;}
@@ -364,6 +385,7 @@ async function sendReport(){
 }
 function loadInbox(){
   if(stopInbox){stopInbox();stopInbox=null;}
+  if(stopBuyerInbox){stopBuyerInbox();stopBuyerInbox=null;}
   inboxData={};
   if(!googleUser())return;
   const path=ADMIN()?'accountMarketChats':'accountMarketChats/'+currentUser.uid;
