@@ -7082,7 +7082,7 @@
       if (hint) {
         hint.textContent = hasFirebaseAuthUser()
           ? `Вы пишете как: ${getGlobalChatSenderLabel()}`
-          : 'Войдите через Google, чтобы отправить сообщение';
+          : 'Войдите через Google, Facebook или Telegram, чтобы отправить сообщение';
       }
       if (!feed) return;
       const delSet = new Set(asArray(state.deletedGlobalChatIds).map(String));
@@ -7120,12 +7120,12 @@
       const inp = document.getElementById('global-chat-input');
       if (!inp) return;
       const txt = inp.value.trim();
-      if (!hasFirebaseAuthUser()) { alert('Войдите через Google, чтобы писать в общий чат.'); openGoogleModal(); return; }
+      if (!hasFirebaseAuthUser()) { alert('Чтобы отправить сообщение в общий чат, сначала войдите через Google, Facebook или Telegram.'); openGoogleModal(); return; }
       if (!txt || txt.length > 500) { if (txt.length > 500) alert('Сообщение не должно превышать 500 символов.'); return; }
       if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') { alert('Связь с Firebase ещё не готова. Обновите страницу.'); return; }
       const id = 'gmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
-      if (!authUser || !authUser.emailVerified) { alert('Требуется подтверждённый вход через Google.'); return; }
+      if (!authUser) { alert('Сначала войдите через Google, Facebook или Telegram.'); openGoogleModal(); return; }
       const entry = { id, ownerUid: authUser.uid, buyerLevel: getShopDroxBuyerLevel(authUser.uid), sender: String(getGlobalChatSenderLabel()).slice(0, 60), text: txt, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
       const submit = inp.form && inp.form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
