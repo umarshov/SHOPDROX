@@ -3491,7 +3491,6 @@
             <input type="text" id="game-search" class="search-inline" placeholder="Поиск игры или категории..." aria-label="Поиск игры или категории" oninput="renderGamesGrid()">
           </div>
           <div class="tabs-bar" id="main-game-category-tabs" style="margin-top:0; margin-bottom:0.85rem;"></div>
-          <div class="catalog-filter-row"><button type="button" id="favorites-filter-btn" class="catalog-filter-btn" onclick="toggleFavoritesFilter()" aria-pressed="false">♡ Избранное <span id="favorites-count">0</span></button></div>
           <div class="games-strip" id="games-grid"></div>
         </section>
 
@@ -5368,42 +5367,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    const SDX_FAVORITES_STORAGE_KEY = 'shopdrox_favorite_games_v1';
-    let sdxFavorites = new Set();
-    let sdxFavoritesOnly = false;
-    function loadSdxFavorites() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(SDX_FAVORITES_STORAGE_KEY) || '[]');
-        sdxFavorites = new Set(Array.isArray(raw) ? raw.map(String) : []);
-      } catch (_) { sdxFavorites = new Set(); }
-    }
-    function saveSdxFavorites() {
-      try { localStorage.setItem(SDX_FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(sdxFavorites))); }
-      catch (_) { /* Browser storage may be disabled; favorites remain for this session. */ }
-    }
-    function isGameFavorite(gameId) { return sdxFavorites.has(String(gameId)); }
-    function updateFavoritesFilterUi() {
-      const btn = document.getElementById('favorites-filter-btn');
-      const count = document.getElementById('favorites-count');
-      if (btn) {
-        btn.classList.toggle('active', sdxFavoritesOnly);
-        btn.setAttribute('aria-pressed', String(sdxFavoritesOnly));
-        btn.innerHTML = (sdxFavoritesOnly ? '♥ Избранное ' : '♡ Избранное ') + '<span id="favorites-count">' + sdxFavorites.size + '</span>';
-      }
-      if (count) count.textContent = String(sdxFavorites.size);
-    }
-    function toggleGameFavorite(gameId) {
-      const id = String(gameId);
-      if (sdxFavorites.has(id)) sdxFavorites.delete(id); else sdxFavorites.add(id);
-      saveSdxFavorites();
-      updateFavoritesFilterUi();
-      renderGamesGrid();
-    }
-    function toggleFavoritesFilter() {
-      sdxFavoritesOnly = !sdxFavoritesOnly;
-      updateFavoritesFilterUi();
-      renderGamesGrid();
-    }
     function openSdxLightbox(src) {
       if (!src) return;
       const modal = document.getElementById('sdx-image-lightbox');
@@ -8020,23 +7983,18 @@ function switchWalletMode(mode) {
       const filtered = state.games.filter(g => {
         if (selectedGameId !== 'ALL' && g.id !== selectedGameId) return false;
         if (activeMainGameCat !== 'Все игры' && getMainGameCategoryForGame(g) !== activeMainGameCat) return false;
-        if (sdxFavoritesOnly && !isGameFavorite(g.id)) return false;
         if (!q) return true;
         const haystack = [g.name, g.badge, g.sub, g.id, getMainGameCategoryForGame(g)].map(v => String(v || '').toLocaleLowerCase('ru')).join(' ');
         return haystack.includes(q);
       });
 
       if (!filtered.length) {
-        grid.innerHTML = sdxFavoritesOnly && sdxFavorites.size === 0
-          ? '<div class="empty-msg">Избранное пока пусто. Нажмите ♡ на карточке игры, чтобы сохранить её.</div>'
-          : '<div class="empty-msg">Игры по заданному фильтру не найдены.</div>';
-        updateFavoritesFilterUi();
+        grid.innerHTML = '<div class="empty-msg">Игры по заданному фильтру не найдены.</div>';
         return;
       }
 
       grid.innerHTML = filtered.map(g => `
         <div class="game-tile" onclick="openGameStorePage('${escapeHtml(g.id)}')" role="button" tabindex="0">
-          <button type="button" class="game-favorite-btn ${isGameFavorite(g.id) ? 'is-favorite' : ''}" aria-label="${isGameFavorite(g.id) ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${isGameFavorite(g.id)}" onclick="event.stopPropagation(); toggleGameFavorite('${escapeHtml(g.id)}')" title="Избранное">${isGameFavorite(g.id) ? '♥' : '♡'}</button>
           <img class="game-cover" src="${escapeHtml(g.img)}" alt="Обложка ${escapeHtml(g.name)}" loading="lazy" decoding="async">
           <span class="game-emblem-pill">${escapeHtml(g.sign || '★')}</span>
           <span class="game-currency-tag">${escapeHtml(g.badge)}</span>
