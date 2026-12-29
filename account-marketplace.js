@@ -175,7 +175,7 @@ async function handlePhotoSelect(event) {
 }
 async function publishListing(event) {
   event.preventDefault();
-  if(!marketUser()){ $('sdx-market-form-status').textContent='Нужен подтверждённый Google-вход.';return; }
+  if(!marketUser()){ $('sdx-market-form-status').textContent='Войдите через Google, Telegram или Facebook.';return; }
   if(!photoFiles.length){$('sdx-market-form-status').textContent='Добавьте хотя бы одну фотографию.';return;}
   if(!$('sdx-market-consent').checked)return;
   const uid=currentUser.uid, gameId=$('sdx-market-game').value;
@@ -185,7 +185,7 @@ async function publishListing(event) {
   if(!Number.isFinite(price)||price<=0||price>1000000){$('sdx-market-form-status').textContent='Укажите корректную цену.';return;}
   const id='mkt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
   const listing={
-    id,sellerUid:uid,sellerName:String(currentUser.displayName||currentUser.email.split('@')[0]||'Продавец').slice(0,48),
+    id,sellerUid:uid,sellerName:String((await API.get(API.ref(API.db,'accountMarketProfiles/'+uid))).val()?.displayName||currentUser.displayName||(currentUser.email||'').split('@')[0]||'Продавец').slice(0,48),
     gameId,gameName:game.name,title:$('sdx-market-title').value.trim().slice(0,90),
     level:$('sdx-market-level')?.value.trim().slice(0,60)||'Не указано',
     rank:$('sdx-market-rank')?.value||'',
@@ -276,7 +276,7 @@ function renderSide(){
     const reports=Object.entries(reportsData||{}).flatMap(([listingId,byUser])=>listingId==='_sellerReports'?[]:Object.entries(byUser||{}).map(([uid,r])=>({listingId,uid,...r}))).concat(Object.entries(reportsData._sellerReports||{}).flatMap(([sellerUid,byUser])=>Object.entries(byUser||{}).map(([uid,r])=>({listingId:'Профиль продавца',sellerUid,uid,...r,isSellerReport:true}))));
     html+='<div class="sdx-market-aside-card"><b>Модерация · '+pending.length+' ожидают</b>';
     html+=pending.slice(0,10).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.gameName+' · '+x.title)+'</span><button data-market-open="'+esc(x.id)+'">Проверить</button><button data-market-status="approved" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Одобрить</button><button data-market-status="rejected" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Отклонить</button></div>').join('');
-    html+='</div><div class="sdx-market-aside-card"><b>Жалобы · '+reports.length+'</b>'+(reports.slice(0,30).map(r=>'<div class="sdx-market-own-row"><span><b>'+esc(r.reason)+'</b><small>Объявление '+esc(r.listingId)+' · Автор: '+esc(r.uid)+' · Продавец: '+esc(r.sellerUid)+'</small></span><button data-market-report-chat="'+esc(r.sellerUid)+'|'+esc(r.listingId)+'|'+esc(r.uid)+'">Чат</button><button data-market-report-delete="'+esc((r.isSellerReport?'seller:':'')+r.listingId)+'|'+esc(r.uid)+'">Закрыть</button></div>').join('')||'<small>Новых жалоб нет.</small>')+'</div>';
+    html+='</div><div class="sdx-market-aside-card"><b>Жалобы · '+reports.length+'</b>'+(reports.slice(0,30).map(r=>'<div class="sdx-market-own-row"><span><b>'+esc(r.reason)+'</b><small>'+(r.isSellerReport?'Жалоба на профиль':'Объявление '+esc(r.listingId))+' · Автор: '+esc(r.uid)+' · Продавец: '+esc(r.sellerUid)+'</small></span>'+(r.isSellerReport?'<button data-market-profile="'+esc(r.sellerUid)+'">Профиль</button>':'<button data-market-report-chat="'+esc(r.sellerUid)+'|'+esc(r.listingId)+'|'+esc(r.uid)+'">Чат</button>')+'<button data-market-report-delete="'+esc((r.isSellerReport?'seller:'+r.sellerUid:r.listingId))+'|'+esc(r.uid)+'">Закрыть</button></div>').join('')||'<small>Новых жалоб нет.</small>')+'</div>';
   }
   side.innerHTML=html;
 }
@@ -591,7 +591,7 @@ function start(){
         render();
       },error=>console.warn('Private marketplace submissions unavailable:',error));
     }
-    if(ADMIN())loadReports(); else if(stopReports){stopReports();stopReports=null;}
+    if(ADMIN()){loadReports();} else if(stopReports){stopReports();stopReports=null;}
     if(marketUser())ensureMarketplaceProfile(user);
     render();
   });
@@ -599,7 +599,6 @@ function start(){
     listingsBySeller=snap.val()||{};
     render();
   },error=>console.error('Marketplace listings listener failed:',error));
-  if(ADMIN())loadReports();
   const catalogRef=API.ref(API.db,'publicCommunity/catalog');
   API.onValue(catalogRef,snap=>{
     const catalog=snap.val();
