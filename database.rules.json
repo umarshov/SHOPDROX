@@ -437,7 +437,7 @@
           "$buyerUid": {
             ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === $sellerUid || auth.uid === $buyerUid || (auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
             "$messageId": {
-              ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || ((auth.uid === $sellerUid || auth.uid === $buyerUid) && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && newData.child('ownerUid').val() === auth.uid && newData.child('senderUid').val() === auth.uid))",
+              ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || ((auth.uid === $sellerUid || auth.uid === $buyerUid) && !data.exists() && newData.exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && newData.child('ownerUid').val() === auth.uid && newData.child('senderUid').val() === auth.uid))",
               ".validate": "newData.hasChildren(['id','ownerUid','senderUid','senderName','senderRole','text','createdAt']) && newData.child('id').val() === $messageId",
               "id": {
                 ".validate": "newData.isString() && newData.val() === $messageId"
@@ -469,7 +469,7 @@
       }
     },
     "accountMarketReports": {
-      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' &&  (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
       "$listingId": {
         "$reporterUid": {
           ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child($listingId).exists()",
