@@ -514,7 +514,7 @@ async function moderateListing(sellerUid,id,status){
     await refreshListings();
   }catch(error){alert('Не удалось изменить статус: '+String(error.message||error.code||''));}
 }
-async async function sendReport(){
+async function sendReport(){
   if(!marketUser()||!selectedListing){alert('Для жалобы войдите через Google, Telegram или Facebook.');return;}
   const reason=String($('sdx-market-report-reason').value||'').trim();
   if(reason.length<5){$('sdx-market-report-status').textContent='Опишите проблему подробнее.';return;}
