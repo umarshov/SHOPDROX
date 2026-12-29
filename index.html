@@ -6161,16 +6161,6 @@
     // One shared click chime handles categories, products, buttons and navigation.
 
     function switchTopSection(sec) {
-      if (sec === 'WALLET' && !isAdminSession()) {
-        if (sdxAgeGateBypass !== 'wallet') {
-          showSdxAdultGate('topup', () => {
-            sdxAgeGateBypass = 'wallet';
-            switchTopSection('WALLET');
-          });
-          return;
-        }
-        sdxAgeGateBypass = '';
-      }
       const sceneBySection = { MAIN: 'home', GAME: 'games', ACCOUNTS: 'accounts', WALLET: 'wallet', REVIEWS: 'social', COMMUNITY: 'social', DONATORS: 'social', TOURNAMENTS: 'tournaments', REFERRALS: 'social', PROFILE: 'wallet', ORDERS: 'wallet' };
       document.body.dataset.scene = sceneBySection[sec] || 'home';
       document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
