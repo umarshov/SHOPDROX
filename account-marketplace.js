@@ -273,10 +273,10 @@ function renderSide(){
   html+='</div>';
   if(ADMIN()){
     const pending=flattenListings().filter(x=>x.isSubmission&&x.status==='pending_review');
-    const reports=Object.entries(reportsData||{}).flatMap(([listingId,byUser])=>Object.entries(byUser||{}).map(([uid,r])=>({listingId,uid,...r})));
+    const reports=Object.entries(reportsData||{}).flatMap(([listingId,byUser])=>listingId==='_sellerReports'?[]:Object.entries(byUser||{}).map(([uid,r])=>({listingId,uid,...r}))).concat(Object.entries(reportsData._sellerReports||{}).flatMap(([sellerUid,byUser])=>Object.entries(byUser||{}).map(([uid,r])=>({listingId:'Профиль продавца',sellerUid,uid,...r,isSellerReport:true}))));
     html+='<div class="sdx-market-aside-card"><b>Модерация · '+pending.length+' ожидают</b>';
     html+=pending.slice(0,10).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.gameName+' · '+x.title)+'</span><button data-market-open="'+esc(x.id)+'">Проверить</button><button data-market-status="approved" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Одобрить</button><button data-market-status="rejected" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Отклонить</button></div>').join('');
-    html+='</div><div class="sdx-market-aside-card"><b>Жалобы · '+reports.length+'</b>'+(reports.slice(0,30).map(r=>'<div class="sdx-market-own-row"><span><b>'+esc(r.reason)+'</b><small>Объявление '+esc(r.listingId)+' · Автор: '+esc(r.uid)+' · Продавец: '+esc(r.sellerUid)+'</small></span><button data-market-report-chat="'+esc(r.sellerUid)+'|'+esc(r.listingId)+'|'+esc(r.uid)+'">Чат</button><button data-market-report-delete="'+esc(r.listingId)+'|'+esc(r.uid)+'">Закрыть</button></div>').join('')||'<small>Новых жалоб нет.</small>')+'</div>';
+    html+='</div><div class="sdx-market-aside-card"><b>Жалобы · '+reports.length+'</b>'+(reports.slice(0,30).map(r=>'<div class="sdx-market-own-row"><span><b>'+esc(r.reason)+'</b><small>Объявление '+esc(r.listingId)+' · Автор: '+esc(r.uid)+' · Продавец: '+esc(r.sellerUid)+'</small></span><button data-market-report-chat="'+esc(r.sellerUid)+'|'+esc(r.listingId)+'|'+esc(r.uid)+'">Чат</button><button data-market-report-delete="'+esc((r.isSellerReport?'seller:':'')+r.listingId)+'|'+esc(r.uid)+'">Закрыть</button></div>').join('')||'<small>Новых жалоб нет.</small>')+'</div>';
   }
   side.innerHTML=html;
 }
@@ -320,7 +320,7 @@ function renderProfile(){
   (marketUser()&&!own?'<form id="sdx-market-review-form" class="sdx-market-profile-section"><h3>Оставить отзыв</h3><label class="sdx-market-field">Оценка<select id="sdx-market-review-rating"><option value="5">5 — Отлично</option><option value="4">4 — Хорошо</option><option value="3">3 — Нормально</option><option value="2">2 — Плохо</option><option value="1">1 — Очень плохо</option></select></label><textarea id="sdx-market-review-text" maxlength="500" rows="3" placeholder="Опишите свой опыт общения с продавцом" required></textarea><button class="sdx-market-primary">Отправить отзыв</button><small>Один отзыв на профиль от одного участника. Отзыв не считается подтверждением покупки.</small></form>':'')+
   '<div class="sdx-market-profile-section"><h3>Комментарии</h3>'+(comments.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.authorName||'Участник')+'</b><div>'+esc(x.text)+'</div><small>'+new Date(Number(x.createdAt||0)).toLocaleDateString('ru-RU')+'</small></div>').join('')||'<small>Комментариев пока нет.</small>')+'</div>'+
   (marketUser()?'<form id="sdx-market-comment-form" class="sdx-market-profile-section"><h3>Написать комментарий</h3><textarea id="sdx-market-comment-text" maxlength="500" rows="2" placeholder="Комментарий к профилю" required></textarea><button class="sdx-market-primary">Отправить комментарий</button></form>':'')+
-  (marketUser()&&!own?'<div class="sdx-market-profile-section"><button class="sdx-market-secondary" data-market-report="'+esc((listings[0]||{}).id||'')+'">Пожаловаться на продавца / объявление</button></div>':'');
+  (marketUser()&&!own?'<div class="sdx-market-profile-section"><button class="sdx-market-secondary" data-market-seller-report="'+esc(uid)+'">Пожаловаться на продавца</button></div>':'');
 }
 async function handleProfileFileChange(event){
   if(event.target.id!=='sdx-market-profile-photo'||!event.target.files?.[0])return;
@@ -366,9 +366,11 @@ async function handleProfileSubmit(event){
 }
 async function deleteReport(key){
   if(!ADMIN())return;
-  const [listingId,uid]=key.split('|');
-  try{await API.remove(API.ref(API.db,'accountMarketReports/'+listingId+'/'+uid));}
-  catch(error){alert('Не удалось закрыть жалобу: '+String(error.message||error));}
+  const [rawId,uid]=key.split('|');
+  try{
+    if(rawId.startsWith('seller:'))await API.remove(API.ref(API.db,'accountMarketSellerReports/'+rawId.slice(7)+'/'+uid));
+    else await API.remove(API.ref(API.db,'accountMarketReports/'+rawId+'/'+uid));
+  }catch(error){alert('Не удалось закрыть жалобу: '+String(error.message||error));}
 }
 function findListing(id){return flattenListings().find(x=>String(x.id)===String(id));}
 function handleClick(event){
@@ -387,7 +389,9 @@ function handleClick(event){
   const close=event.target.closest('[data-market-close]');
   if(close){closeModal(close.dataset.marketClose);return;}
   const report=event.target.closest('[data-market-report]');
-  if(report){selectedListing=findListing(report.dataset.marketReport);$('sdx-market-report').hidden=false;return;}
+  if(report){selectedListing=findListing(report.dataset.marketReport);selectedSellerUid=selectedListing?.sellerUid||null;$('sdx-market-report').hidden=false;return;}
+  const sellerReport=event.target.closest('[data-market-seller-report]');
+  if(sellerReport){selectedListing=null;selectedSellerUid=sellerReport.dataset.marketSellerReport;$('sdx-market-report').hidden=false;return;}
   const chat=event.target.closest('[data-market-chat]');
   if(chat){const item=findListing(chat.dataset.marketChat);if(item)openChat(item);return;}
   const profile=event.target.closest('[data-market-profile]');
@@ -444,7 +448,7 @@ async function sendMarketMessage(event){
   if(!text||text.length>1000)return;
   const id='msg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
   const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
-  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:String(currentUser.displayName||currentUser.email.split('@')[0]||'Участник').slice(0,48),senderRole:role,text,createdAt:Date.now()};
+  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:String(currentUser.displayName||(currentUser.email||'').split('@')[0]||'Участник').slice(0,48),senderRole:role,text,createdAt:Date.now()};
   try{
     await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
     const threadKey=activeThread.sellerUid+'_'+activeThread.listingId;
@@ -515,12 +519,17 @@ async function moderateListing(sellerUid,id,status){
   }catch(error){alert('Не удалось изменить статус: '+String(error.message||error.code||''));}
 }
 async function sendReport(){
-  if(!marketUser()||!selectedListing){alert('Для жалобы войдите через Google, Telegram или Facebook.');return;}
+  if(!marketUser()||(!selectedListing&&!selectedSellerUid)){alert('Войдите через Google, Telegram или Facebook.');return;}
   const reason=String($('sdx-market-report-reason').value||'').trim();
   if(reason.length<5){$('sdx-market-report-status').textContent='Опишите проблему подробнее.';return;}
   try{
-    await API.set(API.ref(API.db,'accountMarketReports/'+selectedListing.id+'/'+currentUser.uid),{ownerUid:currentUser.uid,sellerUid:selectedListing.sellerUid,reason:reason.slice(0,240),createdAt:Date.now()});
-    $('sdx-market-report-status').textContent='Жалоба отправлена модераторам.';
+    if(selectedListing){
+      await API.set(API.ref(API.db,'accountMarketReports/'+selectedListing.id+'/'+currentUser.uid),{ownerUid:currentUser.uid,sellerUid:selectedListing.sellerUid,reason:reason.slice(0,240),createdAt:Date.now()});
+    }else{
+      await API.set(API.ref(API.db,'accountMarketSellerReports/'+selectedSellerUid+'/'+currentUser.uid),{ownerUid:currentUser.uid,sellerUid:selectedSellerUid,reason:reason.slice(0,240),createdAt:Date.now()});
+    }
+    $('sdx-market-report-status').textContent='Жалоба автоматически отправлена администраторам.';
+    $('sdx-market-report-reason').value='';
   }catch(error){$('sdx-market-report-status').textContent='Не удалось отправить жалобу: '+String(error.message||error.code||'');}
 }
 function loadInbox(){
@@ -535,6 +544,7 @@ function loadReports(){
   if(!ADMIN())return;
   if(stopReports){stopReports();stopReports=null;}
   stopReports=API.onValue(API.ref(API.db,'accountMarketReports'),snap=>{reportsData=snap.val()||{};renderSide();},error=>console.warn('Marketplace reports unavailable:',error));
+  API.onValue(API.ref(API.db,'accountMarketSellerReports'),snap=>{reportsData._sellerReports=snap.val()||{};renderSide();},error=>console.warn('Marketplace seller reports unavailable:',error));
 }
 function addStyles(){
   const style=document.createElement('style');style.id='sdx-marketplace-styles';
