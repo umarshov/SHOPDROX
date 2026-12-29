@@ -11241,8 +11241,7 @@ function switchWalletMode(mode) {
         wordmark.classList.add('shopdrox-intro');
       });
       initKeyboardAccessibility();
-      loadSdxFavorites();
-      updateFavoritesFilterUi();
+
       document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSdxLightbox(); });
       initUiClickSounds();
       loadFromFirebase();
