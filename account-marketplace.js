@@ -88,7 +88,7 @@ function syncSpecFields() {
 function mount() {
   const root=$('sdx-marketplace-root');
   if(!root) return;
-  root.innerHTML = \`
+  root.innerHTML = `
     <div class="sdx-market-topbar">
       <div class="sdx-market-trust"><span>🛡️</span><div><b>Маркет аккаунтов игроков</b><small>Публикации проходят проверку модератора</small></div></div>
       <div class="sdx-market-user" id="sdx-market-user-state"></div>
@@ -98,11 +98,11 @@ function mount() {
       <input id="sdx-market-search" type="search" placeholder="Поиск по игре, рангу, уровню или описанию">
       <select id="sdx-market-sort"><option value="newest">Сначала новые</option><option value="price_asc">Сначала дешевле</option><option value="price_desc">Сначала дороже</option></select>
     </div>
-    <div class="sdx-market-tabs">
+    <div class="sdx-market-tabs" id="sdx-market-tabs">
       <button type="button" data-market-tab="list" class="active">Объявления</button>
       <button type="button" data-market-tab="mine">Мои объявления</button>
       <button type="button" data-market-tab="inbox">Мои чаты <span id="sdx-market-inbox-count">0</span></button>
-      \${ADMIN()?'<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>':''}
+      ${ADMIN()?'<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>':''}
     </div>
     <section class="sdx-market-compose">
       <div class="sdx-market-compose-head"><div><b>＋ Продать свой аккаунт</b><small>Только собственные аккаунты. Не публикуйте пароли, коды и чужие данные.</small></div><span class="sdx-market-secure">Google · проверка</span></div>
@@ -129,7 +129,7 @@ function mount() {
     <div class="sdx-market-modal" id="sdx-market-detail" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="detail">×</button><div id="sdx-market-detail-body"></div></div></div>
     <div class="sdx-market-modal" id="sdx-market-chat" hidden><div class="sdx-market-modal-card sdx-market-chat-card"><button class="sdx-market-close" data-market-close="chat">×</button><h3 id="sdx-market-chat-title">Чат по объявлению</h3><p id="sdx-market-chat-sub"></p><div id="sdx-market-chat-messages" class="sdx-market-chat-messages"></div><form id="sdx-market-chat-form"><input id="sdx-market-chat-text" maxlength="1000" placeholder="Напишите продавцу..." required><button class="sdx-market-primary">Отправить</button></form><small class="sdx-market-chat-warning">Не отправляйте пароли, коды входа, банковские данные или личные документы.</small></div></div>
     <div class="sdx-market-modal" id="sdx-market-report" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="report">×</button><h3>Пожаловаться на объявление</h3><textarea id="sdx-market-report-reason" maxlength="240" rows="3" placeholder="Кратко опишите нарушение"></textarea><button class="sdx-market-primary" id="sdx-market-report-send">Отправить жалобу</button><div id="sdx-market-report-status"></div></div></div>
-  \`;
+  `;
   const gameSelect=$('sdx-market-game');
   gameSelect.innerHTML=marketplaceGames().map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('');
   syncSpecFields();
@@ -287,7 +287,7 @@ function closeModal(which){
   if(which==='report')$('sdx-market-report').hidden=true;
 }
 function openChat(item,buyerUidOverride=''){
-  if(!googleUser()){alert('Для чата нужен подтверждённый Google-вход.');window.openGoogleModal?.();return;}
+  if(!googleUser()){alert('Для чата нужен подтверждённый Google-вход.');$('google-modal')?.classList.add('open');return;}
   const buyerUid=buyerUidOverride||currentUser.uid;
   if(!ADMIN()&&buyerUid===item.sellerUid){alert('Нельзя открыть чат с самим собой.');return;}
   activeThread={sellerUid:item.sellerUid,listingId:item.id,buyerUid,item};
@@ -397,7 +397,7 @@ function loadReports(){
 }
 function addStyles(){
   const style=document.createElement('style');style.id='sdx-marketplace-styles';
-  style.textContent=\`
+  style.textContent=`
     .sdx-market-topbar,.sdx-market-trust,.sdx-market-user,.sdx-market-compose-head,.sdx-market-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .sdx-market-trust{justify-content:flex-start}.sdx-market-trust>span{font-size:28px}.sdx-market-trust small,.sdx-market-compose-head small{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}
     .sdx-market-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:7px}
@@ -415,7 +415,7 @@ function addStyles(){
     .sdx-market-empty{padding:30px 14px;text-align:center;color:var(--text-muted);border:1px dashed rgba(167,139,250,.28);border-radius:12px;font-size:13px}
     .sdx-market-modal{position:fixed;inset:0;z-index:99980;background:rgba(2,4,12,.84);display:flex;align-items:center;justify-content:center;padding:14px}.sdx-market-modal[hidden]{display:none}.sdx-market-modal-card{position:relative;width:min(850px,100%);max-height:90dvh;overflow:auto;background:#100e1c;border:1px solid rgba(167,139,250,.4);border-radius:17px;padding:20px;color:#f8f5ff}.sdx-market-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:white;font-size:28px;cursor:pointer}.sdx-market-detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding-top:16px}.sdx-market-detail-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sdx-market-detail-photos img{width:100%;height:170px;object-fit:cover;border-radius:10px;background:#05070e}.sdx-market-pill{font-size:11px;color:#c4b5fd}.sdx-market-detail-price{font-size:23px;font-weight:900;color:#86efac;margin:10px 0}.sdx-market-specs{display:grid;gap:6px}.sdx-market-specs>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.15);font-size:12px}.sdx-market-specs span{color:var(--text-muted)}.sdx-market-detail-description{white-space:pre-wrap;line-height:1.55;font-size:13px;color:#ddd6fe;margin:12px 0}.sdx-market-detail-actions{display:flex;gap:8px;flex-wrap:wrap}.sdx-market-chat-card{width:min(600px,100%)}.sdx-market-chat-messages{height:min(48vh,430px);overflow:auto;background:#090b14;border:1px solid rgba(148,163,184,.17);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:8px;margin:12px 0}.sdx-market-message{max-width:86%;align-self:flex-start;padding:9px 11px;background:#211832;border-radius:11px;font-size:13px;overflow-wrap:anywhere}.sdx-market-message.mine{align-self:flex-end;background:#4c1d95}.sdx-market-message p{margin:4px 0}.sdx-market-message small{font-size:10px;color:#c4b5fd}.sdx-market-chat-card form{display:flex;gap:8px}.sdx-market-chat-warning{display:block;color:#fbbf24;font-size:10px;margin-top:8px}
     @media(max-width:760px){.sdx-market-toolbar{grid-template-columns:1fr}.sdx-market-layout{grid-template-columns:1fr}.sdx-market-spec-grid{grid-template-columns:1fr 1fr}.sdx-market-card-main{grid-template-columns:92px minmax(0,1fr);gap:9px}.sdx-market-card-main img{width:92px;height:92px}.sdx-market-card-price{grid-column:2;text-align:left;display:flex;align-items:center}.sdx-market-form-grid{grid-template-columns:1fr}.sdx-market-wide,.sdx-market-spec-grid{grid-column:1}.sdx-market-detail-grid{grid-template-columns:1fr}.sdx-market-detail-photos img{height:125px}.sdx-market-modal-card{padding:15px}.sdx-market-chat-card form{flex-direction:column}}
-  \`;
+  `;
   document.head.appendChild(style);
 }
 function handleInboxOpen(event){
@@ -437,7 +437,7 @@ function start(){
     listingsBySeller=snap.val()||{};
     render();
   },error=>console.error('Marketplace listings listener failed:',error));
-  loadReports();
+  if(ADMIN())loadReports();
   const catalogRef=API.ref(API.db,'publicCommunity/catalog');
   API.onValue(catalogRef,snap=>{
     const catalog=snap.val();
