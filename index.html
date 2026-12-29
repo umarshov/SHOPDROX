@@ -3544,7 +3544,7 @@
               </div>
               <label class="consent-check-row" style="margin-top:12px;">
                 <input type="checkbox" id="wallet-withdraw-confirm-check">
-                <span>Подтверждаю, что это демонстрационные данные.</span>
+                <span>Подтверждаю правильность введённых данных (демонстрационный режим).</span>
               </label>
               <button type="button" class="btn-red" style="width:100%;margin-top:12px;justify-content:center;" onclick="confirmWalletWithdrawDemo()">Подтвердить выбор</button>
               <div id="wallet-withdraw-confirm-status" class="wallet-hint-line" style="margin-top:10px;">Заявка не создаётся, баланс не списывается.</div>
@@ -6547,19 +6547,33 @@
     function confirmWalletWithdrawDemo() {
       const status = document.getElementById('wallet-withdraw-confirm-status');
       const consent = document.getElementById('wallet-withdraw-confirm-check');
+      const showError = (message) => {
+        if (status) {
+          status.style.color = '#f87171';
+          status.textContent = message;
+        }
+      };
       if (!walletWithdrawSelectedMethod) {
-        if (status) status.textContent = 'Сначала выберите способ вывода.';
-        return;
-      }
-      if (!consent || !consent.checked) {
-        if (status) status.textContent = 'Отметьте подтверждение демонстрационного выбора.';
+        showError('Сначала выберите способ вывода.');
         return;
       }
       const amountInput = document.getElementById('wallet-withdraw-amount');
       const amount = amountInput ? Number(amountInput.value) : 0;
       if (!Number.isFinite(amount) || amount < 1 || amount > 10000) {
-        if (status) status.textContent = 'Укажите демонстрационную сумму от 1 до 10000 TJS.';
+        showError('Укажите сумму от 1 до 10000 TJS.');
         if (amountInput) amountInput.focus();
+        return;
+      }
+      if (!consent || !consent.checked) {
+        showError('Ошибка: поставьте галочку подтверждения, чтобы продолжить.');
+        if (consent) consent.focus();
+        return;
+      }
+      const firstName = document.getElementById('wallet-withdraw-firstname');
+      const lastName = document.getElementById('wallet-withdraw-lastname');
+      const phone = document.getElementById('wallet-withdraw-phone');
+      if (!firstName?.value.trim() || !lastName?.value.trim() || !phone?.value.trim()) {
+        showError('Заполните имя, фамилию и номер телефона.');
         return;
       }
       walletWithdrawDemoHistory.push({
@@ -6568,7 +6582,10 @@
         date: new Date().toLocaleString()
       });
       renderWalletWithdrawHistory();
-      if (status) status.textContent = 'Демонстрационная запись добавлена в «Мои покупки → История вывода». Перевод не выполняется, баланс не изменён.';
+      if (status) {
+        status.style.color = '#86efac';
+        status.textContent = 'Демонстрационная запись добавлена в «Мои покупки → История вывода». Реальный перевод не выполняется, баланс не изменён.';
+      }
     }
 
 function switchWalletMode(mode) {
