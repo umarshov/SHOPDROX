@@ -72,7 +72,7 @@ function photoDataUrl(file) {
   });
 }
 function specOptions(values, placeholder) {
-  const list = Array.isArray(values) ? values.filter(v => v && !String(v).startsWith('Все') && !String(v).startsWith('Выберите')) : [];
+  const list = Array.isArray(values) ? values.filter(v => v && v !== placeholder && !String(v).startsWith('Все') && !String(v).startsWith('Выберите')) : [];
   return '<option value="">'+esc(placeholder)+'</option>'+list.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
 }
 function syncSpecFields() {
