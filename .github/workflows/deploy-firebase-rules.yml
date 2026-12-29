@@ -1,4 +1,4 @@
-name: Deploy ShopDrox Firebase Database and Storage Rules
+name: Deploy ShopDrox Realtime Database Rules
 
 on:
   push:
@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - "database.rules.json"
-      - "storage.rules"
       - "firebase.json"
       - ".firebaserc"
       - ".github/workflows/deploy-firebase-rules.yml"
@@ -43,5 +42,5 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Deploy Realtime Database and Storage rules
-        run: firebase deploy --only database,storage --project donat-shop-tj
+      - name: Deploy Realtime Database rules only
+        run: firebase deploy --only database --project donat-shop-tj
