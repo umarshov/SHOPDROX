@@ -160,7 +160,7 @@ function mount() {
   $('sdx-market-profile-body').addEventListener('change',handleProfileFileChange);
   $('sdx-market-search').addEventListener('input',renderListings);
   $('sdx-market-sort').addEventListener('change',renderListings);
-  root.addEventListener('click',handleClick);
+  document.addEventListener('click',handleClick);
   render();
 }
 async function handlePhotoSelect(event) {
@@ -483,9 +483,9 @@ function openInbox(adminAll=false){
       return '<div class="sdx-market-own-row"><span><b>'+esc(item.gameName+' · '+item.title)+'</b><small>'+(row.kind==='buyer'?'Ваш диалог с продавцом':'Покупатель: '+esc(row.buyerUid))+' · '+msgs.length+' сообщ.</small><small>'+esc(last?.text||'Откройте диалог')+'</small></span><button data-market-open-thread="'+esc(row.sellerUid)+'|'+esc(row.listingId)+'|'+esc(row.buyerUid)+'">Открыть</button></div>';
     }).join('');
     const side=$('sdx-market-side-content');
-    if(side)side.innerHTML='<div class="sdx-market-aside-card"><b>'+(adminAll?'Все чаты':'Мои чаты')+'</b>'+(entries||'<small>Чатов пока нет.</small>')+'</div>';
+    if(side)side.innerHTML='';
     $('sdx-market-results-title').textContent=adminAll?'Все чаты':'Мои чаты';
-    $('sdx-market-listings').innerHTML='';
+    $('sdx-market-listings').innerHTML='<div class="sdx-market-aside-card"><b>'+(adminAll?'Все чаты':'Мои чаты')+'</b>'+(entries||'<small>Чатов пока нет.</small>')+'</div>';
     $('sdx-market-results-count').textContent=unique.size+' диалогов';
     $('sdx-market-inbox-count').textContent=String(unique.size);
   };
