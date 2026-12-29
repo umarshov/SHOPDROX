@@ -516,6 +516,7 @@ function openInbox(){
     $('sdx-market-listings').innerHTML='<div class="sdx-market-messages-layout"><div class="sdx-market-message-list"><div class="sdx-market-message-list-title">Мои чаты</div><div class="sdx-market-chat-rows">'+(entries||'<div class="sdx-market-message-empty">Пока нет сообщений.</div>')+'</div></div><section class="sdx-market-inbox-thread" id="sdx-market-inbox-thread"><div class="sdx-market-message-preview"><div><b>Выберите диалог слева.</b><p>Здесь появится переписка с продавцом или покупателем.</p></div></div></section></div>';
     $('sdx-market-results-count').textContent=conversations.length+' диалогов';
     $('sdx-market-inbox-count').textContent=String(conversations.length);
+    if(activeThread)openInboxThread(activeThread.sellerUid+'|'+activeThread.listingId+'|'+activeThread.buyerUid);
   };
   stopInbox=API.onValue(API.ref(API.db,'accountMarketChats/'+currentUser.uid),snap=>{sellerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Seller inbox read failed:',error));
   stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Buyer inbox read failed:',error));
