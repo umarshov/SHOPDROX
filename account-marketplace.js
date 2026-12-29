@@ -108,7 +108,10 @@ function mount() {
   root.innerHTML = `
     <div class="sdx-market-topbar">
       <div class="sdx-market-trust"><span>🛡️</span><div><b>Продажа аккаунтов</b><small>Публикации проходят проверку модератора</small></div></div>
-      <button type="button" class="sdx-market-primary sdx-market-cabinet-button" id="sdx-market-cabinet-btn" data-market-action="cabinet">👤 Личный кабинет</button>
+      <div class="sdx-market-top-actions">
+        <button type="button" class="sdx-market-secondary" id="sdx-market-sell-btn" data-market-action="sell">＋ Продать свой аккаунт</button>
+        <button type="button" class="sdx-market-primary sdx-market-cabinet-button" id="sdx-market-cabinet-btn" data-market-action="cabinet">👤 Личный кабинет</button>
+      </div>
     </div>
     <div class="sdx-market-games" id="sdx-market-games"></div>
     <div class="sdx-market-toolbar">
@@ -316,7 +319,7 @@ function renderProfile(){
   const comments=Object.values(profileComments||{}).filter(Boolean).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
   const listings=flattenListings().filter(x=>x.sellerUid===uid&&x.status==='approved');
   body.innerHTML='<div class="sdx-market-profile-head">'+(photo?'<img src="'+esc(photo)+'" alt="Аватар продавца">':'<span class="sdx-market-avatar-fallback">👤</span>')+'<div><h2>'+esc(name)+'</h2><div class="sdx-market-stars '+rating.cls+'">'+rating.stars+'</div><small>'+rating.avg.toFixed(1)+' / 5 · '+rating.count+' отзывов · '+listings.length+' объявлений</small></div></div>'+
-  (own?'<div class="sdx-market-profile-section"><button type="button" class="sdx-market-primary" data-market-open-compose>＋ Продать свой аккаунт</button></div>':'')+
+
   (own?'<form id="sdx-market-profile-edit" class="sdx-market-profile-section"><h3>Настройки профиля</h3><label class="sdx-market-field">Никнейм<input id="sdx-market-profile-name" maxlength="48" value="'+esc(name)+'" required></label><label class="sdx-market-field">Фото профиля<input id="sdx-market-profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Можно оставить фото Google, Facebook или Telegram либо загрузить своё.</small><button class="sdx-market-primary" type="submit">Сохранить профиль</button><div id="sdx-market-profile-status"></div></form>':'')+
   '<div class="sdx-market-profile-section"><h3>Объявления продавца</h3>'+(listings.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.gameName)+' · '+esc(x.title)+'</b><small>'+Number(x.price).toLocaleString('ru-RU')+' TJS</small><button class="sdx-market-secondary" data-market-open="'+esc(x.id)+'">Посмотреть</button></div>').join('')||'<small>Активных объявлений нет.</small>')+'</div>'+
   '<div class="sdx-market-profile-section"><h3>Отзывы участников</h3>'+(reviews.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.reviewerName||'Участник')+' · <span class="'+(Number(x.rating)<2.5?'sdx-market-rating-red':Number(x.rating)<4?'sdx-market-rating-yellow':'sdx-market-rating-green')+'">'+('★'.repeat(Number(x.rating))+'☆'.repeat(5-Number(x.rating)))+'</span></b><div>'+esc(x.text)+'</div><small>'+new Date(Number(x.createdAt||0)).toLocaleDateString('ru-RU')+'</small></div>').join('')||'<small>Отзывов пока нет.</small>')+'</div>'+
@@ -387,8 +390,21 @@ function handleClick(event){
   if(open){const item=findListing(open.dataset.marketOpen);if(item)openDetail(item);return;}
   const action=event.target.closest('[data-market-action]');
   if(action?.dataset.marketAction==='login'){$('google-modal')?.classList.add('open');return;}
+  if(action?.dataset.marketAction==='sell'){
+    if(!marketUser()){
+      const note=$('sdx-market-login-note');
+      if(note)note.textContent='Чтобы продать аккаунт, сначала войдите через Google, Telegram или Facebook.';
+      $('google-modal')?.classList.add('open');
+      return;
+    }
+    $('sdx-market-compose-modal').hidden=false;
+    return;
+  }
   if(action?.dataset.marketAction==='cabinet'){
-    if(!marketUser()){$('google-modal')?.classList.add('open');return;}
+    if(!marketUser()){
+      $('google-modal')?.classList.add('open');
+      return;
+    }
     selectedStatus='mine';
     document.querySelectorAll('#sdx-market-tabs [data-market-tab]').forEach(button=>button.classList.toggle('active',button.dataset.marketTab==='mine'));
     renderListings();
