@@ -27,6 +27,7 @@ let selectedSellerUid = null;
 let profileRecord = null;
 let profileReviews = {};
 let profileComments = {};
+let marketProfiles = {};
 let stopProfile = null;
 let stopProfileReviews = null;
 let stopProfileComments = null;
@@ -225,7 +226,7 @@ function render() {
   const tabs=$('sdx-market-tabs');
   if(tabs&&ADMIN()&&!tabs.querySelector('[data-market-tab="moderation"]')) tabs.insertAdjacentHTML('beforeend','<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>');
   const userState=$('sdx-market-user-state');
-  if(userState)userState.innerHTML=marketUser()?'<button type="button" class="sdx-market-login" data-market-profile="'+esc(currentUser.uid)+'">'+(currentUser.photoURL?'<img class="sdx-market-avatar" src="'+esc(currentUser.photoURL)+'" alt="">':'<span class="sdx-market-avatar-fallback">👤</span>')+esc(currentUser.displayName||'Мой профиль')+' · Личный кабинет</button>':'<button type="button" class="sdx-market-login" data-market-action="login">Войти / Регистрация</button>';
+  if(userState){const my=marketProfiles[currentUser?.uid]||{};const avatar=my.photoURL||currentUser?.photoURL||'';userState.innerHTML=marketUser()?'<button type="button" class="sdx-market-login" data-market-profile="'+esc(currentUser.uid)+'">'+(avatar?'<img class="sdx-market-avatar" src="'+esc(avatar)+'" alt="">':'<span class="sdx-market-avatar-fallback">👤</span>')+esc(my.displayName||currentUser.displayName||'Мой профиль')+' · Личный кабинет</button>':'<button type="button" class="sdx-market-login" data-market-action="login">Войти / Регистрация</button>';}
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
   if(form)form.hidden=!marketUser();
   if(note)note.hidden=marketUser();
@@ -260,7 +261,7 @@ function renderListings(){
   box.innerHTML=list.map(item=>{
     const own=marketUser()&&item.sellerUid===currentUser.uid;
     const photo=Array.isArray(item.photos)?item.photos[0]:'';
-    return '<article class="sdx-market-card"><button class="sdx-market-card-main" data-market-open="'+esc(item.id)+'"><img src="'+esc(photo)+'" alt="Фото аккаунта" loading="lazy"><div class="sdx-market-card-info"><div class="sdx-market-card-game">'+esc(item.gameName)+' · '+esc(item.platform||'Аккаунт')+'</div><b>'+esc(item.title)+'</b><div class="sdx-market-card-meta">Уровень: '+esc(item.level||'—')+(item.rank?' · '+esc(item.rank):'')+(item.mythics?' · '+esc(item.mythics):'')+'</div><div class="sdx-market-card-desc">'+esc(item.shortDesc)+'</div><small>Продавец: '+esc(item.sellerName||'Участник')+'</small></div><div class="sdx-market-card-price"><b>'+Number(item.price).toLocaleString('ru-RU')+' TJS</b><small>'+esc(statusLabel(item.status))+'</small></div></button><div class="sdx-market-card-foot"><span>'+[item.category,item.itemCategory].filter(Boolean).map(esc).join(' · ')+'</span><button class="sdx-market-secondary" data-market-profile="'+esc(item.sellerUid)+'">Профиль продавца</button></div></article>';
+    return '<article class="sdx-market-card"><button class="sdx-market-card-main" data-market-open="'+esc(item.id)+'"><img src="'+esc(photo)+'" alt="Фото аккаунта" loading="lazy"><div class="sdx-market-card-info"><div class="sdx-market-card-game">'+esc(item.gameName)+' · '+esc(item.platform||'Аккаунт')+'</div><b>'+esc(item.title)+'</b><div class="sdx-market-card-meta">Уровень: '+esc(item.level||'—')+(item.rank?' · '+esc(item.rank):'')+(item.mythics?' · '+esc(item.mythics):'')+'</div><div class="sdx-market-card-desc">'+esc(item.shortDesc)+'</div><small>Продавец: '+esc(marketProfiles[item.sellerUid]?.displayName||item.sellerName||'Участник')+'</small></div><div class="sdx-market-card-price"><b>'+Number(item.price).toLocaleString('ru-RU')+' TJS</b><small>'+esc(statusLabel(item.status))+'</small></div></button><div class="sdx-market-card-foot"><span>'+[item.category,item.itemCategory].filter(Boolean).map(esc).join(' · ')+'</span><button class="sdx-market-secondary" data-market-profile="'+esc(item.sellerUid)+'">Профиль продавца</button></div></article>';
   }).join('');
 }
 function renderSide(){
@@ -411,7 +412,7 @@ function openDetail(item){
     ['Ранг / звание',item.rank],['Уровень',item.level],['Платформа',item.platform],
     ['Редкие предметы / скины',item.mythics],['Пропуск / подписка',item.pass]
   ].filter(row=>row[1]);
-  body.innerHTML='<div class="sdx-market-detail-grid"><div><div class="sdx-market-detail-photos">'+(photos||'<div class="sdx-market-empty">Фотографии не добавлены</div>')+'</div></div><div><span class="sdx-market-pill">'+esc(item.gameName||'Игра')+' · '+esc(statusLabel(item.status))+'</span><h2>'+esc(item.title)+'</h2><div class="sdx-market-detail-price">'+esc(Number(item.price||0).toLocaleString('ru-RU'))+' '+esc(item.currency||'TJS')+'</div><div class="sdx-market-specs">'+specs.map(row=>'<div><span>'+esc(row[0])+'</span><b>'+esc(row[1])+'</b></div>').join('')+'</div><p class="sdx-market-detail-description">'+esc(item.description||item.shortDesc||'Описание не добавлено')+'</p><div class="sdx-market-detail-actions">'+(own?'<span class="sdx-market-pill">Это ваше объявление</span>':'<button class="sdx-market-primary" data-market-chat="'+esc(item.id)+'">Написать продавцу</button>')+'<button class="sdx-market-secondary" data-market-report="'+esc(item.id)+'">Пожаловаться</button></div><p class="sdx-market-pill">Продавец: '+esc(item.sellerName||'Участник')+'</p><button class="sdx-market-secondary" data-market-profile="'+esc(item.sellerUid)+'">Открыть профиль продавца</button></div></div>';
+  body.innerHTML='<div class="sdx-market-detail-grid"><div><div class="sdx-market-detail-photos">'+(photos||'<div class="sdx-market-empty">Фотографии не добавлены</div>')+'</div></div><div><span class="sdx-market-pill">'+esc(item.gameName||'Игра')+' · '+esc(statusLabel(item.status))+'</span><h2>'+esc(item.title)+'</h2><div class="sdx-market-detail-price">'+esc(Number(item.price||0).toLocaleString('ru-RU'))+' '+esc(item.currency||'TJS')+'</div><div class="sdx-market-specs">'+specs.map(row=>'<div><span>'+esc(row[0])+'</span><b>'+esc(row[1])+'</b></div>').join('')+'</div><p class="sdx-market-detail-description">'+esc(item.description||item.shortDesc||'Описание не добавлено')+'</p><div class="sdx-market-detail-actions">'+(own?'<span class="sdx-market-pill">Это ваше объявление</span>':'<button class="sdx-market-primary" data-market-chat="'+esc(item.id)+'">Написать продавцу</button>')+'<button class="sdx-market-secondary" data-market-report="'+esc(item.id)+'">Пожаловаться</button></div><p class="sdx-market-pill">Продавец: '+esc(marketProfiles[item.sellerUid]?.displayName||item.sellerName||'Участник')+'</p><button class="sdx-market-secondary" data-market-profile="'+esc(item.sellerUid)+'">Открыть профиль продавца</button></div></div>';
   $('sdx-market-detail').hidden=false;
 }
 function closeModal(which){
@@ -595,6 +596,7 @@ function start(){
     if(marketUser())ensureMarketplaceProfile(user);
     render();
   });
+  API.onValue(API.ref(API.db,'accountMarketProfiles'),snap=>{marketProfiles=snap.val()||{};render();},error=>console.warn('Marketplace public profiles unavailable:',error));
   API.onValue(API.ref(API.db,'publicCommunity/accountListings'),snap=>{
     listingsBySeller=snap.val()||{};
     render();
