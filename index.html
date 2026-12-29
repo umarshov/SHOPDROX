@@ -11222,7 +11222,7 @@ function switchWalletMode(mode) {
           isAllowedGame: (game) => isAccountMarketplaceGameAllowed(game),
           uploadMarketplaceAvatar: async (uid, file) => {
             if (!auth.currentUser || auth.currentUser.uid !== uid) throw new Error('Можно загружать только собственную фотографию.');
-            if (!file || !/^image\\/(jpeg|png|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) throw new Error('Выберите JPG, PNG или WebP до 2 МБ.');
+            if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) throw new Error('Выберите JPG, PNG или WebP до 2 МБ.');
             const target = storageRef(storage, 'account-marketplace-avatars/' + uid + '/avatar-' + Date.now() + '.jpg');
             await uploadBytes(target, file, { contentType: file.type });
             return await getDownloadURL(target);
