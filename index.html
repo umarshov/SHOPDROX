@@ -4676,6 +4676,8 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
     const storage = getStorage(app);
+    // Shared Firebase handles for the classic-script marketplace module.
+    window.__SDX_FIREBASE__ = { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, onAuthStateChanged };
     window.__SDX_ADMIN_EMAILS__ = ['akhmedhalimov649@gmail.com', 'davaeeee001@gmail.com', 'muzaffarmuhammadiqbol@gmail.com'];
     window.handleAccVideoUpload = async (event) => {
       const file = event.target.files && event.target.files[0];
@@ -11205,6 +11207,9 @@ function switchWalletMode(mode) {
 
 
     // Public bridge for the separately maintained account marketplace module.
+    const MARKET_FIREBASE = window.__SDX_FIREBASE__;
+    if (!MARKET_FIREBASE) throw new Error('ShopDrox Firebase bridge is not ready.');
+    const { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, onAuthStateChanged } = MARKET_FIREBASE;
     window.__SDX_MARKET_API__ = {
       db, ref, set, get, onValue, remove, auth,
       getState: () => state,
