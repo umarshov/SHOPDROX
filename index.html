@@ -3418,6 +3418,34 @@
     }
   </style>
 
+
+  <style id="shopdrox-startup-performance-fix">
+    /* Keep the intro short and prevent decorative effects from monopolizing rendering. */
+    #splash-screen { transition-duration:.25s !important; }
+    .splash-ring { animation-duration:2.4s !important; box-shadow:0 0 12px rgba(168,85,247,.22) !important; }
+    .splash-title, .splash-sub { animation-duration:2.8s !important; }
+    .snowflake, .shooting-star {
+      text-shadow:none !important;
+      filter:none !important;
+      will-change:auto !important;
+    }
+    #snow-layer { contain:strict !important; }
+    @media (max-width:900px) {
+      #bg-ambient-layer, #bg-ambient-layer::before, #bg-ambient-layer::after,
+      #bg-ambient-layer .shopdrox-scene,
+      .scene-crystal-main, .scene-crystal-small, .scene-orbit-one,
+      .scene-particles, .scene-sparkles {
+        animation:none !important;
+      }
+      .snowflake, .shooting-star { text-shadow:none !important; will-change:auto !important; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .splash-ring, .splash-title, .splash-sub, .snowflake, .shooting-star {
+        animation:none !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
@@ -3481,6 +3509,16 @@
     <div class="splash-sub">Загрузка магазина</div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
+  <script>
+    // Safety fallback: never leave the intro covering the storefront if startup code stalls.
+    window.setTimeout(() => {
+      const splash = document.getElementById('splash-screen');
+      if (splash) {
+        splash.classList.add('hide');
+        window.setTimeout(() => splash.remove(), 500);
+      }
+    }, 2200);
+  </script>
 
   <div id="snow-layer" aria-hidden="true"></div>
 
@@ -11131,7 +11169,7 @@ function switchWalletMode(mode) {
 
       const isMobile = window.innerWidth < 768;
       // Dense desktop snowfall; a lighter but still visible effect on phones.
-      const count = isMobile ? 22 : 400;
+      const count = isMobile ? 12 : 110;
       for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
@@ -11147,8 +11185,8 @@ function switchWalletMode(mode) {
         layer.appendChild(flake);
       }
 
-      // Keep 50 shooting stars on desktop and mobile.
-      const starCount = isMobile ? 6 : 50;
+      // Keep a few shooting stars without overloading weaker devices.
+      const starCount = isMobile ? 2 : 12;
       for (let i = 0; i < starCount; i++) {
         const star = document.createElement('span');
         star.className = 'shooting-star';
@@ -11182,7 +11220,7 @@ function switchWalletMode(mode) {
       initCookieBanner();
       renderAll();
       syncAdminUiVisibility();
-      setTimeout(hideSplashScreen, 3200);
+      setTimeout(hideSplashScreen, 1400);
     });
   </script>
 
