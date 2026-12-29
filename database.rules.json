@@ -237,6 +237,15 @@
             },
             "$other": {
               ".validate": false
+            },
+            "mythics": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "weapons": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "pass": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
             }
           }
         },
@@ -460,7 +469,7 @@
       }
     },
     "accountMarketReports": {
-      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' &&  (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
       "$listingId": {
         "$reporterUid": {
           ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child($listingId).exists()",
