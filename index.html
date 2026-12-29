@@ -3465,6 +3465,12 @@
             <span class="wallet-secure-pill">🔒 Прозрачная оплата</span>
           </div>
 
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;">
+            <button type="button" id="wallet-tab-deposit" class="btn-red" aria-pressed="true" onclick="switchWalletMode('deposit')" style="min-height:46px;justify-content:center;">＋ Пополнение</button>
+            <button type="button" id="wallet-tab-withdraw" class="btn-ghost" aria-pressed="false" onclick="switchWalletMode('withdraw')" style="min-height:46px;justify-content:center;">↗ Вывод</button>
+          </div>
+
+          <div id="wallet-deposit-panel">
           <div class="wallet-ref-label">Сумма пополнения</div>
           <div class="wallet-amount-box">
             <input type="number" id="wallet-amount-input" class="wallet-amount-input" min="1" max="10000" step="1" value="50" oninput="syncWalletAmountButtons()">
@@ -3508,6 +3514,13 @@
             <div style="font-weight:800;font-size:.84rem;margin:14px 0 6px;">История бонусов</div>
             <div id="sdx-bonus-history" class="cards-grid-2"><div class="empty-msg">Войдите в аккаунт, чтобы видеть бонусы.</div></div>
           </section>
+          </div>
+
+          <div id="wallet-withdraw-panel" hidden style="padding:18px;margin-top:10px;border:1px solid rgba(167,139,250,.35);border-radius:16px;background:rgba(15,12,30,.72);">
+            <div style="font-size:1.05rem;font-weight:900;margin-bottom:8px;">↗ Вывод средств</div>
+            <p style="font-size:.86rem;line-height:1.55;color:#d8d2e8;margin-bottom:12px;">Раздел вывода подготовлен, но реальные переводы пока не подключены. Нельзя отправить заявку или перевести деньги до подключения проверенного платёжного провайдера и настройки безопасной обработки выплат.</p>
+            <div class="wallet-hint-line">Статус: функция в разработке. Баланс не списывается, заявка не создаётся.</div>
+          </div>
         </section>
       </div>
 
@@ -6467,7 +6480,26 @@
       return amountStr.startsWith('+') || title.startsWith('пополнение');
     }
 
+    function switchWalletMode(mode) {
+      const isWithdraw = mode === 'withdraw';
+      const depositPanel = document.getElementById('wallet-deposit-panel');
+      const withdrawPanel = document.getElementById('wallet-withdraw-panel');
+      const depositTab = document.getElementById('wallet-tab-deposit');
+      const withdrawTab = document.getElementById('wallet-tab-withdraw');
+      if (depositPanel) depositPanel.hidden = isWithdraw;
+      if (withdrawPanel) withdrawPanel.hidden = !isWithdraw;
+      if (depositTab) {
+        depositTab.setAttribute('aria-pressed', String(!isWithdraw));
+        depositTab.className = isWithdraw ? 'btn-ghost' : 'btn-red';
+      }
+      if (withdrawTab) {
+        withdrawTab.setAttribute('aria-pressed', String(isWithdraw));
+        withdrawTab.className = isWithdraw ? 'btn-red' : 'btn-ghost';
+      }
+    }
+
     function renderWalletPage() {
+      switchWalletMode('deposit');
       updateWalletDisplays();
       syncWalletAmountButtons();
       renderSixPaymentMethodsUi();
