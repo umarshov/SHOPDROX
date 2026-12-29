@@ -379,7 +379,7 @@ async function sendReport(){
   const reason=String($('sdx-market-report-reason').value||'').trim();
   if(reason.length<5){$('sdx-market-report-status').textContent='Опишите проблему подробнее.';return;}
   try{
-    await API.set(API.ref(API.db,'accountMarketReports/'+selectedListing.id+'/'+currentUser.uid),{ownerUid:currentUser.uid,reason:reason.slice(0,240),createdAt:Date.now()});
+    await API.set(API.ref(API.db,'accountMarketReports/'+selectedListing.id+'/'+currentUser.uid),{ownerUid:currentUser.uid,sellerUid:selectedListing.sellerUid,reason:reason.slice(0,240),createdAt:Date.now()});
     $('sdx-market-report-status').textContent='Жалоба отправлена модераторам.';
   }catch(error){$('sdx-market-report-status').textContent='Не удалось отправить жалобу: '+String(error.message||error.code||'');}
 }
