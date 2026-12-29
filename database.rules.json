@@ -611,7 +611,7 @@
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 48"
         },
         "photoURL": {
-          ".validate": "newData.isString() && newData.val().length <= 2048"
+          ".validate": "newData.isString() && newData.val().length <= 240000"
         },
         "createdAt": {
           ".validate": "newData.isNumber() && newData.val() > 0"
