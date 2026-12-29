@@ -7095,11 +7095,12 @@
     async function sendGlobalChatMessage(e) {
       e.preventDefault();
       if (!isAdminSession()) {
+        const chatAgeKey = 'shopdrox_chat_age_confirmed_v1:' + getUserIdentityKey();
         let chatAgeConfirmed = false;
-        try { chatAgeConfirmed = localStorage.getItem('shopdrox_chat_age_confirmed_v1') === 'yes'; } catch (_) {}
+        try { chatAgeConfirmed = localStorage.getItem(chatAgeKey) === 'yes'; } catch (_) {}
         if (!chatAgeConfirmed) {
           showSdxAdultGate('chat', () => {
-            try { localStorage.setItem('shopdrox_chat_age_confirmed_v1', 'yes'); } catch (_) {}
+            try { localStorage.setItem(chatAgeKey, 'yes'); } catch (_) {}
             sendGlobalChatMessage(e);
           });
           return;
