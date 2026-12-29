@@ -1,0 +1,435 @@
+const API = window.__SDX_MARKET_API__;
+if (!API) throw new Error('ShopDrox marketplace bridge is not ready.');
+
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const ADMIN = () => API.isAdmin();
+const state = () => API.getState();
+let currentUser = null;
+let listingsBySeller = {};
+let reportsData = {};
+let inboxData = {};
+let selectedGame = 'ALL';
+let selectedStatus = 'all';
+let selectedListing = null;
+let activeThread = null;
+let stopChat = null;
+let stopInbox = null;
+let photoFiles = [];
+let allListings = [];
+
+function googleUser() {
+  return Boolean(currentUser && currentUser.emailVerified === true &&
+    Array.isArray(currentUser.providerData) && currentUser.providerData.some(p => p && p.providerId === 'google.com'));
+}
+function marketplaceGames() {
+  return (Array.isArray(state().games) ? state().games : []).filter(g => API.isAllowedGame(g));
+}
+function flattenListings() {
+  const rows = [];
+  Object.entries(listingsBySeller || {}).forEach(([sellerUid, bucket]) => {
+    Object.entries(bucket || {}).forEach(([id, item]) => {
+      if (item && item.id && item.sellerUid === sellerUid) rows.push(item);
+    });
+  });
+  allListings = rows.sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  return allListings;
+}
+function statusLabel(status) {
+  return ({pending_review:'На проверке',approved:'Активно',rejected:'Отклонено',paused:'Скрыто продавцом',sold:'Продано'})[status] || 'Неизвестно';
+}
+function photoDataUrl(file) {
+  return new Promise((resolve,reject) => {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 8*1024*1024) {
+      reject(new Error('Выберите JPG, PNG или WebP до 8 МБ.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Не удалось прочитать изображение.'));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+      image.onload = () => {
+        const scale = Math.min(1, 1100 / Math.max(image.width,image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1,Math.round(image.width*scale));
+        canvas.height = Math.max(1,Math.round(image.height*scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('Браузер не поддерживает обработку фото.'));
+        ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        let quality=.76, data=canvas.toDataURL('image/jpeg',quality);
+        while(data.length>280000 && quality>.42){quality-=.06;data=canvas.toDataURL('image/jpeg',quality);}
+        if(data.length>300000) return reject(new Error('Фото слишком большое после сжатия.'));
+        resolve(data);
+      };
+      image.src=String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function specOptions(values, placeholder) {
+  const list = Array.isArray(values) ? values.filter(v => v && !String(v).startsWith('Все') && !String(v).startsWith('Выберите')) : [];
+  return '<option value="">'+esc(placeholder)+'</option>'+list.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+}
+function syncSpecFields() {
+  const gameId=$('sdx-market-game')?.value || 'pubg';
+  const spec=API.getAccountSpec(gameId) || {};
+  const fields=$('sdx-market-spec-fields');
+  if(!fields) return;
+  fields.innerHTML = '<div class="sdx-market-field"><label>Категория игры</label><select id="sdx-market-category">'+specOptions(spec.sel1Options,'Выберите категорию')+'</select></div>'+
+    '<div class="sdx-market-field"><label>Предметы / коллекция</label><select id="sdx-market-item-category">'+specOptions(spec.sel2Options,'Выберите предметы')+'</select></div>'+
+    '<div class="sdx-market-field"><label>' + esc(spec.rankLabel || 'Ранг / звание') + '</label><select id="sdx-market-rank">'+specOptions(spec.sel3Options,'Укажите ранг')+'</select></div>'+
+    '<div class="sdx-market-field"><label>'+esc(spec.levelLabel || 'Уровень аккаунта')+'</label><input id="sdx-market-level" maxlength="60" required placeholder="Например: 65"></div>'+
+    '<div class="sdx-market-field"><label>Платформа</label><select id="sdx-market-platform"><option value="">Не указано</option><option>Android</option><option>iOS</option><option>PC</option><option>Android / iOS</option><option>Steam</option></select></div>';
+}
+function mount() {
+  const root=$('sdx-marketplace-root');
+  if(!root) return;
+  root.innerHTML = \`
+    <div class="sdx-market-topbar">
+      <div class="sdx-market-trust"><span>🛡️</span><div><b>Маркет аккаунтов игроков</b><small>Публикации проходят проверку модератора</small></div></div>
+      <div class="sdx-market-user" id="sdx-market-user-state"></div>
+    </div>
+    <div class="sdx-market-games" id="sdx-market-games"></div>
+    <div class="sdx-market-toolbar">
+      <input id="sdx-market-search" type="search" placeholder="Поиск по игре, рангу, уровню или описанию">
+      <select id="sdx-market-sort"><option value="newest">Сначала новые</option><option value="price_asc">Сначала дешевле</option><option value="price_desc">Сначала дороже</option></select>
+    </div>
+    <div class="sdx-market-tabs">
+      <button type="button" data-market-tab="list" class="active">Объявления</button>
+      <button type="button" data-market-tab="mine">Мои объявления</button>
+      <button type="button" data-market-tab="inbox">Мои чаты <span id="sdx-market-inbox-count">0</span></button>
+      \${ADMIN()?'<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>':''}
+    </div>
+    <section class="sdx-market-compose">
+      <div class="sdx-market-compose-head"><div><b>＋ Продать свой аккаунт</b><small>Только собственные аккаунты. Не публикуйте пароли, коды и чужие данные.</small></div><span class="sdx-market-secure">Google · проверка</span></div>
+      <div id="sdx-market-login-note" class="sdx-market-login-note">Чтобы продавать, войдите через подтверждённый Google-аккаунт.</div>
+      <form id="sdx-market-form" hidden>
+        <div class="sdx-market-form-grid">
+          <div class="sdx-market-field"><label>Игра</label><select id="sdx-market-game" required></select></div>
+          <div class="sdx-market-field"><label>Цена (TJS)</label><input id="sdx-market-price" type="number" min="1" max="1000000" step="0.01" placeholder="Например: 250" required></div>
+          <div id="sdx-market-spec-fields" class="sdx-market-spec-grid"></div>
+          <div class="sdx-market-field"><label>Короткое название объявления</label><input id="sdx-market-title" maxlength="90" placeholder="Например: Аккаунт с редкими скинами" required></div>
+          <div class="sdx-market-field"><label>Краткое описание</label><input id="sdx-market-short" maxlength="120" placeholder="Главные преимущества аккаунта" required></div>
+          <div class="sdx-market-field sdx-market-wide"><label>Подробное описание</label><textarea id="sdx-market-description" maxlength="1600" rows="4" placeholder="Опишите уровень, достижения, предметы и состояние аккаунта. Не указывайте пароль или коды." required></textarea></div>
+          <div class="sdx-market-field sdx-market-wide"><label>Фотографии аккаунта (до 5)</label><input id="sdx-market-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small>Фото будут сжаты перед сохранением. Не загружайте скриншоты с паролями, почтой или личными данными.</small><div id="sdx-market-photo-preview" class="sdx-market-photo-preview"></div></div>
+        </div>
+        <label class="sdx-market-consent"><input id="sdx-market-consent" type="checkbox" required><span>Подтверждаю, что аккаунт принадлежит мне и информация в объявлении правдивая.</span></label>
+        <button class="sdx-market-primary" type="submit" id="sdx-market-submit">Опубликовать на проверку</button>
+        <div id="sdx-market-form-status" role="status"></div>
+      </form>
+    </section>
+    <div class="sdx-market-layout">
+      <main><div class="sdx-market-results-head"><b id="sdx-market-results-title">Объявления</b><span id="sdx-market-results-count"></span></div><div id="sdx-market-listings" class="sdx-market-listings"></div></main>
+      <aside class="sdx-market-aside"><div class="sdx-market-aside-card"><b>Как это работает</b><ol><li>Продавец входит через Google.</li><li>Добавляет свой аккаунт и фотографии.</li><li>Модератор проверяет объявление.</li><li>Покупатель открывает личный чат с продавцом.</li></ol><small>Не передавайте пароль, коды подтверждения или доступ к почте в чате. Проверяйте правила самой игры: некоторые издатели ограничивают передачу аккаунтов.</small></div><div id="sdx-market-side-content"></div></aside>
+    </div>
+    <div class="sdx-market-modal" id="sdx-market-detail" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="detail">×</button><div id="sdx-market-detail-body"></div></div></div>
+    <div class="sdx-market-modal" id="sdx-market-chat" hidden><div class="sdx-market-modal-card sdx-market-chat-card"><button class="sdx-market-close" data-market-close="chat">×</button><h3 id="sdx-market-chat-title">Чат по объявлению</h3><p id="sdx-market-chat-sub"></p><div id="sdx-market-chat-messages" class="sdx-market-chat-messages"></div><form id="sdx-market-chat-form"><input id="sdx-market-chat-text" maxlength="1000" placeholder="Напишите продавцу..." required><button class="sdx-market-primary">Отправить</button></form><small class="sdx-market-chat-warning">Не отправляйте пароли, коды входа, банковские данные или личные документы.</small></div></div>
+    <div class="sdx-market-modal" id="sdx-market-report" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="report">×</button><h3>Пожаловаться на объявление</h3><textarea id="sdx-market-report-reason" maxlength="240" rows="3" placeholder="Кратко опишите нарушение"></textarea><button class="sdx-market-primary" id="sdx-market-report-send">Отправить жалобу</button><div id="sdx-market-report-status"></div></div></div>
+  \`;
+  const gameSelect=$('sdx-market-game');
+  gameSelect.innerHTML=marketplaceGames().map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('');
+  syncSpecFields();
+  $('sdx-market-game').addEventListener('change',syncSpecFields);
+  $('sdx-market-photo-files').addEventListener('change',handlePhotoSelect);
+  $('sdx-market-form').addEventListener('submit',publishListing);
+  $('sdx-market-chat-form').addEventListener('submit',sendMarketMessage);
+  $('sdx-market-report-send').addEventListener('click',sendReport);
+  $('sdx-market-search').addEventListener('input',renderListings);
+  $('sdx-market-sort').addEventListener('change',renderListings);
+  root.addEventListener('click',handleClick);
+  render();
+}
+async function handlePhotoSelect(event) {
+  const files=Array.from(event.target.files || []);
+  const status=$('sdx-market-form-status');
+  if(files.length>5){if(status)status.textContent='Можно добавить не более 5 фотографий.';event.target.value='';return;}
+  photoFiles=[];
+  try{
+    for(const file of files) photoFiles.push(await photoDataUrl(file));
+    $('sdx-market-photo-preview').innerHTML=photoFiles.map((src,i)=>'<img src="'+src+'" alt="Фото '+(i+1)+'">').join('');
+    if(status)status.textContent='Фото готовы: '+photoFiles.length;
+  }catch(error){photoFiles=[];$('sdx-market-photo-preview').innerHTML='';if(status)status.textContent=error.message;event.target.value='';}
+}
+async function publishListing(event) {
+  event.preventDefault();
+  if(!googleUser()){ $('sdx-market-form-status').textContent='Нужен подтверждённый Google-вход.';return; }
+  if(!photoFiles.length){$('sdx-market-form-status').textContent='Добавьте хотя бы одну фотографию.';return;}
+  if(!$('sdx-market-consent').checked)return;
+  const uid=currentUser.uid, gameId=$('sdx-market-game').value;
+  const game=marketplaceGames().find(g=>g.id===gameId);
+  if(!game){$('sdx-market-form-status').textContent='Выберите игру из каталога ShopDrox.';return;}
+  const price=Number($('sdx-market-price').value);
+  if(!Number.isFinite(price)||price<=0||price>1000000){$('sdx-market-form-status').textContent='Укажите корректную цену.';return;}
+  const id='mkt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+  const listing={
+    id,sellerUid:uid,sellerName:String(currentUser.displayName||currentUser.email.split('@')[0]||'Продавец').slice(0,48),
+    gameId,gameName:game.name,title:$('sdx-market-title').value.trim().slice(0,90),
+    level:$('sdx-market-level')?.value.trim().slice(0,60)||'Не указано',
+    rank:$('sdx-market-rank')?.value||'',
+    category:$('sdx-market-category')?.value||'',
+    itemCategory:$('sdx-market-item-category')?.value||'',
+    platform:$('sdx-market-platform')?.value||'',
+    price,currency:'TJS',shortDesc:$('sdx-market-short').value.trim().slice(0,120),
+    description:$('sdx-market-description').value.trim().slice(0,1600),
+    photos:photoFiles.slice(0,5),status:'pending_review',createdAt:Date.now(),updatedAt:Date.now()
+  };
+  const button=$('sdx-market-submit');button.disabled=true;button.textContent='Отправляем…';
+  try{
+    await API.set(API.ref(API.db,'publicCommunity/accountListings/'+uid+'/'+id),listing);
+    $('sdx-market-form').reset();photoFiles=[];$('sdx-market-photo-preview').innerHTML='';syncSpecFields();
+    $('sdx-market-form-status').textContent='Объявление отправлено на проверку. После одобрения оно появится в общем каталоге.';
+    await refreshListings();
+  }catch(error){
+    console.error('ShopDrox marketplace publish failed:',error);
+    $('sdx-market-form-status').textContent='Не удалось отправить объявление: '+String(error.message||error.code||'ошибка Firebase');
+  }finally{button.disabled=false;button.textContent='Опубликовать на проверку';}
+}
+async function refreshListings() {
+  try{const snap=await API.get(API.ref(API.db,'publicCommunity/accountListings'));listingsBySeller=snap.exists()?snap.val()||{}:{};render();}
+  catch(error){console.error('Marketplace listings read failed:',error);}
+}
+function render() {
+  const userState=$('sdx-market-user-state');
+  if(userState)userState.innerHTML=googleUser()?'<span class="sdx-market-online-dot"></span>'+esc(currentUser.displayName||currentUser.email)+' · Google':'<button type="button" class="sdx-market-login" data-market-action="login">Войти через Google</button>';
+  const form=$('sdx-market-form'), note=$('sdx-market-login-note');
+  if(form)form.hidden=!googleUser();
+  if(note)note.hidden=googleUser();
+  renderGameTabs();renderListings();renderSide();
+}
+function renderGameTabs(){
+  const box=$('sdx-market-games');if(!box)return;
+  const tabs=[{id:'ALL',name:'Все игры'},...marketplaceGames().map(g=>({id:g.id,name:g.name}))];
+  box.innerHTML=tabs.map(g=>'<button type="button" class="'+(selectedGame===g.id?'active':'')+'" data-market-game="'+esc(g.id)+'">'+esc(g.name)+'</button>').join('');
+}
+function visibleListings(){
+  const q=String($('sdx-market-search')?.value||'').trim().toLowerCase();
+  return flattenListings().filter(item=>{
+    const own=googleUser()&&item.sellerUid===currentUser.uid;
+    if(ADMIN()){if(selectedStatus==='mine'&&(!googleUser()||!own))return false;if(selectedStatus==='pending'&&item.status!=='pending_review')return false;}
+    else if(item.status!=='approved'&&!own)return false;
+    if(selectedGame!=='ALL'&&item.gameId!==selectedGame)return false;
+    if(selectedStatus==='mine'&&!own)return false;
+    const hay=[item.gameName,item.title,item.level,item.rank,item.category,item.itemCategory,item.shortDesc,item.description,item.platform].join(' ').toLowerCase();
+    if(q&&!hay.includes(q))return false;
+    return true;
+  });
+}
+function renderListings(){
+  const box=$('sdx-market-listings');if(!box)return;
+  const list=visibleListings();
+  const sort=$('sdx-market-sort')?.value||'newest';
+  list.sort((a,b)=>sort==='price_asc'?a.price-b.price:sort==='price_desc'?b.price-a.price:Number(b.createdAt||0)-Number(a.createdAt||0));
+  $('sdx-market-results-count').textContent=list.length+' объявлений';
+  const title=selectedStatus==='mine'?'Мои объявления':selectedStatus==='pending'?'Объявления на проверке':'Игровые аккаунты';
+  $('sdx-market-results-title').textContent=title;
+  if(!list.length){box.innerHTML='<div class="sdx-market-empty">Объявлений пока нет. Измените фильтр или опубликуйте свой аккаунт.</div>';return;}
+  box.innerHTML=list.map(item=>{
+    const own=googleUser()&&item.sellerUid===currentUser.uid;
+    const photo=Array.isArray(item.photos)?item.photos[0]:'';
+    return '<article class="sdx-market-card"><button class="sdx-market-card-main" data-market-open="'+esc(item.id)+'"><img src="'+esc(photo)+'" alt="Фото аккаунта" loading="lazy"><div class="sdx-market-card-info"><div class="sdx-market-card-game">'+esc(item.gameName)+' · '+esc(item.platform||'Аккаунт')+'</div><b>'+esc(item.title)+'</b><div class="sdx-market-card-meta">Уровень: '+esc(item.level||'—')+(item.rank?' · '+esc(item.rank):'')+'</div><div class="sdx-market-card-desc">'+esc(item.shortDesc)+'</div><small>Продавец: '+esc(item.sellerName||'Участник')+'</small></div><div class="sdx-market-card-price"><b>'+Number(item.price).toLocaleString('ru-RU')+' TJS</b><small>'+esc(statusLabel(item.status))+'</small></div></button><div class="sdx-market-card-foot"><span>'+[item.category,item.itemCategory].filter(Boolean).map(esc).join(' · ')+'</span><span>'+(own?'Ваше объявление':'')+'</span></div></article>';
+  }).join('');
+}
+function renderSide(){
+  const side=$('sdx-market-side-content');if(!side)return;
+  const own=googleUser()?flattenListings().filter(x=>x.sellerUid===currentUser.uid):[];
+  const inboxCount=Object.values(inboxData||{}).reduce((n,byListing)=>n+Object.values(byListing||{}).reduce((m,byBuyer)=>m+Object.keys(byBuyer||{}).length,0),0);
+  $('sdx-market-inbox-count').textContent=String(inboxCount);
+  let html='<div class="sdx-market-aside-card"><b>Мои объявления · '+own.length+'</b>';
+  html+=own.length?own.slice(0,8).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.title)+'</span><small>'+esc(statusLabel(x.status))+'</small><button data-market-delete="'+esc(x.id)+'">Удалить</button></div>').join(''):'<small>После публикации объявления появятся здесь.</small>';
+  html+='</div>';
+  if(ADMIN()){
+    const pending=flattenListings().filter(x=>x.status==='pending_review');
+    const reports=Object.entries(reportsData||{}).flatMap(([listingId,byUser])=>Object.entries(byUser||{}).map(([uid,r])=>({listingId,uid,...r})));
+    html+='<div class="sdx-market-aside-card"><b>Модерация · '+pending.length+' ожидают</b>';
+    html+=pending.slice(0,10).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.gameName+' · '+x.title)+'</span><button data-market-open="'+esc(x.id)+'">Проверить</button><button data-market-status="approved" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Одобрить</button><button data-market-status="rejected" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Отклонить</button></div>').join('');
+    html+='</div><div class="sdx-market-aside-card"><b>Жалобы · '+reports.length+'</b>'+reports.slice(0,8).map(r=>'<p>'+esc(r.reason)+' <small>Объявление '+esc(r.listingId)+'</small></p>').join('')+'</div>';
+  }
+  side.innerHTML=html;
+}
+function findListing(id){return flattenListings().find(x=>String(x.id)===String(id));}
+function handleClick(event){
+  const game=event.target.closest('[data-market-game]');
+  if(game){selectedGame=game.dataset.marketGame;renderGameTabs();renderListings();return;}
+  const tab=event.target.closest('[data-market-tab]');
+  if(tab){const key=tab.dataset.marketTab;selectedStatus=key==='mine'?'mine':key==='moderation'?'pending':'all';if(key==='inbox'||key==='admin-inbox'){openInbox(key==='admin-inbox');return;}renderListings();return;}
+  const open=event.target.closest('[data-market-open]');
+  if(open){const item=findListing(open.dataset.marketOpen);if(item)openDetail(item);return;}
+  const action=event.target.closest('[data-market-action]');
+  if(action?.dataset.marketAction==='login'){window.openGoogleModal?.();return;}
+  const del=event.target.closest('[data-market-delete]');
+  if(del){deleteOwnListing(del.dataset.marketDelete);return;}
+  const status=event.target.closest('[data-market-status]');
+  if(status){moderateListing(status.dataset.marketSeller,status.dataset.marketId,status.dataset.marketStatus);return;}
+  const close=event.target.closest('[data-market-close]');
+  if(close){closeModal(close.dataset.marketClose);return;}
+  const report=event.target.closest('[data-market-report]');
+  if(report){selectedListing=findListing(report.dataset.marketReport);$('sdx-market-report').hidden=false;return;}
+  const chat=event.target.closest('[data-market-chat]');
+  if(chat){const item=findListing(chat.dataset.marketChat);if(item)openChat(item);return;}
+}
+function openDetail(item){
+  selectedListing=item;
+  const body=$('sdx-market-detail-body');
+  const photos=(item.photos||[]).map((src,i)=>'<img src="'+esc(src)+'" alt="Фото '+(i+1)+'">').join('');
+  const own=googleUser()&&item.sellerUid===currentUser.uid;
+  body.innerHTML='<div class="sdx-market-detail-grid"><div><div class="sdx-market-detail-photos">'+photos+'</div></div><div><span class="sdx-market-pill">'+esc(item.gameName)+'</span><h2>'+esc(item.title)+'</h2><div class="sdx-market-detail-price">'+Number(item.price).toLocaleString('ru-RU')+' TJS</div><div class="sdx-market-specs">'+[['Уровень',item.level],['Ранг',item.rank],['Категория',item.category],['Предметы',item.itemCategory],['Платформа',item.platform],['Продавец',item.sellerName]].filter(x=>x[1]).map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><p class="sdx-market-detail-description">'+esc(item.description)+'</p><div class="sdx-market-detail-actions">'+(own?'<span>Это ваше объявление</span>':'<button class="sdx-market-primary" data-market-chat="'+esc(item.id)+'">💬 Написать продавцу</button>')+'<button class="sdx-market-secondary" data-market-report="'+esc(item.id)+'">Пожаловаться</button></div></div></div>';
+  $('sdx-market-detail').hidden=false;
+}
+function closeModal(which){
+  if(which==='detail')$('sdx-market-detail').hidden=true;
+  if(which==='chat'){$('sdx-market-chat').hidden=true;if(stopChat){stopChat();stopChat=null;}activeThread=null;}
+  if(which==='report')$('sdx-market-report').hidden=true;
+}
+function openChat(item,buyerUidOverride=''){
+  if(!googleUser()){alert('Для чата нужен подтверждённый Google-вход.');window.openGoogleModal?.();return;}
+  const buyerUid=buyerUidOverride||currentUser.uid;
+  if(!ADMIN()&&buyerUid===item.sellerUid){alert('Нельзя открыть чат с самим собой.');return;}
+  activeThread={sellerUid:item.sellerUid,listingId:item.id,buyerUid,item};
+  $('sdx-market-chat-title').textContent='Чат: '+item.gameName+' · '+item.title;
+  $('sdx-market-chat-sub').textContent='Продавец: '+item.sellerName+' · Объявление '+item.id;
+  $('sdx-market-chat').hidden=false;
+  if(stopChat){stopChat();stopChat=null;}
+  const path='accountMarketChats/'+item.sellerUid+'/'+item.id+'/'+buyerUid;
+  stopChat=API.onValue(API.ref(API.db,path),snap=>renderChat(snap.val()||{}),error=>{
+    console.error('Marketplace chat read failed:',error);
+    $('sdx-market-chat-messages').textContent='Нет доступа к этому чату. Проверьте вход Google и правила Firebase.';
+  });
+}
+function renderChat(messages){
+  const box=$('sdx-market-chat-messages');if(!box)return;
+  const rows=Object.values(messages||{}).filter(Boolean).sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0));
+  box.innerHTML=rows.length?rows.map(m=>'<div class="sdx-market-message '+(m.senderUid===currentUser?.uid?'mine':'')+'"><b>'+esc(m.senderName)+'</b><p>'+esc(m.text)+'</p><small>'+new Date(Number(m.createdAt||0)).toLocaleString('ru-RU')+'</small></div>').join(''):'<div class="sdx-market-empty">Начните диалог с продавцом. Не отправляйте пароли или коды.</div>';
+  box.scrollTop=box.scrollHeight;
+}
+async function sendMarketMessage(event){
+  event.preventDefault();
+  if(!googleUser()||!activeThread)return;
+  const input=$('sdx-market-chat-text'),text=String(input.value||'').trim();
+  if(!text||text.length>1000)return;
+  const id='msg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+  const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
+  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:String(currentUser.displayName||currentUser.email.split('@')[0]||'Участник').slice(0,48),senderRole:role,text,createdAt:Date.now()};
+  try{
+    await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
+    input.value='';
+  }catch(error){console.error('Marketplace chat send failed:',error);alert('Не удалось отправить сообщение. Проверьте правила Firebase.');}
+}
+function openInbox(adminAll=false){
+  if(!googleUser()){alert('Для чатов войдите через Google.');window.openGoogleModal?.();return;}
+  if(stopInbox){stopInbox();stopInbox=null;}
+  const path=adminAll?'accountMarketChats':'accountMarketChats/'+currentUser.uid;
+  stopInbox=API.onValue(API.ref(API.db,path),snap=>{
+    inboxData=snap.val()||{};
+    const rows=[];
+    if(adminAll){
+      Object.entries(inboxData).forEach(([sellerUid,byListing])=>Object.entries(byListing||{}).forEach(([listingId,byBuyer])=>Object.entries(byBuyer||{}).forEach(([buyerUid,msgs])=>rows.push({sellerUid,listingId,buyerUid,msgs}))));
+    }else{
+      Object.entries(inboxData).forEach(([listingId,byBuyer])=>Object.entries(byBuyer||{}).forEach(([buyerUid,msgs])=>rows.push({sellerUid:currentUser.uid,listingId,buyerUid,msgs})));
+    }
+    const side=$('sdx-market-side-content');
+    const entries=rows.map(row=>{
+      const item=allListings.find(x=>x.id===row.listingId)||{gameName:'Аккаунт',title:row.listingId,sellerUid:row.sellerUid};
+      const msgs=Object.values(row.msgs||{}).filter(Boolean).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+      const last=msgs[0];
+      return '<div class="sdx-market-own-row"><span><b>'+esc(item.gameName+' · '+item.title)+'</b><small>'+esc(adminAll?'Покупатель: '+row.buyerUid:'Покупатель: '+row.buyerUid)+' · '+msgs.length+' сообщ.</small><small>'+esc(last?.text||'')+'</small></span><button data-market-open-thread="'+esc(row.sellerUid)+'|'+esc(row.listingId)+'|'+esc(row.buyerUid)+'">Открыть</button></div>';
+    }).join('');
+    if(side)side.innerHTML='<div class="sdx-market-aside-card"><b>'+(adminAll?'Все чаты':'Входящие сообщения')+'</b>'+(entries||'<small>Чатов пока нет.</small>')+'</div>';
+    $('sdx-market-results-title').textContent=adminAll?'Все чаты':'Мои чаты';
+    $('sdx-market-listings').innerHTML='';
+    $('sdx-market-results-count').textContent=rows.length+' диалогов';
+    $('sdx-market-inbox-count').textContent=String(rows.length);
+  },error=>console.error('Marketplace inbox read failed:',error));
+}
+async function deleteOwnListing(id){
+  const item=findListing(id);if(!item||!googleUser()||item.sellerUid!==currentUser.uid){alert('Можно удалить только собственное объявление.');return;}
+  if(!confirm('Удалить своё объявление?'))return;
+  try{await API.remove(API.ref(API.db,'publicCommunity/accountListings/'+currentUser.uid+'/'+id));await refreshListings();}
+  catch(error){alert('Не удалось удалить объявление: '+String(error.message||error.code||''));}
+}
+async function moderateListing(sellerUid,id,status){
+  if(!ADMIN())return;
+  const item=findListing(id);if(!item||item.sellerUid!==sellerUid)return;
+  try{await API.set(API.ref(API.db,'publicCommunity/accountListings/'+sellerUid+'/'+id),{...item,status,updatedAt:Date.now()});await refreshListings();}
+  catch(error){alert('Не удалось изменить статус: '+String(error.message||error.code||''));}
+}
+async function sendReport(){
+  if(!googleUser()||!selectedListing){alert('Для жалобы войдите через Google.');return;}
+  const reason=String($('sdx-market-report-reason').value||'').trim();
+  if(reason.length<5){$('sdx-market-report-status').textContent='Опишите проблему подробнее.';return;}
+  try{
+    await API.set(API.ref(API.db,'accountMarketReports/'+selectedListing.id+'/'+currentUser.uid),{ownerUid:currentUser.uid,reason:reason.slice(0,240),createdAt:Date.now()});
+    $('sdx-market-report-status').textContent='Жалоба отправлена модераторам.';
+  }catch(error){$('sdx-market-report-status').textContent='Не удалось отправить жалобу: '+String(error.message||error.code||'');}
+}
+function loadInbox(){
+  if(stopInbox){stopInbox();stopInbox=null;}
+  inboxData={};
+  if(!googleUser())return;
+  const path=ADMIN()?'accountMarketChats':'accountMarketChats/'+currentUser.uid;
+  stopInbox=API.onValue(API.ref(API.db,path),snap=>{inboxData=snap.val()||{};renderSide();},error=>console.warn('Marketplace inbox unavailable:',error));
+}
+function loadReports(){
+  if(!ADMIN())return;
+  API.onValue(API.ref(API.db,'accountMarketReports'),snap=>{reportsData=snap.val()||{};renderSide();},error=>console.warn('Marketplace reports unavailable:',error));
+}
+function addStyles(){
+  const style=document.createElement('style');style.id='sdx-marketplace-styles';
+  style.textContent=\`
+    .sdx-market-topbar,.sdx-market-trust,.sdx-market-user,.sdx-market-compose-head,.sdx-market-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .sdx-market-trust{justify-content:flex-start}.sdx-market-trust>span{font-size:28px}.sdx-market-trust small,.sdx-market-compose-head small{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}
+    .sdx-market-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:7px}
+    .sdx-market-login,.sdx-market-games button,.sdx-market-tabs button,.sdx-market-secondary{border:1px solid rgba(167,139,250,.28);background:rgba(35,25,57,.75);color:#eee7ff;border-radius:10px;padding:9px 12px;cursor:pointer}
+    .sdx-market-games,.sdx-market-tabs{display:flex;gap:7px;overflow:auto;padding:12px 0;scrollbar-width:thin}.sdx-market-games button{white-space:nowrap}.sdx-market-games button.active,.sdx-market-tabs button.active{background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:#a78bfa}
+    .sdx-market-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:9px;margin:5px 0 14px}.sdx-market-toolbar input,.sdx-market-toolbar select,.sdx-market-field input,.sdx-market-field select,.sdx-market-field textarea,.sdx-market-modal textarea,.sdx-market-chat-card input{width:100%;min-width:0;background:#12101e;color:#f8f5ff;border:1px solid rgba(167,139,250,.3);border-radius:10px;padding:11px;box-sizing:border-box}
+    .sdx-market-compose,.sdx-market-aside-card{border:1px solid rgba(167,139,250,.27);border-radius:15px;background:linear-gradient(140deg,rgba(59,35,93,.42),rgba(12,15,30,.92));padding:14px;margin-bottom:14px}
+    .sdx-market-secure{font-size:11px;color:#c4b5fd;border:1px solid rgba(167,139,250,.35);padding:5px 9px;border-radius:30px}.sdx-market-login-note{margin-top:10px;padding:11px;border-radius:10px;background:rgba(124,58,237,.12);color:#ddd6fe;font-size:13px}
+    .sdx-market-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}.sdx-market-field{display:grid;gap:6px;min-width:0}.sdx-market-field label{font-size:12px;font-weight:800;color:#e9ddff}.sdx-market-field small{font-size:11px;color:var(--text-muted)}.sdx-market-wide{grid-column:1/-1}.sdx-market-spec-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .sdx-market-consent{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#d8d1e8;margin:12px 0}.sdx-market-consent input{margin-top:2px}.sdx-market-primary{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;font-weight:800;cursor:pointer}.sdx-market-primary:disabled{opacity:.55;cursor:wait}
+    #sdx-market-form-status,#sdx-market-report-status{font-size:12px;color:#c4b5fd;margin-top:8px}.sdx-market-photo-preview{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.sdx-market-photo-preview img{width:76px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #6d28d9}
+    .sdx-market-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}.sdx-market-results-head{margin:5px 0 9px}.sdx-market-results-head span{font-size:12px;color:var(--text-muted)}
+    .sdx-market-listings{display:grid;gap:9px}.sdx-market-card{border:1px solid rgba(148,163,184,.2);border-radius:13px;overflow:hidden;background:rgba(13,17,31,.88)}.sdx-market-card-main{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:11px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.sdx-market-card-main img{width:132px;height:102px;object-fit:cover;border-radius:9px;background:#090b14}.sdx-market-card-info{display:grid;gap:5px;min-width:0}.sdx-market-card-info>b{font-size:14px}.sdx-market-card-game{font-size:11px;color:#c4b5fd}.sdx-market-card-meta,.sdx-market-card-desc,.sdx-market-card-info small{font-size:12px;color:var(--text-muted)}.sdx-market-card-price{display:grid;gap:5px;text-align:right;white-space:nowrap}.sdx-market-card-price b{color:#86efac;font-size:17px}.sdx-market-card-price small{font-size:10px;color:#c4b5fd}.sdx-market-card-foot{display:flex;justify-content:space-between;gap:8px;padding:7px 11px;border-top:1px solid rgba(148,163,184,.13);font-size:10px;color:var(--text-muted)}
+    .sdx-market-aside-card{padding:12px}.sdx-market-aside-card>b{display:block;margin-bottom:8px}.sdx-market-aside-card ol{padding-left:18px;display:grid;gap:6px;font-size:12px;color:#ddd6fe}.sdx-market-aside-card small{font-size:11px;color:var(--text-muted);line-height:1.5}.sdx-market-own-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(148,163,184,.13);font-size:12px}.sdx-market-own-row small{display:block}.sdx-market-own-row button{border:1px solid rgba(167,139,250,.3);background:#25183b;color:#eee7ff;border-radius:7px;padding:5px 7px;font-size:10px;cursor:pointer}
+    .sdx-market-empty{padding:30px 14px;text-align:center;color:var(--text-muted);border:1px dashed rgba(167,139,250,.28);border-radius:12px;font-size:13px}
+    .sdx-market-modal{position:fixed;inset:0;z-index:99980;background:rgba(2,4,12,.84);display:flex;align-items:center;justify-content:center;padding:14px}.sdx-market-modal[hidden]{display:none}.sdx-market-modal-card{position:relative;width:min(850px,100%);max-height:90dvh;overflow:auto;background:#100e1c;border:1px solid rgba(167,139,250,.4);border-radius:17px;padding:20px;color:#f8f5ff}.sdx-market-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:white;font-size:28px;cursor:pointer}.sdx-market-detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding-top:16px}.sdx-market-detail-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sdx-market-detail-photos img{width:100%;height:170px;object-fit:cover;border-radius:10px;background:#05070e}.sdx-market-pill{font-size:11px;color:#c4b5fd}.sdx-market-detail-price{font-size:23px;font-weight:900;color:#86efac;margin:10px 0}.sdx-market-specs{display:grid;gap:6px}.sdx-market-specs>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.15);font-size:12px}.sdx-market-specs span{color:var(--text-muted)}.sdx-market-detail-description{white-space:pre-wrap;line-height:1.55;font-size:13px;color:#ddd6fe;margin:12px 0}.sdx-market-detail-actions{display:flex;gap:8px;flex-wrap:wrap}.sdx-market-chat-card{width:min(600px,100%)}.sdx-market-chat-messages{height:min(48vh,430px);overflow:auto;background:#090b14;border:1px solid rgba(148,163,184,.17);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:8px;margin:12px 0}.sdx-market-message{max-width:86%;align-self:flex-start;padding:9px 11px;background:#211832;border-radius:11px;font-size:13px;overflow-wrap:anywhere}.sdx-market-message.mine{align-self:flex-end;background:#4c1d95}.sdx-market-message p{margin:4px 0}.sdx-market-message small{font-size:10px;color:#c4b5fd}.sdx-market-chat-card form{display:flex;gap:8px}.sdx-market-chat-warning{display:block;color:#fbbf24;font-size:10px;margin-top:8px}
+    @media(max-width:760px){.sdx-market-toolbar{grid-template-columns:1fr}.sdx-market-layout{grid-template-columns:1fr}.sdx-market-spec-grid{grid-template-columns:1fr 1fr}.sdx-market-card-main{grid-template-columns:92px minmax(0,1fr);gap:9px}.sdx-market-card-main img{width:92px;height:92px}.sdx-market-card-price{grid-column:2;text-align:left;display:flex;align-items:center}.sdx-market-form-grid{grid-template-columns:1fr}.sdx-market-wide,.sdx-market-spec-grid{grid-column:1}.sdx-market-detail-grid{grid-template-columns:1fr}.sdx-market-detail-photos img{height:125px}.sdx-market-modal-card{padding:15px}.sdx-market-chat-card form{flex-direction:column}}
+  \`;
+  document.head.appendChild(style);
+}
+function handleInboxOpen(event){
+  const target=event.target.closest('[data-market-open-thread]');
+  if(!target)return;
+  const [sellerUid,listingId,buyerUid]=target.dataset.marketOpenThread.split('|');
+  const item=findListing(listingId)||{id:listingId,sellerUid,gameName:'Игровой аккаунт',title:'Объявление'};
+  openChat({...item,sellerUid,id:listingId},buyerUid);
+}
+document.addEventListener('click',handleInboxOpen);
+function start(){
+  addStyles();mount();
+  API.onAuthStateChanged(API.auth,user=>{
+    currentUser=user||null;
+    loadInbox();
+    render();
+  });
+  API.onValue(API.ref(API.db,'publicCommunity/accountListings'),snap=>{
+    listingsBySeller=snap.val()||{};
+    render();
+  },error=>console.error('Marketplace listings listener failed:',error));
+  loadReports();
+  const catalogRef=API.ref(API.db,'publicCommunity/catalog');
+  API.onValue(catalogRef,snap=>{
+    const catalog=snap.val();
+    if(catalog&&Array.isArray(catalog.games)){
+      const old=state().games;
+      if(JSON.stringify(old)!==JSON.stringify(catalog.games)){
+        state().games=catalog.games;
+        const select=$('sdx-market-game');
+        if(select){const value=select.value;select.innerHTML=marketplaceGames().map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('');if(marketplaceGames().some(g=>g.id===value))select.value=value;syncSpecFields();}
+        renderGameTabs();
+      }
+    }
+  });
+  if(stopInbox)stopInbox();
+  render();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
