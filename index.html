@@ -4677,8 +4677,48 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
     const storage = getStorage(app);
+    const compressImageDataUrl = (file, options = {}) => new Promise((resolve, reject) => {
+      const maxInputBytes = Number(options.maxInputBytes || 8 * 1024 * 1024);
+      const maxDimension = Number(options.maxDimension || 1200);
+      const maxChars = Number(options.maxChars || 220000);
+      if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(String(file.type || '').toLowerCase()) || file.size > maxInputBytes) {
+        reject(new Error('Выберите JPG, PNG или WebP допустимого размера.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Не удалось прочитать изображение.'));
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+        image.onload = () => {
+          let scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { reject(new Error('Браузер не поддерживает обработку фото.')); return; }
+          let data = '';
+          for (let attempt = 0; attempt < 8; attempt++) {
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            let quality = 0.78;
+            data = canvas.toDataURL('image/jpeg', quality);
+            while (data.length > maxChars && quality > 0.42) {
+              quality = Math.max(0.42, quality - 0.07);
+              data = canvas.toDataURL('image/jpeg', quality);
+            }
+            if (data.length <= maxChars) { resolve(data); return; }
+            scale *= 0.82;
+          }
+          reject(new Error('Фото слишком большое даже после сжатия. Выберите другое изображение.'));
+        };
+        image.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
     // Shared Firebase handles for the classic-script marketplace module.
-    window.__SDX_FIREBASE__ = { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, onAuthStateChanged };
+    window.__SDX_FIREBASE__ = { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage: compressImageDataUrl, onAuthStateChanged };
     window.__SDX_ADMIN_EMAILS__ = ['akhmedhalimov649@gmail.com', 'davaeeee001@gmail.com', 'muzaffarmuhammadiqbol@gmail.com'];
     window.handleAccVideoUpload = async (event) => {
       const file = event.target.files && event.target.files[0];
@@ -4710,39 +4750,56 @@
     window.handleAccPhotosUpload = async (event) => {
       const selectedFiles = Array.from(event.target.files || []);
       const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-      if (!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) { const st=document.getElementById('acc-photo-upload-status'); if(st) st.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
-      const grid=document.getElementById('acc-extra-photos-grid');
-      const existing=grid ? grid.querySelectorAll('.acc-extra-img').length : 0;
-      const main=document.getElementById('acc-img')?.value.trim() ? 1 : 0;
-      const remaining=Math.max(0,10-existing-main);
-      const files = selectedFiles.filter(file => allowedTypes.includes(String(file.type || '').toLowerCase())).slice(0, remaining);
       const status = document.getElementById('acc-photo-upload-status');
+      if (!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) {
+        if (status) status.textContent = 'Загружать фото может только администратор.';
+        event.target.value = '';
+        return;
+      }
+      const grid = document.getElementById('acc-extra-photos-grid');
+      const existing = grid ? grid.querySelectorAll('.acc-extra-img').length : 0;
+      const main = document.getElementById('acc-img')?.value.trim() ? 1 : 0;
+      const remaining = Math.max(0, 10 - existing - main);
+      const files = selectedFiles.filter(file => allowedTypes.includes(String(file.type || '').toLowerCase())).slice(0, remaining);
       if (!files.length) {
         if (status) status.textContent = 'Выберите JPG, PNG или WebP (до 10 фото всего).';
         event.target.value = '';
         return;
       }
-      if(!auth.currentUser || auth.currentUser.emailVerified !== true || !window.__SDX_ADMIN_EMAILS__.includes(String(auth.currentUser.email || '').trim().toLowerCase())) { if(status) status.textContent='Загружать фото может только администратор.'; event.target.value=''; return; }
       try {
-        if(status) status.textContent='Загружаем скриншоты...';
-        const grid=document.getElementById('acc-extra-photos-grid');
-        for(const file of files) {
-          if(file.size>8*1024*1024) { if(status) status.textContent='Файл '+file.name+' больше 8 МБ — пропущен.'; continue; }
-          const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-          const target=storageRef(storage,'account-photos/'+auth.currentUser.uid+'/'+Date.now()+'-'+safeName);
-          const uploaded=await uploadBytes(target,file,{contentType:file.type});
-          const url=await getDownloadURL(uploaded.ref);
-          const row=document.createElement('div'); row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='6px';
-          const field=document.createElement('input'); field.type='url'; field.className='input-dark acc-extra-img'; field.value=url; field.readOnly=true;
-          const remove=document.createElement('button'); remove.type='button'; remove.className='btn-ghost'; remove.textContent='Убрать'; remove.onclick=()=>row.remove();
-          row.append(field,remove); if(grid) grid.appendChild(row);
+        if (status) status.textContent = 'Сжимаем фотографии…';
+        for (const file of files) {
+          const dataUrl = await compressImageDataUrl(file, { maxInputBytes: 8 * 1024 * 1024, maxDimension: 1200, maxChars: 220000 });
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.alignItems = 'center';
+          row.style.gap = '8px';
+          row.style.marginTop = '6px';
+          const preview = document.createElement('img');
+          preview.src = dataUrl;
+          preview.alt = 'Предпросмотр фотографии аккаунта';
+          preview.style.width = '76px';
+          preview.style.height = '64px';
+          preview.style.objectFit = 'cover';
+          preview.style.borderRadius = '8px';
+          const field = document.createElement('input');
+          field.type = 'hidden';
+          field.className = 'acc-extra-img';
+          field.value = dataUrl;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn-ghost';
+          remove.textContent = 'Убрать';
+          remove.onclick = () => row.remove();
+          row.append(preview, field, remove);
+          if (grid) grid.appendChild(row);
         }
-        if(status) status.textContent='Скриншоты загружены.';
-      } catch(error) {
-        console.error('Account photo upload failed:',error);
-        if(status) status.textContent='Не удалось загрузить фото. Проверьте Firebase Storage Rules.';
+        if (status) status.textContent = 'Фото сжаты. Они сохранятся в Realtime Database после публикации объявления.';
+      } catch (error) {
+        console.error('Account photo compression failed:', error);
+        if (status) status.textContent = 'Не удалось обработать фото: ' + String(error.message || error);
       }
-      event.target.value='';
+      event.target.value = '';
     };
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
@@ -11223,19 +11280,17 @@ function switchWalletMode(mode) {
       if (!MARKET_FIREBASE) {
         console.error('ShopDrox Firebase initialization did not complete; marketplace was not loaded.');
       } else {
-        const { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, onAuthStateChanged } = MARKET_FIREBASE;
+        const { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage, onAuthStateChanged } = MARKET_FIREBASE;
         window.__SDX_MARKET_API__ = {
-          db, ref, set, get, onValue, remove, auth,
+          db, ref, set, get, onValue, remove, auth, compressImage,
           getState: () => state,
           isAdmin: () => isAdminSession(),
           getAccountSpec: (gameId) => getAccountSpecForGame(gameId),
           isAllowedGame: (game) => isAccountMarketplaceGameAllowed(game),
           uploadMarketplaceAvatar: async (uid, file) => {
             if (!auth.currentUser || auth.currentUser.uid !== uid) throw new Error('Можно загружать только собственную фотографию.');
-            if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) throw new Error('Выберите JPG, PNG или WebP до 2 МБ.');
-            const target = storageRef(storage, 'account-marketplace-avatars/' + uid + '/avatar-' + Date.now() + '.jpg');
-            await uploadBytes(target, file, { contentType: file.type });
-            return await getDownloadURL(target);
+            if (!compressImage) throw new Error('Сжатие фотографий сейчас недоступно.');
+            return await compressImage(file, { maxInputBytes: 8 * 1024 * 1024, maxDimension: 640, maxChars: 220000 });
           },
           onAuthStateChanged
         };
