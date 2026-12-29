@@ -107,7 +107,7 @@ function mount() {
   if(!root) return;
   root.innerHTML = `
     <div class="sdx-market-topbar">
-      <div class="sdx-market-trust"><span>🛡️</span><div><b>Маркет аккаунтов игроков</b><small>Публикации проходят проверку модератора</small></div></div>
+      <div class="sdx-market-trust"><span>🛡️</span><div><b>Продажа аккаунтов</b><small>Публикации проходят проверку модератора</small></div></div>
       <div class="sdx-market-user" id="sdx-market-user-state"></div>
       <button type="button" class="sdx-market-primary sdx-market-cabinet-button" id="sdx-market-cabinet-btn" data-market-action="cabinet">👤 Личный кабинет</button>
     </div>
@@ -241,7 +241,7 @@ async function refreshListings() {
 function render() {
   const tabs=$('sdx-market-tabs');
   if(tabs&&ADMIN()&&!tabs.querySelector('[data-market-tab="moderation"]')) tabs.insertAdjacentHTML('beforeend','<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>');
-  const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent=ADMIN()?'🛡️ Кабинет администратора':'👤 Личный кабинет';
+  const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent='👤 Личный кабинет';
   const userState=$('sdx-market-user-state');
   if(userState){const my=marketProfiles[currentUser?.uid]||{};const avatar=my.photoURL||currentUser?.photoURL||'';userState.innerHTML=marketUser()?'<span class="sdx-market-user-label">'+(avatar?'<img class="sdx-market-avatar" src="'+esc(avatar)+'" alt="">':'<span class="sdx-market-avatar-fallback">👤</span>')+esc(my.displayName||currentUser.displayName||'Участник')+'</span>':'<button type="button" class="sdx-market-login" data-market-action="login">Войти / Регистрация</button>';}
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
