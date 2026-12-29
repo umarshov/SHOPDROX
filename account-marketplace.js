@@ -16,6 +16,7 @@ let activeThread = null;
 let stopChat = null;
 let stopInbox = null;
 let stopBuyerInbox = null;
+let stopReports = null;
 let sellerInboxData = {};
 let buyerInboxData = {};
 let photoFiles = [];
@@ -401,7 +402,8 @@ function loadInbox(){
 }
 function loadReports(){
   if(!ADMIN())return;
-  API.onValue(API.ref(API.db,'accountMarketReports'),snap=>{reportsData=snap.val()||{};renderSide();},error=>console.warn('Marketplace reports unavailable:',error));
+  if(stopReports){stopReports();stopReports=null;}
+  stopReports=API.onValue(API.ref(API.db,'accountMarketReports'),snap=>{reportsData=snap.val()||{};renderSide();},error=>console.warn('Marketplace reports unavailable:',error));
 }
 function addStyles(){
   const style=document.createElement('style');style.id='sdx-marketplace-styles';
@@ -439,6 +441,7 @@ function start(){
   API.onAuthStateChanged(API.auth,user=>{
     currentUser=user||null;
     loadInbox();
+    if(ADMIN())loadReports(); else if(stopReports){stopReports();stopReports=null;}
     render();
   });
   API.onValue(API.ref(API.db,'publicCommunity/accountListings'),snap=>{
