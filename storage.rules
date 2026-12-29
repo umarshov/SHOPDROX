@@ -15,6 +15,15 @@ service firebase.storage {
         && request.auth.uid == uid;
     }
 
+    match /account-marketplace-avatars/{uid}/{fileName} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /account-videos/{uid}/{fileName} {
       allow read: if true;
       allow create, update: if request.auth != null
