@@ -88,7 +88,6 @@ function syncSpecFields() {
     '<div class="sdx-market-field"><label>'+esc(spec.levelLabel || 'Уровень аккаунта')+'</label><input id="sdx-market-level" maxlength="60" required placeholder="Укажите уровень / прогресс"></div>'+
     '<div class="sdx-market-field"><label>Платформа</label><select id="sdx-market-platform"><option value="">Не указано</option>'+platformOptions.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></div>'+
     '<div class="sdx-market-field"><label>'+esc(spec.mythicsLabel || 'Редкие предметы / скины')+'</label><select id="sdx-market-mythics">'+specOptions(spec.mythicOptions,'Не указано')+'</select></div>'+
-    '<div class="sdx-market-field"><label>'+esc(spec.weaponsLabel || 'Оружие / коллекция')+'</label><select id="sdx-market-weapons">'+specOptions(spec.weaponOptions,'Не указано')+'</select></div>'+
     '<div class="sdx-market-field"><label>'+esc(spec.passLabel || 'Пропуск / подписка')+'</label><select id="sdx-market-pass">'+specOptions(spec.passOptions,'Не указано')+'</select></div>';
 }
 function mount() {
@@ -180,7 +179,6 @@ async function publishListing(event) {
     itemCategory:$('sdx-market-item-category')?.value||'',
     platform:$('sdx-market-platform')?.value||'',
     mythics:$('sdx-market-mythics')?.value||'',
-    weapons:$('sdx-market-weapons')?.value||'',
     pass:$('sdx-market-pass')?.value||'',
     price,currency:'TJS',shortDesc:$('sdx-market-short').value.trim().slice(0,120),
     description:$('sdx-market-description').value.trim().slice(0,1600),
@@ -224,7 +222,6 @@ function visibleListings(){
     else if(item.status!=='approved'&&!own)return false;
     if(selectedGame!=='ALL'&&item.gameId!==selectedGame)return false;
     if(selectedStatus==='mine'&&!own)return false;
-    const hay=[item.gameName,item.title,item.level,item.rank,item.category,item.itemCategory,item.shortDesc,item.description,item.platform,item.mythics,item.weapons,item.pass].join(' ').toLowerCase();
     if(q&&!hay.includes(q))return false;
     return true;
   });
@@ -287,7 +284,6 @@ function openDetail(item){
   const body=$('sdx-market-detail-body');
   const photos=(item.photos||[]).map((src,i)=>'<img src="'+esc(src)+'" alt="Фото '+(i+1)+'">').join('');
   const own=googleUser()&&item.sellerUid===currentUser.uid;
-  body.innerHTML='<div class="sdx-market-detail-grid"><div><div class="sdx-market-detail-photos">'+photos+'</div></div><div><span class="sdx-market-pill">'+esc(item.gameName)+'</span><h2>'+esc(item.title)+'</h2><div class="sdx-market-detail-price">'+Number(item.price).toLocaleString('ru-RU')+' TJS</div><div class="sdx-market-specs">'+[['Уровень',item.level],['Ранг',item.rank],['Категория',item.category],['Предметы',item.itemCategory],['Платформа',item.platform],['Редкие предметы',item.mythics],['Оружие / коллекция',item.weapons],['Пропуск / подписка',item.pass],['Продавец',item.sellerName]].filter(x=>x[1]).map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><p class="sdx-market-detail-description">'+esc(item.description)+'</p><div class="sdx-market-detail-actions">'+(own?'<span>Это ваше объявление</span>':'<button class="sdx-market-primary" data-market-chat="'+esc(item.id)+'">💬 Написать продавцу</button>')+'<button class="sdx-market-secondary" data-market-report="'+esc(item.id)+'">Пожаловаться</button></div></div></div>';
   $('sdx-market-detail').hidden=false;
 }
 function closeModal(which){
@@ -466,3 +462,4 @@ function start(){
   render();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+
