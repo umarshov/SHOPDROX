@@ -108,7 +108,6 @@ function mount() {
   root.innerHTML = `
     <div class="sdx-market-topbar">
       <div class="sdx-market-trust"><span>🛡️</span><div><b>Продажа аккаунтов</b><small>Публикации проходят проверку модератора</small></div></div>
-      <div class="sdx-market-user" id="sdx-market-user-state"></div>
       <button type="button" class="sdx-market-primary sdx-market-cabinet-button" id="sdx-market-cabinet-btn" data-market-action="cabinet">👤 Личный кабинет</button>
     </div>
     <div class="sdx-market-games" id="sdx-market-games"></div>
@@ -126,7 +125,7 @@ function mount() {
       <div class="sdx-market-modal-card">
         <button class="sdx-market-close" data-market-close="compose" aria-label="Закрыть">×</button>
     <section class="sdx-market-compose">
-      <div class="sdx-market-compose-head"><div><b>＋ Создать объявление</b><small>Публикуйте только собственный аккаунт. Не добавляйте пароли, коды входа и чужие личные данные.</small></div><span class="sdx-market-secure">Вход через аккаунт ShopDrox</span></div>
+      <div class="sdx-market-compose-head"><div><b>＋ Продать свой аккаунт</b><small>Публикуйте только собственный аккаунт. Не добавляйте пароли, коды входа и чужие личные данные.</small></div><span class="sdx-market-secure">Вход через аккаунт ShopDrox</span></div>
       <div id="sdx-market-login-note" class="sdx-market-login-note">Войдите через Google, Telegram или Facebook, чтобы создать профиль и публиковать объявления.</div>
       <form id="sdx-market-form" hidden>
         <div class="sdx-market-form-grid">
@@ -147,7 +146,6 @@ function mount() {
     </div>
     <div class="sdx-market-layout">
       <main><div class="sdx-market-results-head"><b id="sdx-market-results-title">Объявления</b><span id="sdx-market-results-count"></span></div><div id="sdx-market-listings" class="sdx-market-listings"></div></main>
-      <aside class="sdx-market-aside"><div class="sdx-market-aside-card"><b>Как это работает</b><ol><li>Продавец входит в личный кабинет ShopDrox через доступный способ авторизации.</li><li>Заполняет карточку своего аккаунта и добавляет фотографии.</li><li>Модератор проверяет объявление перед публикацией.</li><li>Покупатель связывается с продавцом через внутренний чат.</li></ol><small>Не передавайте пароли, коды подтверждения или доступ к почте. Перед размещением и покупкой проверьте правила издателя игры: передача аккаунтов может быть ограничена.</small></div><div id="sdx-market-side-content"></div></aside>
     </div>
     <section class="sdx-market-guide" aria-labelledby="sdx-market-guide-title">
       <div class="sdx-market-guide-heading"><span>SHOPDROX · ПАМЯТКА УЧАСТНИКАМ</span><h2 id="sdx-market-guide-title">Как работает продажа игровых аккаунтов</h2><p>Четыре подробных шага — от входа в личный кабинет до общения по объявлению. Прочитайте их перед публикацией или покупкой.</p></div>
@@ -242,8 +240,6 @@ function render() {
   const tabs=$('sdx-market-tabs');
   if(tabs&&ADMIN()&&!tabs.querySelector('[data-market-tab="moderation"]')) tabs.insertAdjacentHTML('beforeend','<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>');
   const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent='👤 Личный кабинет';
-  const userState=$('sdx-market-user-state');
-  if(userState){const my=marketProfiles[currentUser?.uid]||{};const avatar=my.photoURL||currentUser?.photoURL||'';userState.innerHTML=marketUser()?'<span class="sdx-market-user-label">'+(avatar?'<img class="sdx-market-avatar" src="'+esc(avatar)+'" alt="">':'<span class="sdx-market-avatar-fallback">👤</span>')+esc(my.displayName||currentUser.displayName||'Участник')+'</span>':'<button type="button" class="sdx-market-login" data-market-action="login">Войти / Регистрация</button>';}
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
   if(form)form.hidden=!marketUser();
   if(note)note.hidden=marketUser();
@@ -282,21 +278,9 @@ function renderListings(){
   }).join('');
 }
 function renderSide(){
-  const side=$('sdx-market-side-content');if(!side)return;
-  const own=marketUser()?flattenListings().filter(x=>x.sellerUid===currentUser.uid):[];
   const inboxCount=Object.values(inboxData||{}).reduce((n,byListing)=>n+Object.values(byListing||{}).reduce((m,byBuyer)=>m+Object.keys(byBuyer||{}).length,0),0);
-  $('sdx-market-inbox-count').textContent=String(inboxCount);
-  let html='<div class="sdx-market-aside-card"><b>Мои объявления · '+own.length+'</b>';
-  html+=own.length?own.slice(0,8).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.title)+'</span><small>'+esc(statusLabel(x.status))+'</small><button data-market-delete="'+esc(x.id)+'">Удалить</button></div>').join(''):'<small>После публикации объявления появятся здесь.</small>';
-  html+='</div>';
-  if(ADMIN()){
-    const pending=flattenListings().filter(x=>x.isSubmission&&x.status==='pending_review');
-    const reports=Object.entries(reportsData||{}).flatMap(([listingId,byUser])=>listingId==='_sellerReports'?[]:Object.entries(byUser||{}).map(([uid,r])=>({listingId,uid,...r}))).concat(Object.entries(reportsData._sellerReports||{}).flatMap(([sellerUid,byUser])=>Object.entries(byUser||{}).map(([uid,r])=>({listingId:'Профиль продавца',sellerUid,uid,...r,isSellerReport:true}))));
-    html+='<div class="sdx-market-aside-card"><b>Модерация · '+pending.length+' ожидают</b>';
-    html+=pending.slice(0,10).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.gameName+' · '+x.title)+'</span><button data-market-open="'+esc(x.id)+'">Проверить</button><button data-market-status="approved" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Одобрить</button><button data-market-status="rejected" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Отклонить</button></div>').join('');
-    html+='</div><div class="sdx-market-aside-card"><b>Жалобы · '+reports.length+'</b>'+(reports.slice(0,30).map(r=>'<div class="sdx-market-own-row"><span><b>'+esc(r.reason)+'</b><small>'+(r.isSellerReport?'Жалоба на профиль':'Объявление '+esc(r.listingId))+' · Автор: '+esc(r.uid)+' · Продавец: '+esc(r.sellerUid)+'</small></span>'+(r.isSellerReport?'<button data-market-profile="'+esc(r.sellerUid)+'">Профиль</button>':'<button data-market-report-chat="'+esc(r.sellerUid)+'|'+esc(r.listingId)+'|'+esc(r.uid)+'">Чат</button>')+'<button data-market-report-delete="'+esc((r.isSellerReport?'seller:'+r.sellerUid:r.listingId))+'|'+esc(r.uid)+'">Закрыть</button></div>').join('')||'<small>Новых жалоб нет.</small>')+'</div>';
-  }
-  side.innerHTML=html;
+  const badge=$('sdx-market-inbox-count');
+  if(badge)badge.textContent=String(inboxCount);
 }
 async function ensureMarketplaceProfile(user){
   if(!user?.uid)return;
@@ -332,7 +316,7 @@ function renderProfile(){
   const comments=Object.values(profileComments||{}).filter(Boolean).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
   const listings=flattenListings().filter(x=>x.sellerUid===uid&&x.status==='approved');
   body.innerHTML='<div class="sdx-market-profile-head">'+(photo?'<img src="'+esc(photo)+'" alt="Аватар продавца">':'<span class="sdx-market-avatar-fallback">👤</span>')+'<div><h2>'+esc(name)+'</h2><div class="sdx-market-stars '+rating.cls+'">'+rating.stars+'</div><small>'+rating.avg.toFixed(1)+' / 5 · '+rating.count+' отзывов · '+listings.length+' объявлений</small></div></div>'+
-  (own?'<div class="sdx-market-profile-section"><button type="button" class="sdx-market-primary" data-market-open-compose>＋ Создать объявление</button></div>':'')+
+  (own?'<div class="sdx-market-profile-section"><button type="button" class="sdx-market-primary" data-market-open-compose>＋ Продать свой аккаунт</button></div>':'')+
   (own?'<form id="sdx-market-profile-edit" class="sdx-market-profile-section"><h3>Настройки профиля</h3><label class="sdx-market-field">Никнейм<input id="sdx-market-profile-name" maxlength="48" value="'+esc(name)+'" required></label><label class="sdx-market-field">Фото профиля<input id="sdx-market-profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Можно оставить фото Google, Facebook или Telegram либо загрузить своё.</small><button class="sdx-market-primary" type="submit">Сохранить профиль</button><div id="sdx-market-profile-status"></div></form>':'')+
   '<div class="sdx-market-profile-section"><h3>Объявления продавца</h3>'+(listings.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.gameName)+' · '+esc(x.title)+'</b><small>'+Number(x.price).toLocaleString('ru-RU')+' TJS</small><button class="sdx-market-secondary" data-market-open="'+esc(x.id)+'">Посмотреть</button></div>').join('')||'<small>Активных объявлений нет.</small>')+'</div>'+
   '<div class="sdx-market-profile-section"><h3>Отзывы участников</h3>'+(reviews.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.reviewerName||'Участник')+' · <span class="'+(Number(x.rating)<2.5?'sdx-market-rating-red':Number(x.rating)<4?'sdx-market-rating-yellow':'sdx-market-rating-green')+'">'+('★'.repeat(Number(x.rating))+'☆'.repeat(5-Number(x.rating)))+'</span></b><div>'+esc(x.text)+'</div><small>'+new Date(Number(x.createdAt||0)).toLocaleDateString('ru-RU')+'</small></div>').join('')||'<small>Отзывов пока нет.</small>')+'</div>'+
