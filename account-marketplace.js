@@ -299,6 +299,12 @@ function openDetail(item){
   const body=$('sdx-market-detail-body');
   const photos=(item.photos||[]).map((src,i)=>'<img src="'+esc(src)+'" alt="Фото '+(i+1)+'">').join('');
   const own=googleUser()&&item.sellerUid===currentUser.uid;
+  const specs=[
+    ['Категория',item.category],['Предметы / коллекция',item.itemCategory],
+    ['Ранг / звание',item.rank],['Уровень',item.level],['Платформа',item.platform],
+    ['Редкие предметы / скины',item.mythics],['Пропуск / подписка',item.pass]
+  ].filter(row=>row[1]);
+  body.innerHTML='<div class="sdx-market-detail-grid"><div><div class="sdx-market-detail-photos">'+(photos||'<div class="sdx-market-empty">Фотографии не добавлены</div>')+'</div></div><div><span class="sdx-market-pill">'+esc(item.gameName||'Игра')+' · '+esc(statusLabel(item.status))+'</span><h2>'+esc(item.title)+'</h2><div class="sdx-market-detail-price">'+esc(Number(item.price||0).toLocaleString('ru-RU'))+' '+esc(item.currency||'TJS')+'</div><div class="sdx-market-specs">'+specs.map(row=>'<div><span>'+esc(row[0])+'</span><b>'+esc(row[1])+'</b></div>').join('')+'</div><p class="sdx-market-detail-description">'+esc(item.description||item.shortDesc||'Описание не добавлено')+'</p><div class="sdx-market-detail-actions">'+(own?'<span class="sdx-market-pill">Это ваше объявление</span>':'<button class="sdx-market-primary" data-market-chat="'+esc(item.id)+'">Написать продавцу</button>')+'<button class="sdx-market-secondary" data-market-report="'+esc(item.id)+'">Пожаловаться</button></div><p class="sdx-market-pill">Продавец: '+esc(item.sellerName||'Участник')+'</p></div></div>';
   $('sdx-market-detail').hidden=false;
 }
 function closeModal(which){
@@ -404,7 +410,7 @@ async function moderateListing(sellerUid,id,status){
     await refreshListings();
   }catch(error){alert('Не удалось изменить статус: '+String(error.message||error.code||''));}
 }
-async function sendReport(){
+async async function sendReport(){
   if(!googleUser()||!selectedListing){alert('Для жалобы войдите через Google.');return;}
   const reason=String($('sdx-market-report-reason').value||'').trim();
   if(reason.length<5){$('sdx-market-report-status').textContent='Опишите проблему подробнее.';return;}
