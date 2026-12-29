@@ -3518,19 +3518,33 @@
 
           <div id="wallet-withdraw-panel" hidden style="padding:18px;margin-top:10px;border:1px solid rgba(167,139,252,.35);border-radius:16px;background:rgba(15,12,30,.72);">
             <div style="font-size:1.05rem;font-weight:900;margin-bottom:8px;">↗ Вывод средств</div>
-            <p style="font-size:.86rem;line-height:1.55;color:#d8d2e8;margin-bottom:12px;">Выберите способ вывода. Сейчас доступен только демонстрационный выбор — переводы и заявки отключены.</p>
-            <div class="cards-grid-2" style="gap:10px;margin:12px 0;">
-              <button type="button" id="wallet-withdraw-alif" class="wallet-method-card" aria-pressed="false" onclick="selectWalletWithdrawMethod('alif')" style="position:relative;text-align:left;cursor:pointer;">
-                <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Alif</strong><span id="wallet-withdraw-alif-check" aria-hidden="true">○</span></span>
-                <span style="display:block;font-size:.76rem;color:#a1a1aa;margin-top:5px;">Alif Bank</span>
+            <p style="font-size:.86rem;line-height:1.55;color:#d8d2e8;margin-bottom:12px;">Выберите способ вывода:</p>
+            <div class="wallet-pay-grid" style="margin:12px 0;">
+              <button type="button" id="wallet-withdraw-alif" class="wallet-pay-tile" aria-pressed="false" onclick="selectWalletWithdrawMethod('alif')">
+                <span class="wallet-pay-img" style="display:block;background:#fff;border:1px solid rgba(255,255,255,.55);"></span>
+                <span style="flex:1;">Alif</span><span id="wallet-withdraw-alif-check" aria-hidden="true">○</span>
               </button>
-              <button type="button" id="wallet-withdraw-dcity" class="wallet-method-card" aria-pressed="false" onclick="selectWalletWithdrawMethod('dcity')" style="position:relative;text-align:left;cursor:pointer;">
-                <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Dushanbe City</strong><span id="wallet-withdraw-dcity-check" aria-hidden="true">○</span></span>
-                <span style="display:block;font-size:.76rem;color:#a1a1aa;margin-top:5px;">Dushanbe City Bank</span>
+              <button type="button" id="wallet-withdraw-dcity" class="wallet-pay-tile" aria-pressed="false" onclick="selectWalletWithdrawMethod('dcity')">
+                <span class="wallet-pay-img" style="display:block;background:#fff;border:1px solid rgba(255,255,255,.55);"></span>
+                <span style="flex:1;">Dushanbe City</span><span id="wallet-withdraw-dcity-check" aria-hidden="true">○</span>
               </button>
             </div>
-            <div id="wallet-withdraw-selection-hint" class="wallet-hint-line">Выберите карту. Это не создаёт заявку и не переводит деньги.</div>
-            <div class="wallet-hint-line" style="margin-top:8px;">Статус: функция в разработке. Баланс не списывается, заявка не создаётся.</div>
+            <div id="wallet-withdraw-details" hidden style="margin-top:14px;padding:14px;border:1px solid rgba(148,163,184,.24);border-radius:13px;background:rgba(24,21,36,.8);">
+              <div id="wallet-withdraw-details-title" style="font-weight:900;margin-bottom:10px;">Данные получателя</div>
+              <div class="wallet-hint-line" style="margin-bottom:12px;">Демонстрационный экран. Не вводите настоящие личные данные: они никуда не отправляются и не сохраняются.</div>
+              <div style="display:grid;gap:10px;">
+                <div><label class="label-dark" for="wallet-withdraw-firstname">Имя</label><input id="wallet-withdraw-firstname" class="input-dark" type="text" maxlength="40" autocomplete="off" placeholder="Введите имя"></div>
+                <div><label class="label-dark" for="wallet-withdraw-lastname">Фамилия</label><input id="wallet-withdraw-lastname" class="input-dark" type="text" maxlength="50" autocomplete="off" placeholder="Введите фамилию"></div>
+                <div><label class="label-dark" for="wallet-withdraw-phone">Номер телефона</label><input id="wallet-withdraw-phone" class="input-dark" type="tel" maxlength="24" autocomplete="off" placeholder="+992 XX XXX XX XX"></div>
+              </div>
+              <label class="consent-check-row" style="margin-top:12px;">
+                <input type="checkbox" id="wallet-withdraw-confirm-check">
+                <span>Подтверждаю, что это демонстрационные данные.</span>
+              </label>
+              <button type="button" class="btn-red" style="width:100%;margin-top:12px;justify-content:center;" onclick="confirmWalletWithdrawDemo()">Подтвердить выбор</button>
+              <div id="wallet-withdraw-confirm-status" class="wallet-hint-line" style="margin-top:10px;">Заявка не создаётся, баланс не списывается.</div>
+            </div>
+            <div class="wallet-hint-line" style="margin-top:8px;">Реальные выплаты пока не подключены. Не отправляйте сюда банковские или платёжные данные.</div>
           </div>
         </section>
       </div>
@@ -6492,27 +6506,47 @@
     }
 
     let walletWithdrawSelectedMethod = '';
-function selectWalletWithdrawMethod(method) {
-  if (method !== 'alif' && method !== 'dcity') return;
-  walletWithdrawSelectedMethod = method;
-  const choices = [
-    { key: 'alif', button: 'wallet-withdraw-alif', check: 'wallet-withdraw-alif-check' },
-    { key: 'dcity', button: 'wallet-withdraw-dcity', check: 'wallet-withdraw-dcity-check' }
-  ];
-  choices.forEach(item => {
-    const selected = item.key === method;
-    const button = document.getElementById(item.button);
-    const check = document.getElementById(item.check);
-    if (button) {
-      button.setAttribute('aria-pressed', String(selected));
-      button.style.borderColor = selected ? 'rgba(192,132,252,.95)' : '';
-      button.style.boxShadow = selected ? '0 0 0 2px rgba(168,85,247,.22)' : '';
+    function selectWalletWithdrawMethod(method) {
+      if (method !== 'alif' && method !== 'dcity') return;
+      walletWithdrawSelectedMethod = method;
+      const choices = [
+        { key: 'alif', button: 'wallet-withdraw-alif', check: 'wallet-withdraw-alif-check' },
+        { key: 'dcity', button: 'wallet-withdraw-dcity', check: 'wallet-withdraw-dcity-check' }
+      ];
+      choices.forEach(item => {
+        const selected = item.key === method;
+        const button = document.getElementById(item.button);
+        const check = document.getElementById(item.check);
+        if (button) {
+          button.setAttribute('aria-pressed', String(selected));
+          button.style.borderColor = selected ? '#c4b5fd' : '';
+          button.style.background = selected ? '#221d33' : '';
+        }
+        if (check) check.textContent = selected ? '✓' : '○';
+      });
+      const details = document.getElementById('wallet-withdraw-details');
+      const title = document.getElementById('wallet-withdraw-details-title');
+      const status = document.getElementById('wallet-withdraw-confirm-status');
+      const confirm = document.getElementById('wallet-withdraw-confirm-check');
+      if (details) details.hidden = false;
+      if (title) title.textContent = 'Данные получателя — ' + (method === 'alif' ? 'Alif' : 'Dushanbe City');
+      if (status) status.textContent = 'Заявка не создаётся, баланс не списывается.';
+      if (confirm) confirm.checked = false;
     }
-    if (check) check.textContent = selected ? '✓' : '○';
-  });
-  const hint = document.getElementById('wallet-withdraw-selection-hint');
-  if (hint) hint.textContent = (method === 'alif' ? 'Выбран Alif.' : 'Выбран Dushanbe City.') + ' Это демонстрационный выбор: заявка не создаётся, баланс не списывается.';
-}
+
+    function confirmWalletWithdrawDemo() {
+      const status = document.getElementById('wallet-withdraw-confirm-status');
+      const consent = document.getElementById('wallet-withdraw-confirm-check');
+      if (!walletWithdrawSelectedMethod) {
+        if (status) status.textContent = 'Сначала выберите способ вывода.';
+        return;
+      }
+      if (!consent || !consent.checked) {
+        if (status) status.textContent = 'Отметьте подтверждение демонстрационного выбора.';
+        return;
+      }
+      if (status) status.textContent = 'Демонстрационный выбор подтверждён. Данные не отправлены и не сохранены; заявка не создана, баланс не изменён.';
+    }
 
 function switchWalletMode(mode) {
       const isWithdraw = mode === 'withdraw';
