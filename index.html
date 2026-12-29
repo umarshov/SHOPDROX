@@ -4547,6 +4547,7 @@
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('REFERRALS')">Рефералы</button>
         <button type="button" class="btn-ghost" onclick="openAdminManagedSection('ORDERS')">Заказы</button>
         <button type="button" class="btn-ghost" onclick="closeAdminSiteModal();openSupportCenter()">🎧 Обращения покупателей</button>
+        <button type="button" class="btn-ghost" onclick="closeAdminSiteModal();switchTopSection('ACCOUNTS');setTimeout(()=>document.querySelector('[data-market-open-compose]')?.click(),250)">＋ Продать свой аккаунт</button>
       </div>
 
       <section class="admin-panel-box" id="admin-analytics-section">
