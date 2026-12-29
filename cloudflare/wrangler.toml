@@ -1,0 +1,11 @@
+name = "shopdrox-cloudinary-signer"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[vars]
+# Fill these values in Cloudflare Dashboard or here before deploying.
+CLOUDINARY_CLOUD_NAME = "YOUR_CLOUDINARY_CLOUD_NAME"
+CLOUDINARY_API_KEY = "YOUR_CLOUDINARY_API_KEY"
+FIREBASE_API_KEY = "YOUR_FIREBASE_WEB_API_KEY"
+ALLOWED_ORIGIN = "https://umarshov.github.io"

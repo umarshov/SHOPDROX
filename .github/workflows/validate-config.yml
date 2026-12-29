@@ -118,6 +118,7 @@ jobs:
           fs.writeFileSync('/tmp/shopdrox-marketplace.mjs', marketplace);
           NODE
           node --check /tmp/shopdrox-marketplace.mjs
+          node --check cloudflare/worker.js
           for file in /tmp/shopdrox-inline-*.js /tmp/shopdrox-inline-*.mjs; do
             [ -f "$file" ] && node --check "$file"
           done

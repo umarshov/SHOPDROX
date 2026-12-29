@@ -4613,7 +4613,7 @@
             <label class="label-dark" for="ad-type-input">Тип медиа</label>
             <select id="ad-type-input" class="input-dark">
               <option value="image">Картинка</option>
-              <option value="video">Видео (MP4/YouTube)</option>
+              <option value="video">Видео (MP4/WebM/MOV)</option>
             </select>
           </div>
           <div><label class="label-dark" for="ad-title-input">Заголовок слайда</label><input type="text" id="ad-title-input" class="input-dark" placeholder="Название акции" required></div>
@@ -4635,7 +4635,7 @@
           <div><label class="label-dark" for="ad-cta-label-input">Надпись поверх рекламы</label><input type="text" id="ad-cta-label-input" class="input-dark" maxlength="48" placeholder="Например: Участвуй в турнире"></div>
         </div>
         <div class="form-row-2">
-          <div><label class="label-dark" for="ad-file-input">Или загрузить файл изображения</label><input type="file" id="ad-file-input" class="input-dark" accept="image/*" onchange="handleAdFileUpload(event)"></div>
+          <div><label class="label-dark" for="ad-file-input">Загрузить изображение или видео (MP4/WebM/MOV)</label><input type="file" id="ad-file-input" class="input-dark" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" onchange="handleAdFileUpload(event)"><div id="ad-upload-status" style="font-size:0.76rem;color:#c4b5fd;margin-top:6px;" aria-live="polite">Видео загружается в защищённое облачное хранилище. Для загрузки видео потребуется настройка Cloudflare и Cloudinary.</div></div>
         </div>
         <button type="submit" class="btn-red">Добавить рекламу</button>
       </form>
@@ -8082,7 +8082,7 @@ function switchWalletMode(mode) {
         const ad = ads[idx];
         const isCenter = position === 'center';
         const bgMedia = ad.type === 'video'
-          ? `<video class="promo-banner-media-bg" src="${escapeHtml(ad.url)}" muted loop playsinline preload="none"></video>`
+          ? `<video class="promo-banner-media-bg" src="${escapeHtml(ad.url)}" muted autoplay loop playsinline preload="metadata"></video>`
           : `<img class="promo-banner-media-bg" src="${escapeHtml(ad.url)}" alt="${escapeHtml(ad.title || 'Промо-баннер')}" loading="lazy" decoding="async">`;
         const targetGame = state.games.find(g => String(g.id) === String(ad.gameId || ''));
         const targetType = ad.targetType || 'game';
@@ -8118,7 +8118,11 @@ function switchWalletMode(mode) {
       }
 
       stage.innerHTML = visible.map(item => renderCard(item.idx, item.position)).join('');
-      if (adMotionPaused) stage.querySelectorAll('video').forEach(video => video.pause());
+      stage.querySelectorAll('video').forEach(video => {
+        video.muted = true;
+        if (adMotionPaused) video.pause();
+        else video.play().catch(() => {});
+      });
 
       dots.innerHTML = ads.map((_, i) => `
         <button type="button" class="ad-dot ${i === activeAdIndex ? 'active' : ''}"
@@ -10930,22 +10934,88 @@ function switchWalletMode(mode) {
     }
 
     let uploadedAdDataUrl = '';
-    function handleAdFileUpload(e) {
+    // Set this after deploying cloudflare/worker.js; the Cloudinary API secret never belongs in this page.
+    const SDX_CLOUDINARY_SIGNER_URL = 'https://YOUR-CLOUDFLARE-WORKER-URL';
+    async function handleAdFileUpload(e) {
       const file = e.target.files && e.target.files[0];
+      const status = document.getElementById('ad-upload-status');
       if (!file) return;
-      if (!isAdminSession()) { e.target.value = ''; return; }
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(String(file.type || '').toLowerCase()) || file.size > 5 * 1024 * 1024) {
-        alert('Для рекламы выберите JPG, PNG или WebP размером до 5 МБ.');
+      if (!isAdminSession()) { if (status) status.textContent = 'Загрузка доступна только администратору.'; e.target.value = ''; return; }
+      const isVideo = ['video/mp4', 'video/webm', 'video/quicktime'].includes(String(file.type || '').toLowerCase());
+      const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(String(file.type || '').toLowerCase());
+      if (!isVideo && !isImage) {
+        if (status) status.textContent = 'Поддерживаются JPG, PNG, WebP, MP4, WebM и MOV.';
         e.target.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedAdDataUrl = String(reader.result || '');
-        const urlInp = document.getElementById('ad-url-input');
-        if (urlInp && !urlInp.value.trim()) urlInp.value = uploadedAdDataUrl;
-      };
-      reader.readAsDataURL(file);
+      if (isImage && file.size > 5 * 1024 * 1024) {
+        if (status) status.textContent = 'Изображение должно быть не больше 5 МБ.';
+        e.target.value = '';
+        return;
+      }
+      if (isVideo && file.size > 100 * 1024 * 1024) {
+        if (status) status.textContent = 'Видео должно быть не больше 100 МБ.';
+        e.target.value = '';
+        return;
+      }
+      const urlInp = document.getElementById('ad-url-input');
+      const typeInp = document.getElementById('ad-type-input');
+      try {
+        if (isVideo) {
+          if (typeInp) typeInp.value = 'video';
+          if (!SDX_CLOUDINARY_SIGNER_URL || SDX_CLOUDINARY_SIGNER_URL.includes('YOUR-CLOUDFLARE-WORKER-URL')) {
+            throw new Error('Сначала настройте Cloudflare Worker и укажите его адрес в SDX_CLOUDINARY_SIGNER_URL.');
+          }
+          const user = window.__FIREBASE_AUTH__?.currentUser;
+          if (!user) throw new Error('Сначала войдите в аккаунт администратора.');
+          if (status) status.textContent = 'Проверяем права администратора…';
+          const idToken = await user.getIdToken(true);
+          const signResponse = await fetch(SDX_CLOUDINARY_SIGNER_URL.replace(/\/$/, '') + '/sign', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+            body: '{}'
+          });
+          const signData = await signResponse.json().catch(() => ({}));
+          if (!signResponse.ok) throw new Error(signData.error || 'Не удалось получить разрешение на загрузку.');
+          if (status) status.textContent = 'Загружаем видео в Cloudinary…';
+          const uploadBody = new FormData();
+          uploadBody.append('file', file);
+          uploadBody.append('api_key', signData.api_key);
+          uploadBody.append('timestamp', String(signData.timestamp));
+          uploadBody.append('signature', signData.signature);
+          uploadBody.append('folder', signData.folder);
+          uploadBody.append('public_id', signData.public_id);
+          uploadBody.append('overwrite', 'false');
+          const uploadResponse = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(signData.cloud_name) + '/video/upload', {
+            method: 'POST',
+            body: uploadBody
+          });
+          const uploadData = await uploadResponse.json().catch(() => ({}));
+          if (!uploadResponse.ok || !uploadData.secure_url || uploadData.resource_type !== 'video') {
+            throw new Error(uploadData.error?.message || 'Cloudinary не принял видео. Проверьте настройки аккаунта и лимит файла.');
+          }
+          uploadedAdDataUrl = '';
+          if (urlInp) urlInp.value = uploadData.secure_url;
+          if (status) status.textContent = 'Видео загружено. Теперь нажмите «Добавить рекламу».';
+        } else {
+          if (typeInp) typeInp.value = 'image';
+          if (status) status.textContent = 'Обрабатываем изображение…';
+          const reader = new FileReader();
+          const dataUrl = await new Promise((resolve, reject) => {
+            reader.onerror = () => reject(new Error('Не удалось прочитать изображение.'));
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.readAsDataURL(file);
+          });
+          uploadedAdDataUrl = dataUrl;
+          if (urlInp) urlInp.value = dataUrl;
+          if (status) status.textContent = 'Изображение готово. Теперь нажмите «Добавить рекламу».';
+        }
+      } catch (error) {
+        console.error('Promo media upload failed:', error);
+        if (status) status.textContent = 'Ошибка загрузки: ' + String(error.message || error);
+      } finally {
+        e.target.value = '';
+      }
     }
 
     function addPromoAd(e) {
@@ -10958,6 +11028,10 @@ function switchWalletMode(mode) {
       const gameId = (document.getElementById('ad-game-input')?.value || '').trim();
       const ctaLabel = (document.getElementById('ad-cta-label-input')?.value || '').trim();
       if (!title || !url) return;
+      if (type === 'video' && !/^https:\/\//i.test(url)) {
+        alert('Для видео укажите HTTPS-ссылку. Загрузите файл через поле выше или вставьте прямую ссылку на видео.');
+        return;
+      }
       if (targetType === 'game' && !state.games.some(g => String(g.id) === gameId)) {
         alert('Выберите игру, куда должна вести реклама.');
         return;
