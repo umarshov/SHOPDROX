@@ -7,6 +7,8 @@ const ADMIN = () => API.isAdmin();
 const state = () => API.getState();
 let currentUser = null;
 let listingsBySeller = {};
+let submissionsBySeller = {};
+let stopSubmissions = null;
 let reportsData = {};
 let inboxData = {};
 let selectedGame = 'ALL';
@@ -33,7 +35,12 @@ function flattenListings() {
   const rows = [];
   Object.entries(listingsBySeller || {}).forEach(([sellerUid, bucket]) => {
     Object.entries(bucket || {}).forEach(([id, item]) => {
-      if (item && item.id && item.sellerUid === sellerUid) rows.push(item);
+      if (item && item.id && item.sellerUid === sellerUid) rows.push({...item,isSubmission:false});
+    });
+  });
+  Object.entries(submissionsBySeller || {}).forEach(([sellerUid, bucket]) => {
+    Object.entries(bucket || {}).forEach(([id, item]) => {
+      if (item && item.id && item.sellerUid === sellerUid) rows.push({...item,isSubmission:true});
     });
   });
   allListings = rows.sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
@@ -186,7 +193,7 @@ async function publishListing(event) {
   };
   const button=$('sdx-market-submit');button.disabled=true;button.textContent='Отправляем…';
   try{
-    await API.set(API.ref(API.db,'publicCommunity/accountListings/'+uid+'/'+id),listing);
+    await API.set(API.ref(API.db,'accountListingSubmissions/'+uid+'/'+id),listing);
     $('sdx-market-form').reset();photoFiles=[];$('sdx-market-photo-preview').innerHTML='';syncSpecFields();
     $('sdx-market-form-status').textContent='Объявление отправлено на проверку. После одобрения оно появится в общем каталоге.';
     await refreshListings();
@@ -196,8 +203,16 @@ async function publishListing(event) {
   }finally{button.disabled=false;button.textContent='Опубликовать на проверку';}
 }
 async function refreshListings() {
-  try{const snap=await API.get(API.ref(API.db,'publicCommunity/accountListings'));listingsBySeller=snap.exists()?snap.val()||{}:{};render();}
-  catch(error){console.error('Marketplace listings read failed:',error);}
+  try{
+    const publicSnap=await API.get(API.ref(API.db,'publicCommunity/accountListings'));
+    listingsBySeller=publicSnap.exists()?publicSnap.val()||{}:{};
+    if(googleUser()){
+      const path=ADMIN()?'accountListingSubmissions':'accountListingSubmissions/'+currentUser.uid;
+      const privateSnap=await API.get(API.ref(API.db,path));
+      submissionsBySeller=ADMIN()?(privateSnap.val()||{}):{[currentUser.uid]:(privateSnap.val()||{})};
+    }
+    render();
+  }catch(error){console.error('Marketplace listings read failed:',error);}
 }
 function render() {
   const tabs=$('sdx-market-tabs');
@@ -250,7 +265,7 @@ function renderSide(){
   html+=own.length?own.slice(0,8).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.title)+'</span><small>'+esc(statusLabel(x.status))+'</small><button data-market-delete="'+esc(x.id)+'">Удалить</button></div>').join(''):'<small>После публикации объявления появятся здесь.</small>';
   html+='</div>';
   if(ADMIN()){
-    const pending=flattenListings().filter(x=>x.status==='pending_review');
+    const pending=flattenListings().filter(x=>x.isSubmission&&x.status==='pending_review');
     const reports=Object.entries(reportsData||{}).flatMap(([listingId,byUser])=>Object.entries(byUser||{}).map(([uid,r])=>({listingId,uid,...r})));
     html+='<div class="sdx-market-aside-card"><b>Модерация · '+pending.length+' ожидают</b>';
     html+=pending.slice(0,10).map(x=>'<div class="sdx-market-own-row"><span>'+esc(x.gameName+' · '+x.title)+'</span><button data-market-open="'+esc(x.id)+'">Проверить</button><button data-market-status="approved" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Одобрить</button><button data-market-status="rejected" data-market-id="'+esc(x.id)+'" data-market-seller="'+esc(x.sellerUid)+'">Отклонить</button></div>').join('');
@@ -370,14 +385,24 @@ function openInbox(adminAll=false){
 async function deleteOwnListing(id){
   const item=findListing(id);if(!item||!googleUser()||item.sellerUid!==currentUser.uid){alert('Можно удалить только собственное объявление.');return;}
   if(!confirm('Удалить своё объявление?'))return;
-  try{await API.remove(API.ref(API.db,'publicCommunity/accountListings/'+currentUser.uid+'/'+id));await refreshListings();}
+  try{await API.remove(API.ref(API.db,(item.isSubmission?'accountListingSubmissions/':'publicCommunity/accountListings/')+currentUser.uid+'/'+id));await refreshListings();}
   catch(error){alert('Не удалось удалить объявление: '+String(error.message||error.code||''));}
 }
 async function moderateListing(sellerUid,id,status){
   if(!ADMIN())return;
   const item=findListing(id);if(!item||item.sellerUid!==sellerUid)return;
-  try{await API.set(API.ref(API.db,'publicCommunity/accountListings/'+sellerUid+'/'+id),{...item,status,updatedAt:Date.now()});await refreshListings();}
-  catch(error){alert('Не удалось изменить статус: '+String(error.message||error.code||''));}
+  try{
+    const clean={...item,status,updatedAt:Date.now()};delete clean.isSubmission;
+    if(item.isSubmission&&status==='approved'){
+      await API.set(API.ref(API.db,'publicCommunity/accountListings/'+sellerUid+'/'+id),clean);
+      await API.remove(API.ref(API.db,'accountListingSubmissions/'+sellerUid+'/'+id));
+    }else if(item.isSubmission){
+      await API.set(API.ref(API.db,'accountListingSubmissions/'+sellerUid+'/'+id),clean);
+    }else{
+      await API.set(API.ref(API.db,'publicCommunity/accountListings/'+sellerUid+'/'+id),clean);
+    }
+    await refreshListings();
+  }catch(error){alert('Не удалось изменить статус: '+String(error.message||error.code||''));}
 }
 async function sendReport(){
   if(!googleUser()||!selectedListing){alert('Для жалобы войдите через Google.');return;}
@@ -437,6 +462,15 @@ function start(){
   API.onAuthStateChanged(API.auth,user=>{
     currentUser=user||null;
     loadInbox();
+    if(stopSubmissions){stopSubmissions();stopSubmissions=null;}
+    submissionsBySeller={};
+    if(googleUser()){
+      const privatePath=ADMIN()?'accountListingSubmissions':'accountListingSubmissions/'+currentUser.uid;
+      stopSubmissions=API.onValue(API.ref(API.db,privatePath),snap=>{
+        submissionsBySeller=ADMIN()?(snap.val()||{}):{[currentUser.uid]:(snap.val()||{})};
+        render();
+      },error=>console.warn('Private marketplace submissions unavailable:',error));
+    }
     if(ADMIN())loadReports(); else if(stopReports){stopReports();stopReports=null;}
     render();
   });
