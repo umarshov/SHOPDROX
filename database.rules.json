@@ -241,9 +241,6 @@
             "mythics": {
               ".validate": "newData.isString() && newData.val().length <= 80"
             },
-            "weapons": {
-              ".validate": "newData.isString() && newData.val().length <= 80"
-            },
             "pass": {
               ".validate": "newData.isString() && newData.val().length <= 80"
             }
