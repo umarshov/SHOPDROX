@@ -3318,6 +3318,62 @@
     }
   </style>
 
+
+  <style id="shopdrox-remove-favorites-and-mobile-chat-fix">
+    /* Remove the favorites heart and its filter from the storefront entirely. */
+    .game-favorite-btn, .catalog-filter-row, .catalog-filter-btn { display:none !important; }
+    .game-favorite-btn { pointer-events:none !important; }
+
+    /* Cleaner floating support chat on phones; desktop appearance stays unchanged. */
+    @media (max-width:700px) {
+      #sdx-bot-launcher {
+        left:auto !important; right:12px !important; bottom:88px !important;
+        width:auto !important; min-width:0 !important; max-width:calc(100vw - 24px) !important;
+        height:46px !important; min-height:46px !important;
+        padding:0 15px !important; border-radius:24px !important;
+        display:flex !important; flex-direction:row !important;
+        align-items:center !important; justify-content:center !important;
+        gap:8px !important; overflow:visible !important;
+        border:1px solid rgba(221,214,254,.9) !important;
+        background:linear-gradient(135deg,#8b5cf6,#6d28d9 58%,#4c1d95) !important;
+        box-shadow:0 7px 22px rgba(76,29,149,.42) !important;
+      }
+      #sdx-bot-launcher::before {
+        content:"💬" !important; display:block !important;
+        font:normal 19px/1 Arial,sans-serif !important;
+      }
+      #sdx-bot-launcher::after {
+        content:"Чат поддержки · 24/7" !important; display:block !important;
+        color:#fff !important; font:800 12px/1 Arial,sans-serif !important;
+        letter-spacing:0 !important; white-space:nowrap !important;
+        text-shadow:0 1px 2px rgba(0,0,0,.28) !important;
+      }
+      #sdx-bot-panel {
+        left:10px !important; right:10px !important;
+        bottom:145px !important; width:auto !important;
+        max-width:none !important; height:min(64dvh,520px) !important;
+        max-height:calc(100dvh - 165px) !important;
+        border-radius:18px !important;
+      }
+      .sdx-bot-head { padding:12px 14px !important; gap:10px !important; }
+      .sdx-bot-head strong { font-size:14px !important; line-height:1.25 !important; }
+      .sdx-bot-head small { font-size:11px !important; line-height:1.35 !important; }
+      #sdx-bot-messages { min-height:0 !important; padding:11px !important; }
+      .sdx-bot-msg { max-width:91% !important; font-size:13px !important; line-height:1.45 !important; }
+      #sdx-bot-quick { gap:6px !important; padding:0 10px 9px !important; }
+      #sdx-bot-quick button { font-size:11px !important; padding:7px 9px !important; }
+      #sdx-bot-human { margin:0 10px 8px !important; padding:9px !important; font-size:12px !important; }
+      #sdx-bot-form { padding:9px !important; gap:7px !important; }
+      #sdx-bot-input { min-width:0 !important; font-size:14px !important; }
+      #sdx-bot-form button { min-width:42px !important; min-height:40px !important; }
+    }
+    @media (max-width:380px) {
+      #sdx-bot-launcher { right:9px !important; bottom:84px !important; height:43px !important; min-height:43px !important; padding:0 12px !important; }
+      #sdx-bot-launcher::after { font-size:11px !important; }
+      #sdx-bot-panel { left:7px !important; right:7px !important; bottom:137px !important; }
+    }
+  </style>
+
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
