@@ -6576,18 +6576,11 @@
         showError('Заполните имя, фамилию и номер телефона.');
         return;
       }
-      walletWithdrawDemoHistory.push({
-        method: walletWithdrawSelectedMethod === 'alif' ? 'Alif' : 'Dushanbe City',
-        amount: amount.toFixed(2),
-        date: new Date().toLocaleString()
-      });
-      renderWalletWithdrawHistory();
       if (status) {
-        status.style.color = '#86efac';
-        status.textContent = 'Демонстрационная запись добавлена в «Мои покупки → История вывода». Реальный перевод не выполняется, баланс не изменён.';
+        status.style.color = '#facc15';
+        status.textContent = 'Вывод временно недоступен. Данные и сумма не отправлены, заявка не создана, баланс не изменён. Вывод включим после настройки и проверки автоматических платежей.';
       }
     }
-
 function switchWalletMode(mode) {
       const isWithdraw = mode === 'withdraw';
       const depositPanel = document.getElementById('wallet-deposit-panel');
