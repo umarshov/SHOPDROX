@@ -171,18 +171,72 @@
         ".read": true
       },
       "accountListings": {
-        "$uid": {
-          "$id": {
-            ".write": "auth != null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true",
-            ".validate": "newData.hasChildren(['id', 'sellerUid', 'createdAt']) && newData.child('id').val() === $id && $uid === auth.uid",
+        "$sellerUid": {
+          "$listingId": {
+            ".write": "auth != null && auth.token.email_verified === true && ((auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $sellerUid && ((!data.exists() && newData.exists() && newData.child('sellerUid').val() === $sellerUid && newData.child('status').val() === 'pending_review') || (data.exists() && (!newData.exists() || (newData.child('sellerUid').val() === $sellerUid && newData.child('status').val() === data.child('status').val())))))",
+            ".validate": "newData.hasChildren(['id','sellerUid','sellerName','gameId','gameName','title','level','price','currency','shortDesc','description','photos','status','createdAt']) && newData.child('id').val() === $listingId && newData.child('sellerUid').val() === $sellerUid",
             "id": {
-              ".validate": "newData.isString() && newData.val() === $id"
+              ".validate": "newData.isString() && newData.val() === $listingId"
             },
             "sellerUid": {
-              ".validate": "newData.isString() && newData.val() === auth.uid"
+              ".validate": "newData.isString() && newData.val() === $sellerUid"
+            },
+            "sellerName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+            },
+            "gameId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+            },
+            "gameName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 90"
+            },
+            "level": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "rank": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "category": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "itemCategory": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "platform": {
+              ".validate": "newData.isString() && newData.val().length <= 48"
+            },
+            "price": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000"
+            },
+            "currency": {
+              ".validate": "newData.isString() && newData.val() === 'TJS'"
+            },
+            "shortDesc": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+            },
+            "description": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1600"
+            },
+            "photos": {
+              ".validate": "newData.hasChildren() && newData.numChildren() >= 1 && newData.numChildren() <= 5",
+              "$photoIndex": {
+                ".validate": "newData.isString() && newData.val().length > 30 && newData.val().length <= 300000"
+              }
+            },
+            "status": {
+              ".validate": "newData.isString() && (newData.val() === 'pending_review' || newData.val() === 'approved' || newData.val() === 'rejected' || newData.val() === 'paused' || newData.val() === 'sold')"
             },
             "createdAt": {
               ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
             }
           }
         },
@@ -364,6 +418,66 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
         ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')"
+      }
+    },
+    "accountMarketChats": {
+      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      "$sellerUid": {
+        ".read": "auth != null && auth.token.email_verified === true && (auth.uid === $sellerUid || (auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+        "$listingId": {
+          "$buyerUid": {
+            ".read": "auth != null && auth.token.email_verified === true && (auth.uid === $sellerUid || auth.uid === $buyerUid || (auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+            "$messageId": {
+              ".write": "auth != null && auth.token.email_verified === true && ((auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || ((auth.uid === $sellerUid || auth.uid === $buyerUid) && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && newData.child('ownerUid').val() === auth.uid && newData.child('senderUid').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['id','ownerUid','senderUid','senderName','senderRole','text','createdAt']) && newData.child('id').val() === $messageId",
+              "id": {
+                ".validate": "newData.isString() && newData.val() === $messageId"
+              },
+              "ownerUid": {
+                ".validate": "newData.isString() && newData.val() === auth.uid"
+              },
+              "senderUid": {
+                ".validate": "newData.isString() && newData.val() === auth.uid"
+              },
+              "senderName": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+              },
+              "senderRole": {
+                ".validate": "newData.isString() && (newData.val() === 'buyer' || newData.val() === 'seller' || newData.val() === 'admin')"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber() && newData.val() > 0"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "accountMarketReports": {
+      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      "$listingId": {
+        "$reporterUid": {
+          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').exists()",
+          ".validate": "newData.hasChildren(['ownerUid','reason','createdAt']) && newData.child('ownerUid').val() === $reporterUid",
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val() === $reporterUid"
+          },
+          "reason": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 240"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }
