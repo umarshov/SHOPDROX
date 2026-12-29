@@ -3,13 +3,13 @@
     ".read": false,
     ".write": false,
     "siteState": {
-      ".read": "auth !=== null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true",
-      ".write": "auth !=== null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true"
+      ".read": "auth !== null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true",
+      ".write": "auth !== null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true"
     },
     "publicCommunity": {
       "reviews": {
         "$id": {
-          ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
+          ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
           ".validate": "newData.hasChildren(['id', 'ownerUid', 'author', 'rating', 'text', 'date', 'createdAt'])",
           "id": {
             ".validate": "newData.isString() && newData.val() === $id"
@@ -43,7 +43,7 @@
       },
       "globalChat": {
         "$id": {
-          ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
+          ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid))",
           ".validate": "newData.hasChildren(['id', 'ownerUid', 'sender', 'text', 'time', 'createdAt'])",
           "id": {
             ".validate": "newData.isString() && newData.val() === $id"
@@ -74,7 +74,7 @@
       },
       "galleryProfiles": {
         "$uid": {
-          ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid",
+          ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid",
           ".validate": "newData.hasChildren(['ownerUid', 'name', 'avatar', 'updatedAt'])",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === $uid"
@@ -96,7 +96,7 @@
       },
       "galleryPosts": {
         "$id": {
-          ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid && (!newData.exists() || newData.child('ownerUid').val() === auth.uid)))",
+          ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid && (!newData.exists() || newData.child('ownerUid').val() === auth.uid)))",
           ".validate": "newData.hasChildren(['id', 'ownerKey', 'ownerUid', 'author', 'title', 'caption', 'image', 'createdAt'])",
           "id": {
             ".validate": "newData.isString() && newData.val() === $id"
@@ -134,7 +134,7 @@
       "galleryLikes": {
         "$postId": {
           "$uid": {
-            ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && root.child('publicCommunity/galleryPosts').child($postId).exists() && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || auth.uid === $uid || (!newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid))",
+            ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && root.child('publicCommunity/galleryPosts').child($postId).exists() && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || auth.uid === $uid || (!newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid))",
             ".validate": "newData.isBoolean() && newData.val() === true"
           }
         },
@@ -143,7 +143,7 @@
       "galleryComments": {
         "$postId": {
           "$commentId": {
-            ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('ownerUid').val() === auth.uid || root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid)))",
+            ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (!data.exists() && newData.exists() && root.child('publicCommunity/galleryPosts').child($postId).exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('ownerUid').val() === auth.uid || root.child('publicCommunity/galleryPosts').child($postId).child('ownerUid').val() === auth.uid)))",
             ".validate": "newData.hasChildren(['id', 'ownerUid', 'author', 'text', 'createdAt'])",
             "id": {
               ".validate": "newData.isString() && newData.val() === $commentId"
@@ -173,7 +173,7 @@
       "accountListings": {
         "$sellerUid": {
           "$listingId": {
-            ".write": "auth !=== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((auth !=== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $sellerUid && data.exists() && !newData.exists()))",
+            ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $sellerUid && data.exists() && !newData.exists()))",
             ".validate": "newData.hasChildren(['id','sellerUid','sellerName','gameId','gameName','title','level','price','currency','shortDesc','description','photos','status','createdAt']) && newData.child('id').val() === $listingId && newData.child('sellerUid').val() === $sellerUid",
             "id": {
               ".validate": "newData.isString() && newData.val() === $listingId"
@@ -261,16 +261,16 @@
         ".read": true
       },
       "catalog": {
-        ".write": "auth !=== null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true",
+        ".write": "auth !== null && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && auth.token.email_verified === true",
         ".read": true
       }
     },
     "accountChats": {
-      ".read": "auth !=== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      ".read": "auth !== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
       "$buyerUid": {
-        ".read": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $buyerUid",
+        ".read": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $buyerUid",
         "$messageId": {
-          ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $buyerUid && !data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('isAdmin').val() === false))",
+          ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $buyerUid && !data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('isAdmin').val() === false))",
           ".validate": "newData.hasChildren(['id','ownerUid','accId','buyerKey','sender','isAdmin','text','time','createdAt']) && newData.child('id').val() === $messageId",
           "id": {
             ".validate": "newData.isString() && newData.val() === $messageId"
@@ -309,33 +309,33 @@
       }
     },
     "supportTickets": {
-      ".read": "auth !=== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      ".read": "auth !== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
       "$uid": {
-        ".read": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || auth.uid === $uid)",
+        ".read": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || auth.uid === $uid)",
         "$ticketId": {
           "ownerUid": {
-            ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
+            ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
             ".validate": "newData.isString() && newData.val() === $uid"
           },
           "subject": {
-            ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
+            ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 72"
           },
           "category": {
-            ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
+            ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
           },
           "createdAt": {
-            ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
+            ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && !data.exists()",
             ".validate": "newData.isNumber() && newData.val() > 0"
           },
           "status": {
-            ".write": "auth !=== null && (((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))) || ((auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && newData.val() === 'open'))",
+            ".write": "auth !== null && (((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))) || ((auth.token.email_verified === true || auth.token.provider === 'telegram') && auth.uid === $uid && newData.val() === 'open'))",
             ".validate": "newData.isString() && (newData.val() === 'open' || newData.val() === 'answered' || newData.val() === 'closed')"
           },
           "messages": {
             "$messageId": {
-              ".write": "auth !=== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $uid && !data.exists() && newData.child('ownerUid').val() === auth.uid))",
+              ".write": "auth !== null && (auth.token.email_verified === true || auth.token.provider === 'telegram') && ((auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $uid && !data.exists() && newData.child('ownerUid').val() === auth.uid))",
               ".validate": "newData.hasChildren(['id','ownerUid','sender','text','createdAt','isAdmin'])",
               "id": {
                 ".validate": "newData.isString() && newData.val() === $messageId"
@@ -353,7 +353,7 @@
                 ".validate": "newData.isNumber() && newData.val() > 0"
               },
               "isAdmin": {
-                ".validate": "newData.isBoolean() && ((auth !=== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) ? newData.val() === true : newData.val() === false)"
+                ".validate": "newData.isBoolean() && ((auth !== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) ? newData.val() === true : newData.val() === false)"
               },
               "$other": {
                 ".validate": false
@@ -365,9 +365,9 @@
     },
     "loginHistory": {
       "$uid": {
-        ".read": "auth !=== null && auth.uid === $uid",
+        ".read": "auth !== null && auth.uid === $uid",
         "$eventId": {
-          ".write": "auth !=== null && auth.uid === $uid && !data.exists()",
+          ".write": "auth !== null && auth.uid === $uid && !data.exists()",
           ".validate": "newData.hasChildren(['provider','timestamp'])",
           "provider": {
             ".validate": "newData.isString() && (newData.val() === 'google' || newData.val() === 'telegram')"
@@ -383,9 +383,9 @@
     },
     "userNotifications": {
       "$uid": {
-        ".read": "auth !=== null && auth.uid === $uid",
+        ".read": "auth !== null && auth.uid === $uid",
         "$noticeId": {
-          ".write": "auth !=== null && (auth.uid === $uid || (!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $uid && ((newData.child('type').val() === 'chat_activity' && newData.child('senderUid').val() === $uid) || ((newData.child('type').val() === 'gallery_like' || newData.child('type').val() === 'gallery_comment') && root.child('publicCommunity/galleryPosts').child(newData.child('link').val()).child('ownerUid').val() === $uid))))",
+          ".write": "auth !== null && (auth.uid === $uid || (!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $uid && ((newData.child('type').val() === 'chat_activity' && newData.child('senderUid').val() === $uid) || ((newData.child('type').val() === 'gallery_like' || newData.child('type').val() === 'gallery_comment') && root.child('publicCommunity/galleryPosts').child(newData.child('link').val()).child('ownerUid').val() === $uid))))",
           ".validate": "newData.hasChildren(['id','recipientUid','senderUid','type','title','body','createdAt','read']) && newData.child('id').val() === $noticeId && newData.child('recipientUid').val() === $uid",
           "id": {
             ".validate": "newData.isString() && newData.val() === $noticeId"
@@ -422,19 +422,19 @@
     },
     "userBonuses": {
       "$uid": {
-        ".read": "auth !=== null && (auth.uid === $uid || (auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
-        ".write": "auth !=== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')"
+        ".read": "auth !== null && (auth.uid === $uid || (auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+        ".write": "auth !== null && auth.token.email_verified === true && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')"
       }
     },
     "accountMarketChats": {
-      ".read": "auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
+      ".read": "auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
       "$sellerUid": {
-        ".read": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+        ".read": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
         "$listingId": {
           "$buyerUid": {
-            ".read": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth.uid === $buyerUid || auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+            ".read": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth.uid === $buyerUid || auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
             "$messageId": {
-              ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (((auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))) || ((auth.uid === $sellerUid || auth.uid === $buyerUid) && !data.exists() && newData.exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && newData.child('ownerUid').val() === auth.uid && newData.child('senderUid').val() === auth.uid))",
+              ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (((auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))) || ((auth.uid === $sellerUid || auth.uid === $buyerUid) && !data.exists() && newData.exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && newData.child('ownerUid').val() === auth.uid && newData.child('senderUid').val() === auth.uid))",
               ".validate": "newData.hasChildren(['id','ownerUid','senderUid','senderName','senderRole','text','createdAt']) && newData.child('id').val() === $messageId",
               "id": {
                 ".validate": "newData.isString() && newData.val() === $messageId"
@@ -466,10 +466,10 @@
       }
     },
     "accountMarketReports": {
-      ".read": "auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
+      ".read": "auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
       "$listingId": {
         "$reporterUid": {
-          ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth !=== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child($listingId).exists()))",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $reporterUid && !data.exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child($listingId).exists()))",
           ".validate": "newData.hasChildren(['ownerUid','sellerUid','reason','createdAt']) && newData.child('ownerUid').val() === $reporterUid",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === $reporterUid"
@@ -490,11 +490,11 @@
       }
     },
     "accountMarketBuyerThreads": {
-      ".read": "auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
+      ".read": "auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
       "$buyerUid": {
-        ".read": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $buyerUid",
+        ".read": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $buyerUid",
         "$threadKey": {
-          ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $buyerUid && newData.child('ownerUid').val() === $buyerUid && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).child('status').val() === 'approved'",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $buyerUid && newData.child('ownerUid').val() === $buyerUid && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).child('status').val() === 'approved'",
           ".validate": "newData.hasChildren(['ownerUid','sellerUid','listingId','buyerUid','updatedAt','lastText']) && newData.child('buyerUid').val() === $buyerUid",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === $buyerUid"
@@ -521,11 +521,11 @@
       }
     },
     "accountListingSubmissions": {
-      ".read": "auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
+      ".read": "auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))",
       "$sellerUid": {
-        ".read": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+        ".read": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
         "$listingId": {
-          ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $sellerUid && ((!data.exists() && newData.exists() && newData.child('sellerUid').val() === $sellerUid && newData.child('status').val() === 'pending_review') || (data.exists() && !newData.exists()))))",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $sellerUid && ((!data.exists() && newData.exists() && newData.child('sellerUid').val() === $sellerUid && newData.child('status').val() === 'pending_review') || (data.exists() && !newData.exists()))))",
           ".validate": "newData.hasChildren(['id','sellerUid','sellerName','gameId','gameName','title','level','price','currency','shortDesc','description','photos','status','createdAt']) && newData.child('id').val() === $listingId && newData.child('sellerUid').val() === $sellerUid",
           "id": {
             ".validate": "newData.isString() && newData.val() === $listingId"
@@ -602,7 +602,7 @@
     "accountMarketProfiles": {
       ".read": true,
       "$uid": {
-        ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $uid",
+        ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $uid",
         ".validate": "newData.hasChildren(['uid','displayName','photoURL','createdAt','updatedAt']) && newData.child('uid').val() === $uid",
         "uid": {
           ".validate": "newData.isString() && newData.val() === $uid"
@@ -628,7 +628,7 @@
       ".read": true,
       "$sellerUid": {
         "$reviewerUid": {
-          ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $reviewerUid && auth.uid !=== $sellerUid && !data.exists() && newData.exists()",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $reviewerUid && auth.uid !== $sellerUid && !data.exists() && newData.exists()",
           ".validate": "newData.hasChildren(['sellerUid','reviewerUid','reviewerName','rating','text','createdAt']) && newData.child('sellerUid').val() === $sellerUid && newData.child('reviewerUid').val() === $reviewerUid",
           "sellerUid": {
             ".validate": "newData.isString() && newData.val() === $sellerUid"
@@ -658,7 +658,7 @@
       ".read": true,
       "$sellerUid": {
         "$commentId": {
-          ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid) || auth !=== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid) || auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
           ".validate": "newData.hasChildren(['id','sellerUid','ownerUid','authorName','text','createdAt']) && newData.child('id').val() === $commentId && newData.child('sellerUid').val() === $sellerUid",
           "id": {
             ".validate": "newData.isString() && newData.val() === $commentId"
@@ -685,10 +685,10 @@
       }
     },
     "accountMarketSellerReports": {
-      ".read": "auth !=== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
+      ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')",
       "$sellerUid": {
         "$reporterUid": {
-          ".write": "auth !=== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth !=== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $reporterUid && !data.exists() && auth.uid !=== $sellerUid && root.child('accountMarketProfiles').child($sellerUid).exists()))",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $reporterUid && !data.exists() && auth.uid !== $sellerUid && root.child('accountMarketProfiles').child($sellerUid).exists()))",
           ".validate": "newData.hasChildren(['ownerUid','sellerUid','reason','createdAt']) && newData.child('ownerUid').val() === $reporterUid && newData.child('sellerUid').val() === $sellerUid",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === $reporterUid"
