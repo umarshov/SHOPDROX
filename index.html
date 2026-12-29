@@ -3516,10 +3516,21 @@
           </section>
           </div>
 
-          <div id="wallet-withdraw-panel" hidden style="padding:18px;margin-top:10px;border:1px solid rgba(167,139,250,.35);border-radius:16px;background:rgba(15,12,30,.72);">
+          <div id="wallet-withdraw-panel" hidden style="padding:18px;margin-top:10px;border:1px solid rgba(167,139,252,.35);border-radius:16px;background:rgba(15,12,30,.72);">
             <div style="font-size:1.05rem;font-weight:900;margin-bottom:8px;">↗ Вывод средств</div>
-            <p style="font-size:.86rem;line-height:1.55;color:#d8d2e8;margin-bottom:12px;">Раздел вывода подготовлен, но реальные переводы пока не подключены. Нельзя отправить заявку или перевести деньги до подключения проверенного платёжного провайдера и настройки безопасной обработки выплат.</p>
-            <div class="wallet-hint-line">Статус: функция в разработке. Баланс не списывается, заявка не создаётся.</div>
+            <p style="font-size:.86rem;line-height:1.55;color:#d8d2e8;margin-bottom:12px;">Выберите способ вывода. Сейчас доступен только демонстрационный выбор — переводы и заявки отключены.</p>
+            <div class="cards-grid-2" style="gap:10px;margin:12px 0;">
+              <button type="button" id="wallet-withdraw-alif" class="wallet-method-card" aria-pressed="false" onclick="selectWalletWithdrawMethod('alif')" style="position:relative;text-align:left;cursor:pointer;">
+                <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Alif</strong><span id="wallet-withdraw-alif-check" aria-hidden="true">○</span></span>
+                <span style="display:block;font-size:.76rem;color:#a1a1aa;margin-top:5px;">Alif Bank</span>
+              </button>
+              <button type="button" id="wallet-withdraw-dcity" class="wallet-method-card" aria-pressed="false" onclick="selectWalletWithdrawMethod('dcity')" style="position:relative;text-align:left;cursor:pointer;">
+                <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Dushanbe City</strong><span id="wallet-withdraw-dcity-check" aria-hidden="true">○</span></span>
+                <span style="display:block;font-size:.76rem;color:#a1a1aa;margin-top:5px;">Dushanbe City Bank</span>
+              </button>
+            </div>
+            <div id="wallet-withdraw-selection-hint" class="wallet-hint-line">Выберите карту. Это не создаёт заявку и не переводит деньги.</div>
+            <div class="wallet-hint-line" style="margin-top:8px;">Статус: функция в разработке. Баланс не списывается, заявка не создаётся.</div>
           </div>
         </section>
       </div>
@@ -6480,7 +6491,30 @@
       return amountStr.startsWith('+') || title.startsWith('пополнение');
     }
 
-    function switchWalletMode(mode) {
+    let walletWithdrawSelectedMethod = '';
+function selectWalletWithdrawMethod(method) {
+  if (method !== 'alif' && method !== 'dcity') return;
+  walletWithdrawSelectedMethod = method;
+  const choices = [
+    { key: 'alif', button: 'wallet-withdraw-alif', check: 'wallet-withdraw-alif-check' },
+    { key: 'dcity', button: 'wallet-withdraw-dcity', check: 'wallet-withdraw-dcity-check' }
+  ];
+  choices.forEach(item => {
+    const selected = item.key === method;
+    const button = document.getElementById(item.button);
+    const check = document.getElementById(item.check);
+    if (button) {
+      button.setAttribute('aria-pressed', String(selected));
+      button.style.borderColor = selected ? 'rgba(192,132,252,.95)' : '';
+      button.style.boxShadow = selected ? '0 0 0 2px rgba(168,85,247,.22)' : '';
+    }
+    if (check) check.textContent = selected ? '✓' : '○';
+  });
+  const hint = document.getElementById('wallet-withdraw-selection-hint');
+  if (hint) hint.textContent = (method === 'alif' ? 'Выбран Alif.' : 'Выбран Dushanbe City.') + ' Это демонстрационный выбор: заявка не создаётся, баланс не списывается.';
+}
+
+function switchWalletMode(mode) {
       const isWithdraw = mode === 'withdraw';
       const depositPanel = document.getElementById('wallet-deposit-panel');
       const withdrawPanel = document.getElementById('wallet-withdraw-panel');
