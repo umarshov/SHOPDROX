@@ -3864,10 +3864,13 @@
       <div class="sub-view" id="view-ACCOUNTS">
         <section class="section-box sdx-accounts-market">
           <div class="section-top">
-            <div class="section-heading">Продажа аккаунтов</div>
+            <div>
+              <div class="section-heading">Маркетплейс игровых аккаунтов</div>
+              <div style="font-size:.78rem;color:var(--text-muted);margin-top:4px;">Объявления игроков · личные чаты · проверка модераторами</div>
+            </div>
             <button type="button" class="btn-ghost" onclick="switchTopSection('MAIN')">← На главную</button>
           </div>
-          <div class="tabs-bar" id="acc-game-category-tabs" style="margin-top:12px;flex-wrap:wrap;"></div>
+          <div id="sdx-marketplace-root"><div class="empty-msg">Загружаем маркетплейс…</div></div>
         </section>
       </div>
 
@@ -11201,6 +11204,16 @@ function switchWalletMode(mode) {
     }
 
 
+    // Public bridge for the separately maintained account marketplace module.
+    window.__SDX_MARKET_API__ = {
+      db, ref, set, get, onValue, remove, auth,
+      getState: () => state,
+      isAdmin: () => isAdminSession(),
+      getAccountSpec: (gameId) => getAccountSpecForGame(gameId),
+      isAllowedGame: (game) => isAccountMarketplaceGameAllowed(game),
+      onAuthStateChanged
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       // Restart the ShopDrox intro after the page DOM is ready so it plays on every visit/refresh.
       document.querySelectorAll('.splash-title, .brand-name').forEach((wordmark) => {
@@ -11223,6 +11236,7 @@ function switchWalletMode(mode) {
       setTimeout(hideSplashScreen, 1400);
     });
   </script>
+  <script type="module" src="./account-marketplace.js"></script>
 
   <style id="shopdrox-24h-bot-style">
     #sdx-bot-launcher{position:fixed;left:22px;bottom:82px;z-index:99990;width:66px;height:66px;min-width:66px;min-height:66px;padding:0;border:2px solid rgba(255,255,255,.9);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 30% 22%,#a78bfa 0%,#7c3aed 48%,#3b176f 100%);color:#fff;box-shadow:0 7px 24px rgba(76,29,149,.48),inset 0 1px 5px rgba(255,255,255,.38);cursor:pointer;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
