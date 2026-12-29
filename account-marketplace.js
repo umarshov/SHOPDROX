@@ -109,7 +109,7 @@ function mount() {
     <div class="sdx-market-topbar">
       <div class="sdx-market-trust"><span>🛡️</span><div><b>Маркет аккаунтов игроков</b><small>Публикации проходят проверку модератора</small></div></div>
       <div class="sdx-market-user" id="sdx-market-user-state"></div>
-      <button type="button" class="sdx-market-primary sdx-market-open-compose" data-market-open-compose>＋ Продать свой аккаунт</button>
+      <button type="button" class="sdx-market-primary sdx-market-cabinet-button" id="sdx-market-cabinet-btn" data-market-action="cabinet">👤 Личный кабинет</button>
     </div>
     <div class="sdx-market-games" id="sdx-market-games"></div>
     <div class="sdx-market-toolbar">
@@ -126,7 +126,7 @@ function mount() {
       <div class="sdx-market-modal-card">
         <button class="sdx-market-close" data-market-close="compose" aria-label="Закрыть">×</button>
     <section class="sdx-market-compose">
-      <div class="sdx-market-compose-head"><div><b>＋ Продать свой аккаунт</b><small>Только собственные аккаунты. Не публикуйте пароли, коды и чужие данные.</small></div><span class="sdx-market-secure">Google · Telegram · Facebook</span></div>
+      <div class="sdx-market-compose-head"><div><b>＋ Создать объявление</b><small>Публикуйте только собственный аккаунт. Не добавляйте пароли, коды входа и чужие личные данные.</small></div><span class="sdx-market-secure">Вход через аккаунт ShopDrox</span></div>
       <div id="sdx-market-login-note" class="sdx-market-login-note">Войдите через Google, Telegram или Facebook, чтобы создать профиль и публиковать объявления.</div>
       <form id="sdx-market-form" hidden>
         <div class="sdx-market-form-grid">
@@ -147,8 +147,18 @@ function mount() {
     </div>
     <div class="sdx-market-layout">
       <main><div class="sdx-market-results-head"><b id="sdx-market-results-title">Объявления</b><span id="sdx-market-results-count"></span></div><div id="sdx-market-listings" class="sdx-market-listings"></div></main>
-      <aside class="sdx-market-aside"><div class="sdx-market-aside-card"><b>Как это работает</b><ol><li>Продавец входит через Google.</li><li>Добавляет свой аккаунт и фотографии.</li><li>Модератор проверяет объявление.</li><li>Покупатель открывает личный чат с продавцом.</li></ol><small>Не передавайте пароль, коды подтверждения или доступ к почте в чате. Проверяйте правила самой игры: некоторые издатели ограничивают передачу аккаунтов.</small></div><div id="sdx-market-side-content"></div></aside>
+      <aside class="sdx-market-aside"><div class="sdx-market-aside-card"><b>Как это работает</b><ol><li>Продавец входит в личный кабинет ShopDrox через доступный способ авторизации.</li><li>Заполняет карточку своего аккаунта и добавляет фотографии.</li><li>Модератор проверяет объявление перед публикацией.</li><li>Покупатель связывается с продавцом через внутренний чат.</li></ol><small>Не передавайте пароли, коды подтверждения или доступ к почте. Перед размещением и покупкой проверьте правила издателя игры: передача аккаунтов может быть ограничена.</small></div><div id="sdx-market-side-content"></div></aside>
     </div>
+    <section class="sdx-market-guide" aria-labelledby="sdx-market-guide-title">
+      <div class="sdx-market-guide-heading"><span>SHOPDROX · ПАМЯТКА УЧАСТНИКАМ</span><h2 id="sdx-market-guide-title">Как работает продажа игровых аккаунтов</h2><p>Четыре подробных шага — от входа в личный кабинет до общения по объявлению. Прочитайте их перед публикацией или покупкой.</p></div>
+      <div class="sdx-market-guide-grid">
+        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">01</div><h3>Войдите и откройте личный кабинет</h3><p>Нажмите «Личный кабинет» в верхней части раздела. Если вы ещё не вошли, авторизуйтесь через Google или другой доступный на сайте способ входа. Используйте собственный аккаунт, чтобы объявления, сообщения и профиль были привязаны именно к вам.</p><ul><li>Проверьте имя и фотографию профиля.</li><li>Не передавайте другим людям пароль от Google и одноразовые коды.</li><li>После входа откройте «Мои объявления» или «Мои чаты», чтобы управлять своими действиями.</li></ul></article>
+        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">02</div><h3>Подготовьте и отправьте объявление</h3><p>Выберите игру из каталога ShopDrox, укажите цену в TJS, название и характеристики аккаунта. Заполните игровые категории, уровень, ранг, платформу и сведения о предметах — поля могут отличаться в зависимости от игры.</p><ul><li>Добавьте чёткие фотографии, на которых видны заявленные характеристики.</li><li>Напишите понятное краткое и подробное описание.</li><li>Публикуйте только аккаунт, которым вправе распоряжаться, и подтвердите достоверность информации.</li></ul></article>
+        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">03</div><h3>Дождитесь проверки модератора</h3><p>После отправки объявление получает статус «На проверке». Модератор проверяет заполнение и соответствие правилам площадки. До одобрения оно не показывается в общем каталоге покупателей.</p><ul><li>Статус можно посмотреть в разделе «Мои объявления».</li><li>Если объявление отклонено, изучите причину и исправьте сведения перед повторной отправкой.</li><li>Не добавляйте на изображения пароли, адреса почты, коды входа и другие приватные данные.</li></ul></article>
+        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">04</div><h3>Общайтесь и проверяйте условия сделки</h3><p>После публикации покупатель может открыть карточку и написать продавцу во внутреннем чате. Обсудите характеристики, актуальность объявления и условия напрямую, внимательно проверяя информацию до принятия решения.</p><ul><li>Не отправляйте пароли, коды подтверждения, банковские секреты или документы в чат.</li><li>Не переводите деньги по сомнительным ссылкам и проверяйте получателя и условия самостоятельно.</li><li>Учитывайте правила издателя: передача или продажа игровых аккаунтов может быть запрещена или ограничена.</li></ul></article>
+      </div>
+      <div class="sdx-market-guide-note"><b>Безопасность прежде всего.</b> ShopDrox предоставляет каталог объявлений и внутренний чат. Проверяйте продавца, данные аккаунта и правила игры самостоятельно. Отметка модерации не гарантирует безопасность сделки и не подтверждает право собственности.</div>
+    </section>
     <div class="sdx-market-modal" id="sdx-market-detail" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="detail">×</button><div id="sdx-market-detail-body"></div></div></div>
     <div class="sdx-market-modal" id="sdx-market-chat" hidden><div class="sdx-market-modal-card sdx-market-chat-card"><button class="sdx-market-close" data-market-close="chat">×</button><h3 id="sdx-market-chat-title">Чат по объявлению</h3><p id="sdx-market-chat-sub"></p><div id="sdx-market-chat-messages" class="sdx-market-chat-messages"></div><form id="sdx-market-chat-form"><input id="sdx-market-chat-text" maxlength="1000" placeholder="Напишите продавцу..." required><button class="sdx-market-primary">Отправить</button></form><small class="sdx-market-chat-warning">Не отправляйте пароли, коды входа, банковские данные или личные документы.</small></div></div>
     <div class="sdx-market-modal" id="sdx-market-report" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="report">×</button><h3>Пожаловаться на объявление</h3><textarea id="sdx-market-report-reason" maxlength="240" rows="3" placeholder="Кратко опишите нарушение"></textarea><button class="sdx-market-primary" id="sdx-market-report-send">Отправить жалобу</button><div id="sdx-market-report-status"></div></div></div>
@@ -231,8 +241,9 @@ async function refreshListings() {
 function render() {
   const tabs=$('sdx-market-tabs');
   if(tabs&&ADMIN()&&!tabs.querySelector('[data-market-tab="moderation"]')) tabs.insertAdjacentHTML('beforeend','<button type="button" data-market-tab="moderation">Модерация</button><button type="button" data-market-tab="admin-inbox">Все чаты</button>');
+  const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent=ADMIN()?'🛡️ Кабинет администратора':'👤 Личный кабинет';
   const userState=$('sdx-market-user-state');
-  if(userState){const my=marketProfiles[currentUser?.uid]||{};const avatar=my.photoURL||currentUser?.photoURL||'';userState.innerHTML=marketUser()?'<button type="button" class="sdx-market-login" data-market-profile="'+esc(currentUser.uid)+'">'+(avatar?'<img class="sdx-market-avatar" src="'+esc(avatar)+'" alt="">':'<span class="sdx-market-avatar-fallback">👤</span>')+esc(my.displayName||currentUser.displayName||'Мой профиль')+' · Личный кабинет</button>':'<button type="button" class="sdx-market-login" data-market-action="login">Войти / Регистрация</button>';}
+  if(userState){const my=marketProfiles[currentUser?.uid]||{};const avatar=my.photoURL||currentUser?.photoURL||'';userState.innerHTML=marketUser()?'<span class="sdx-market-user-label">'+(avatar?'<img class="sdx-market-avatar" src="'+esc(avatar)+'" alt="">':'<span class="sdx-market-avatar-fallback">👤</span>')+esc(my.displayName||currentUser.displayName||'Участник')+'</span>':'<button type="button" class="sdx-market-login" data-market-action="login">Войти / Регистрация</button>';}
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
   if(form)form.hidden=!marketUser();
   if(note)note.hidden=marketUser();
@@ -391,6 +402,14 @@ function handleClick(event){
   if(open){const item=findListing(open.dataset.marketOpen);if(item)openDetail(item);return;}
   const action=event.target.closest('[data-market-action]');
   if(action?.dataset.marketAction==='login'){$('google-modal')?.classList.add('open');return;}
+  if(action?.dataset.marketAction==='cabinet'){
+    if(!marketUser()){$('google-modal')?.classList.add('open');return;}
+    selectedStatus='mine';
+    document.querySelectorAll('#sdx-market-tabs [data-market-tab]').forEach(button=>button.classList.toggle('active',button.dataset.marketTab==='mine'));
+    renderListings();
+    openProfile(currentUser.uid);
+    return;
+  }
   const del=event.target.closest('[data-market-delete]');
   if(del){deleteOwnListing(del.dataset.marketDelete);return;}
   const status=event.target.closest('[data-market-status]');
@@ -563,6 +582,22 @@ function addStyles(){
     .sdx-market-trust{justify-content:flex-start}.sdx-market-trust>span{font-size:28px}.sdx-market-trust small,.sdx-market-compose-head small{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}
     .sdx-market-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:7px}.sdx-market-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px}.sdx-market-avatar-fallback{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#4c1d95;margin-right:7px}.sdx-market-stars{font-size:20px;letter-spacing:2px}.sdx-market-rating-red{color:#f87171}.sdx-market-rating-yellow{color:#fbbf24}.sdx-market-rating-green{color:#4ade80}.sdx-market-profile-head{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.sdx-market-profile-head img{width:72px;height:72px;object-fit:cover;border-radius:50%;border:2px solid #a78bfa}.sdx-market-profile-section{border-top:1px solid rgba(167,139,250,.2);padding-top:12px;margin-top:14px}.sdx-market-profile-entry{padding:9px 0;border-bottom:1px solid rgba(167,139,250,.12);font-size:13px}.sdx-market-profile-entry small{display:block;color:#b9a9d5;margin-top:4px}
     .sdx-market-login,.sdx-market-games button,.sdx-market-tabs button,.sdx-market-secondary{border:1px solid rgba(167,139,250,.28);background:rgba(35,25,57,.75);color:#eee7ff;border-radius:10px;padding:9px 12px;cursor:pointer}
+    .sdx-market-user-label{display:inline-flex;align-items:center;gap:7px;max-width:240px;padding:7px 10px;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(35,25,57,.38);color:#e9ddff;font-size:12px;font-weight:800}
+    .sdx-market-cabinet-button{white-space:nowrap}
+    .sdx-market-guide{margin-top:24px;padding:clamp(16px,2.5vw,30px);border:1px solid rgba(167,139,250,.32);border-radius:20px;background:linear-gradient(145deg,rgba(23,16,42,.96),rgba(8,12,25,.96));box-shadow:0 16px 38px rgba(0,0,0,.24)}
+    .sdx-market-guide-heading{text-align:center;max-width:850px;margin:0 auto 22px}
+    .sdx-market-guide-heading>span{font-size:10px;letter-spacing:2px;font-weight:900;color:#c4b5fd}
+    .sdx-market-guide-heading h2{font-size:clamp(22px,3vw,34px);line-height:1.15;margin:9px 0;color:#fff}
+    .sdx-market-guide-heading p{font-size:13px;line-height:1.65;color:#cbd5e1}
+    .sdx-market-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .sdx-market-guide-card{position:relative;min-width:0;padding:20px;border:1px solid rgba(167,139,250,.22);border-radius:16px;background:linear-gradient(145deg,rgba(45,29,73,.62),rgba(12,16,31,.88))}
+    .sdx-market-guide-number{font-size:12px;font-weight:900;letter-spacing:1.5px;color:#c4b5fd;margin-bottom:10px}
+    .sdx-market-guide-card h3{font-size:17px;line-height:1.3;color:#fff;margin-bottom:10px}
+    .sdx-market-guide-card p,.sdx-market-guide-card li{font-size:12px;line-height:1.7;color:#d5cde7}
+    .sdx-market-guide-card ul{padding-left:18px;margin:10px 0 0;display:grid;gap:5px}
+    .sdx-market-guide-note{margin-top:15px;padding:14px 16px;border-left:3px solid #a78bfa;border-radius:10px;background:rgba(124,58,237,.10);font-size:12px;line-height:1.65;color:#ddd6fe}
+    @media(max-width:760px){.sdx-market-guide-grid{grid-template-columns:1fr}.sdx-market-guide-card{padding:16px}.sdx-market-guide-heading{text-align:left}.sdx-market-topbar{align-items:flex-start}.sdx-market-user{max-width:100%}.sdx-market-cabinet-button{width:100%}}
+
     .sdx-market-games,.sdx-market-tabs{display:flex;gap:7px;overflow:auto;padding:12px 0;scrollbar-width:thin}.sdx-market-games button{white-space:nowrap}.sdx-market-games button.active,.sdx-market-tabs button.active{background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:#a78bfa}
     .sdx-market-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:9px;margin:5px 0 14px}.sdx-market-toolbar input,.sdx-market-toolbar select,.sdx-market-field input,.sdx-market-field select,.sdx-market-field textarea,.sdx-market-modal textarea,.sdx-market-chat-card input{width:100%;min-width:0;background:#12101e;color:#f8f5ff;border:1px solid rgba(167,139,250,.3);border-radius:10px;padding:11px;box-sizing:border-box}
     .sdx-market-compose,.sdx-market-aside-card{border:1px solid rgba(167,139,250,.27);border-radius:15px;background:linear-gradient(140deg,rgba(59,35,93,.42),rgba(12,15,30,.92));padding:14px;margin-bottom:14px}
