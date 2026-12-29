@@ -221,7 +221,7 @@
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1600"
             },
             "photos": {
-              ".validate": "newData.hasChildren() && newData.numChildren() >= 1 && newData.numChildren() <= 5",
+              ".validate": "newData.hasChildren()",
               "$photoIndex": {
                 ".validate": "newData.isString() && newData.val().length > 30 && newData.val().length <= 300000"
               }
@@ -573,7 +573,7 @@
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1600"
           },
           "photos": {
-            ".validate": "newData.hasChildren() && newData.numChildren() >= 1 && newData.numChildren() <= 5",
+            ".validate": "newData.hasChildren()",
             "$photoIndex": {
               ".validate": "newData.isString() && newData.val().length > 30 && newData.val().length <= 300000"
             }
