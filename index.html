@@ -4717,7 +4717,7 @@
       reader.readAsDataURL(file);
     });
     // Shared Firebase handles for the classic-script marketplace module.
-    window.__SDX_FIREBASE__ = { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage: compressImageDataUrl, onAuthStateChanged };
+    window.__SDX_FIREBASE__ = { db, ref, set, get, onValue, remove, runTransaction, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage: compressImageDataUrl, onAuthStateChanged };
     window.__SDX_ADMIN_EMAILS__ = ['akhmedhalimov649@gmail.com', 'davaeeee001@gmail.com', 'muzaffarmuhammadiqbol@gmail.com'];
     window.handleAccVideoUpload = async (event) => {
       const file = event.target.files && event.target.files[0];
@@ -11353,9 +11353,9 @@ function switchWalletMode(mode) {
       if (!MARKET_FIREBASE) {
         console.error('ShopDrox Firebase initialization did not complete; marketplace was not loaded.');
       } else {
-        const { db, ref, set, get, onValue, remove, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage, onAuthStateChanged } = MARKET_FIREBASE;
+        const { db, ref, set, get, onValue, remove, runTransaction, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage, onAuthStateChanged } = MARKET_FIREBASE;
         window.__SDX_MARKET_API__ = {
-          db, ref, set, get, onValue, remove, auth, compressImage,
+          db, ref, set, get, onValue, remove, runTransaction, auth, compressImage,
           getState: () => state,
           isAdmin: () => isAdminSession(),
           getAccountSpec: (gameId) => getAccountSpecForGame(gameId),
