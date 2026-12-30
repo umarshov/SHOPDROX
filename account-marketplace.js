@@ -203,7 +203,7 @@ async function publishListing(event) {
   if(!Number.isFinite(price)||price<=0||price>1000000){$('sdx-market-form-status').textContent='Укажите корректную цену.';return;}
   const id='mkt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
   const listing={
-    id,sellerUid:uid,sellerName:String((await ensureMarketplaceProfile(currentUser))?.displayName||'Продавец'),
+    id,sellerUid:uid,sellerName:'Продавец',
     gameId,gameName:game.name,title:$('sdx-market-title').value.trim().slice(0,90),
     level:$('sdx-market-level')?.value.trim().slice(0,60)||'Не указано',
     rank:$('sdx-market-rank')?.value||'',
@@ -218,6 +218,8 @@ async function publishListing(event) {
   };
   const button=$('sdx-market-submit');button.disabled=true;button.textContent='Отправляем…';
   try{
+    const profile=await ensureMarketplaceProfile(currentUser);
+    listing.sellerName=profile.displayName;
     await API.set(API.ref(API.db,'publicCommunity/accountListings/'+uid+'/'+id),listing);
     $('sdx-market-form').reset();photoFiles=[];$('sdx-market-photo-preview').innerHTML='';syncSpecFields();
     $('sdx-market-form-status').textContent='Объявление сразу появилось в общем каталоге и отмечено «На проверке». После одобрения покупатели смогут написать вам.';
