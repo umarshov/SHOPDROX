@@ -260,6 +260,7 @@ function visibleListings(){
     else if(['rejected','paused','sold'].includes(item.status)&&!own)return false;
     if(selectedGame!=='ALL'&&item.gameId!==selectedGame)return false;
     if(selectedStatus==='mine'&&!own)return false;
+    const hay=[item.gameName,item.title,item.level,item.rank,item.category,item.itemCategory,item.platform,item.mythics,item.pass,item.shortDesc,item.description,marketProfiles[item.sellerUid]?.displayName,item.sellerName].filter(Boolean).join(' ').toLowerCase();
     if(q&&!hay.includes(q))return false;
     return true;
   });
