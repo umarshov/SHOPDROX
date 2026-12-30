@@ -496,10 +496,17 @@ function openChat(item,buyerUidOverride=''){
     $('sdx-market-chat-messages').textContent='Нет доступа к этому чату. Проверьте вход Google и правила Firebase.';
   });
 }
+function marketplaceMessageMarkup(m){
+  const profile=marketProfiles[m.senderUid]||{};
+  const name=m.senderName||profile.displayName||'Участник';
+  const photo=m.senderPhotoURL||profile.photoURL||'';
+  const avatar=photo?'<img class="sdx-market-message-avatar" src="'+esc(photo)+'" alt="">':'<span class="sdx-market-message-avatar-fallback">👤</span>';
+  return '<div class="sdx-market-message '+(m.senderUid===currentUser?.uid?'mine':'')+'"><div class="sdx-market-message-author">'+avatar+'<b>'+esc(name)+'</b>'+(m.senderRole==='admin'?'<small class="sdx-market-admin-tag">ADMIN</small>':'')+'</div><p>'+esc(m.text)+'</p><small>'+new Date(Number(m.createdAt||0)).toLocaleString('ru-RU')+'</small></div>';
+}
 function renderChat(messages){
   const box=$('sdx-market-chat-messages');if(!box)return;
   const rows=Object.values(messages||{}).filter(Boolean).sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0));
-  box.innerHTML=rows.length?rows.map(m=>'<div class="sdx-market-message '+(m.senderUid===currentUser?.uid?'mine':'')+'"><b>'+esc(m.senderName)+'</b><p>'+esc(m.text)+'</p><small>'+new Date(Number(m.createdAt||0)).toLocaleString('ru-RU')+'</small></div>').join(''):'<div class="sdx-market-empty">Начните диалог с продавцом. Не отправляйте пароли или коды.</div>';
+  box.innerHTML=rows.length?rows.map(marketplaceMessageMarkup).join(''):'<div class="sdx-market-empty">Начните диалог с продавцом. Не отправляйте пароли или коды.</div>';
   box.scrollTop=box.scrollHeight;
 }
 async function sendMarketMessage(event){
@@ -508,8 +515,9 @@ async function sendMarketMessage(event){
   const input=$('sdx-market-chat-text'),text=String(input.value||'').trim();
   if(!text||text.length>1000)return;
   const id='msg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+  const profile=await ensureMarketplaceProfile(currentUser);
   const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
-  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:String(currentUser.displayName||(currentUser.email||'').split('@')[0]||'Участник').slice(0,48),senderRole:role,text,createdAt:Date.now()};
+  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:profile.displayName,senderPhotoURL:profile.photoURL||'',senderRole:role,text,createdAt:Date.now()};
   try{
     await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
     const threadKey=activeThread.sellerUid+'_'+activeThread.listingId;
@@ -569,7 +577,7 @@ function openInboxThread(key){
 function renderInboxMessages(messages){
   const box=$('sdx-market-inbox-messages');if(!box)return;
   const rows=Object.values(messages||{}).filter(Boolean).sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0));
-  box.innerHTML=rows.length?rows.map(m=>'<div class="sdx-market-message '+(m.senderUid===currentUser?.uid?'mine':'')+'"><b>'+esc(m.senderName||'Участник')+'</b><p>'+esc(m.text)+'</p><small>'+new Date(Number(m.createdAt||0)).toLocaleString('ru-RU')+'</small></div>').join(''):'<div class="sdx-market-empty">Начните переписку. Не отправляйте пароли и коды.</div>';
+  box.innerHTML=rows.length?rows.map(marketplaceMessageMarkup).join(''):'<div class="sdx-market-empty">Начните переписку. Не отправляйте пароли и коды.</div>';
   box.scrollTop=box.scrollHeight;
 }
 async function sendInboxMessage(event){
@@ -578,15 +586,14 @@ async function sendInboxMessage(event){
   const input=$('sdx-market-inbox-text'),messageText=String(input?.value||'').trim();
   if(!messageText||messageText.length>1000)return;
   const id='msg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+  const profile=await ensureMarketplaceProfile(currentUser);
   const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
-  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:String(currentUser.displayName||(currentUser.email||'').split('@')[0]||'Участник').slice(0,48),senderRole:role,text:messageText,createdAt:Date.now()};
+  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:profile.displayName,senderPhotoURL:profile.photoURL||'',senderRole:role,text:messageText,createdAt:Date.now()};
   try{
     await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
-    if(role==='buyer'){
-      await API.set(API.ref(API.db,'accountMarketBuyerThreads/'+activeThread.buyerUid+'/'+activeThread.sellerUid+'_'+activeThread.listingId),{
-        ownerUid:activeThread.buyerUid,sellerUid:activeThread.sellerUid,listingId:activeThread.listingId,buyerUid:activeThread.buyerUid,updatedAt:Date.now(),lastText:messageText.slice(0,120)
-      });
-    }
+    await API.set(API.ref(API.db,'accountMarketBuyerThreads/'+activeThread.buyerUid+'/'+activeThread.sellerUid+'_'+activeThread.listingId),{
+      ownerUid:activeThread.buyerUid,sellerUid:activeThread.sellerUid,listingId:activeThread.listingId,buyerUid:activeThread.buyerUid,updatedAt:Date.now(),lastText:messageText.slice(0,120)
+    });
     input.value='';
   }catch(error){alert('Не удалось отправить сообщение. Проверьте правила Firebase.');console.error(error);}
 }
