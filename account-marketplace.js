@@ -202,7 +202,7 @@ async function publishListing(event) {
   if(!Number.isFinite(price)||price<=0||price>1000000){$('sdx-market-form-status').textContent='Укажите корректную цену.';return;}
   const id='mkt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
   const listing={
-    id,sellerUid:uid,sellerName:String((await API.get(API.ref(API.db,'accountMarketProfiles/'+uid))).val()?.displayName||currentUser.displayName||(currentUser.email||'').split('@')[0]||'Продавец').slice(0,48),
+    id,sellerUid:uid,sellerName:String((await ensureMarketplaceProfile(currentUser))?.displayName||'Продавец'),
     gameId,gameName:game.name,title:$('sdx-market-title').value.trim().slice(0,90),
     level:$('sdx-market-level')?.value.trim().slice(0,60)||'Не указано',
     rank:$('sdx-market-rank')?.value||'',
@@ -217,9 +217,9 @@ async function publishListing(event) {
   };
   const button=$('sdx-market-submit');button.disabled=true;button.textContent='Отправляем…';
   try{
-    await API.set(API.ref(API.db,'accountListingSubmissions/'+uid+'/'+id),listing);
+    await API.set(API.ref(API.db,'publicCommunity/accountListings/'+uid+'/'+id),listing);
     $('sdx-market-form').reset();photoFiles=[];$('sdx-market-photo-preview').innerHTML='';syncSpecFields();
-    $('sdx-market-form-status').textContent='Объявление отправлено на проверку. После одобрения оно появится в общем каталоге.';
+    $('sdx-market-form-status').textContent='Объявление сразу появилось в общем каталоге и отмечено «На проверке». После одобрения покупатели смогут написать вам.';
     await refreshListings();
   }catch(error){
     console.error('ShopDrox marketplace publish failed:',error);
@@ -256,7 +256,7 @@ function visibleListings(){
   return flattenListings().filter(item=>{
     const own=marketUser()&&item.sellerUid===currentUser.uid;
     if(ADMIN()){if(selectedStatus==='mine'&&(!marketUser()||!own))return false;if(selectedStatus==='pending'&&item.status!=='pending_review')return false;}
-    else if(item.status!=='approved'&&!own)return false;
+    else if(['rejected','paused','sold'].includes(item.status)&&!own)return false;
     if(selectedGame!=='ALL'&&item.gameId!==selectedGame)return false;
     if(selectedStatus==='mine'&&!own)return false;
     if(q&&!hay.includes(q))return false;
@@ -283,14 +283,38 @@ function renderSide(){
   const badge=$('sdx-market-inbox-count');
   if(badge)badge.textContent=String(inboxCount);
 }
+const MARKET_NICK_RE=/^[a-z][a-z0-9_]{2,19}$/;
+const RESERVED_NICK_RE=/^(admin|administrator|moderator|mod|shopdrox|support|staff|official)/;
+function isReservedMarketplaceNick(name){return RESERVED_NICK_RE.test(String(name||''));}
+async function claimMarketplaceNickname(uid,name){
+  const key=String(name||'').trim().toLowerCase();
+  if(!MARKET_NICK_RE.test(key))throw new Error('Ник должен содержать 3–20 английских символов, цифр или _. Начните с буквы.');
+  if(isReservedMarketplaceNick(key)&&!(key==='admin'&&ADMIN()))throw new Error('Этот ник зарезервирован для администрации. Выберите другой.');
+  const result=await API.runTransaction(API.ref(API.db,'accountMarketNicknames/'+key),current=>current===null||current===uid?uid:undefined);
+  if(!result.committed)throw new Error('Этот ник уже занят. Выберите другой.');
+  return key;
+}
+async function releaseMarketplaceNickname(uid,key){
+  const name=String(key||'').toLowerCase();
+  if(!name)return;
+  try{await API.runTransaction(API.ref(API.db,'accountMarketNicknames/'+name),current=>current===uid?null:undefined);}catch(error){console.warn('Marketplace nickname release failed:',error);}
+}
 async function ensureMarketplaceProfile(user){
-  if(!user?.uid)return;
-  try{
-    const ref=API.ref(API.db,'accountMarketProfiles/'+user.uid),snap=await API.get(ref),old=snap.val()||{};
-    if(!snap.exists()||!old.displayName||(!old.photoURL&&user.photoURL)){
-      await API.set(ref,{uid:user.uid,displayName:old.displayName||String(user.displayName||'Участник').slice(0,48),photoURL:old.photoURL||String(user.photoURL||''),createdAt:Number(old.createdAt||Date.now()),updatedAt:Date.now()});
-    }
-  }catch(error){console.warn('Marketplace profile sync unavailable:',error);}
+  if(!user?.uid)return null;
+  const ref=API.ref(API.db,'accountMarketProfiles/'+user.uid),snap=await API.get(ref),old=snap.val()||{};
+  let name=String(old.nicknameKey||old.displayName||'').trim().toLowerCase();
+  if(!MARKET_NICK_RE.test(name)||(isReservedMarketplaceNick(name)&&!(name==='admin'&&ADMIN())))name='';
+  if(name){try{name=await claimMarketplaceNickname(user.uid,name);}catch(_){name='';}}
+  if(!name){
+    const preferred=ADMIN()?'admin':'player_'+String(user.uid).slice(-8).toLowerCase();
+    name=await claimMarketplaceNickname(user.uid,preferred);
+  }
+  const photoURL=String(old.photoURL||user.photoURL||'');
+  const profile={uid:user.uid,displayName:name,nicknameKey:name,photoURL,createdAt:Number(old.createdAt||Date.now()),updatedAt:Date.now()};
+  if(!snap.exists()||old.displayName!==name||old.nicknameKey!==name||old.photoURL!==photoURL)await API.set(ref,profile);
+  const oldKey=String(old.nicknameKey||old.displayName||'').toLowerCase();
+  if(oldKey&&oldKey!==name)await releaseMarketplaceNickname(user.uid,oldKey);
+  return profile;
 }
 function profileStars(reviews){
   const rows=Object.values(reviews||{}).filter(x=>x&&Number(x.rating)>=1&&Number(x.rating)<=5);
