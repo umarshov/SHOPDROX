@@ -465,7 +465,7 @@
               }
             }
           },
-          ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') || (auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $sellerUid && data.exists() && !newData.exists())"
+          ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') || (auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $sellerUid && !newData.exists())"
         }
       }
     },
@@ -716,7 +716,7 @@
       }
     },
     "accountMarketNicknames": {
-      ".read": true,
+      ".read": "auth !== null",
       "$nickname": {
         ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && $nickname.matches(/^[a-z][a-z0-9_]{2,19}$/) && (($nickname === 'admin' && auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && ((!data.exists() && newData.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))) || (!$nickname.matches(/^(admin|administrator|moderator|mod|shopdrox|support|staff|official).*/) && ((!data.exists() && newData.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid))))",
         ".validate": "newData.isString() && newData.val() === auth.uid"
