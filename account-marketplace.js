@@ -361,13 +361,20 @@ async function handleProfileSubmit(event){
     event.preventDefault();if(!marketUser()||currentUser.uid!==selectedSellerUid)return;
     const status=$('sdx-market-profile-status');status.textContent='Сохраняем…';
     try{
-      const name=String($('sdx-market-profile-name').value||'').trim().slice(0,48);
-      if(name.length<2)throw new Error('Никнейм должен содержать не менее 2 символов.');
+      const name=String($('sdx-market-profile-name').value||'').trim().toLowerCase();
+      if(!MARKET_NICK_RE.test(name))throw new Error('Используйте 3–20 английских букв, цифр или _. Ник должен начинаться с буквы.');
+      if(isReservedMarketplaceNick(name)&&!(name==='admin'&&ADMIN()))throw new Error('Этот ник зарезервирован. Выберите другой.');
       let photoURL=profileRecord?.photoURL||currentUser.photoURL||'';
       const file=$('sdx-market-profile-photo').files?.[0];
       if(file){if(!API.uploadMarketplaceAvatar)throw new Error('Загрузка фото пока недоступна.');photoURL=await API.uploadMarketplaceAvatar(currentUser.uid,file);}
       const old=profileRecord||{};
-      await API.set(API.ref(API.db,'accountMarketProfiles/'+currentUser.uid),{uid:currentUser.uid,displayName:name,photoURL,createdAt:Number(old.createdAt||Date.now()),updatedAt:Date.now()});
+      const oldKey=String(old.nicknameKey||old.displayName||'').toLowerCase();
+      const newKey=await claimMarketplaceNickname(currentUser.uid,name);
+      try{
+        await API.set(API.ref(API.db,'accountMarketProfiles/'+currentUser.uid),{uid:currentUser.uid,displayName:newKey,nicknameKey:newKey,photoURL,createdAt:Number(old.createdAt||Date.now()),updatedAt:Date.now()});
+      }catch(error){if(oldKey!==newKey)await releaseMarketplaceNickname(currentUser.uid,newKey);throw error;}
+      if(oldKey&&oldKey!==newKey)await releaseMarketplaceNickname(currentUser.uid,oldKey);
+      profileRecord={...(profileRecord||{}),uid:currentUser.uid,displayName:newKey,nicknameKey:newKey,photoURL};
       status.textContent='Профиль сохранён.';
     }catch(error){status.textContent='Ошибка: '+String(error.message||error);}
     return;
