@@ -290,8 +290,9 @@ function renderListings(){
 }
 function renderSide(){
   const inboxCount=Object.values(inboxData||{}).reduce((n,byListing)=>n+Object.values(byListing||{}).reduce((m,byBuyer)=>m+Object.keys(byBuyer||{}).length,0),0);
+  const buyerCount=Object.keys(buyerInboxData||{}).length;
   const badge=$('sdx-market-inbox-count');
-  if(badge)badge.textContent=String(inboxCount);
+  if(badge)badge.textContent=String(Math.max(inboxCount,buyerCount));
 }
 const MARKET_NICK_RE=/^[a-z][a-z0-9_]{2,19}$/;
 const RESERVED_NICK_RE=/^(admin|administrator|moderator|mod|shopdrox|support|staff|official)/;
@@ -316,7 +317,8 @@ async function ensureMarketplaceProfile(user){
   if(!MARKET_NICK_RE.test(name)||(isReservedMarketplaceNick(name)&&!(name==='admin'&&ADMIN())))name='';
   if(name){try{name=await claimMarketplaceNickname(user.uid,name);}catch(_){name='';}}
   if(!name){
-    const preferred=ADMIN()?'admin':'player_'+String(user.uid).slice(-8).toLowerCase();
+    const suffix=String(user.uid).toLowerCase().replace(/[^a-z0-9]/g,'').slice(-13)||'member';
+    const preferred=ADMIN()?'admin':'player_'+suffix;
     name=await claimMarketplaceNickname(user.uid,preferred);
   }
   const photoURL=String(old.photoURL||user.photoURL||'');
@@ -673,6 +675,7 @@ function loadInbox(){
   if(!marketUser())return;
   const path=ADMIN()?'accountMarketChats':'accountMarketChats/'+currentUser.uid;
   stopInbox=API.onValue(API.ref(API.db,path),snap=>{inboxData=snap.val()||{};renderSide();},error=>console.warn('Marketplace inbox unavailable:',error));
+  if(!ADMIN())stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};pruneDeletedBuyerThreads();renderSide();},error=>console.warn('Marketplace buyer inbox unavailable:',error));
 }
 function loadReports(){
   if(!ADMIN())return;
