@@ -346,7 +346,7 @@ function renderProfile(){
   const listings=flattenListings().filter(x=>x.sellerUid===uid&&x.status==='approved');
   body.innerHTML='<div class="sdx-market-profile-head">'+(photo?'<img src="'+esc(photo)+'" alt="Аватар продавца">':'<span class="sdx-market-avatar-fallback">👤</span>')+'<div><h2>'+esc(name)+'</h2><div class="sdx-market-stars '+rating.cls+'">'+rating.stars+'</div><small>'+rating.avg.toFixed(1)+' / 5 · '+rating.count+' отзывов · '+listings.length+' объявлений</small></div></div>'+
 
-  (own?'<form id="sdx-market-profile-edit" class="sdx-market-profile-section"><h3>Настройки профиля</h3><label class="sdx-market-field">Никнейм<input id="sdx-market-profile-name" maxlength="48" value="'+esc(name)+'" required></label><label class="sdx-market-field">Фото профиля<input id="sdx-market-profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Можно оставить фото Google, Facebook или Telegram либо загрузить своё.</small><button class="sdx-market-primary" type="submit">Сохранить профиль</button><div id="sdx-market-profile-status"></div></form>':'')+
+  (own?'<form id="sdx-market-profile-edit" class="sdx-market-profile-section"><h3>Настройки профиля</h3><label class="sdx-market-field">Никнейм (3–20 английских символов)<input id="sdx-market-profile-name" maxlength="20" pattern="[A-Za-z][A-Za-z0-9_]{2,19}" value="'+esc(name)+'" required></label><label class="sdx-market-field">Фото профиля<input id="sdx-market-profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Можно оставить фото Google, Facebook или Telegram либо загрузить своё.</small><button class="sdx-market-primary" type="submit">Сохранить профиль</button><div id="sdx-market-profile-status"></div></form>':'')+
   '<div class="sdx-market-profile-section"><h3>Объявления продавца</h3>'+(listings.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.gameName)+' · '+esc(x.title)+'</b><small>'+Number(x.price).toLocaleString('ru-RU')+' TJS</small><button class="sdx-market-secondary" data-market-open="'+esc(x.id)+'">Посмотреть</button></div>').join('')||'<small>Активных объявлений нет.</small>')+'</div>'+
   '<div class="sdx-market-profile-section"><h3>Отзывы участников</h3>'+(reviews.map(x=>'<div class="sdx-market-profile-entry"><b>'+esc(x.reviewerName||'Участник')+' · <span class="'+(Number(x.rating)<2.5?'sdx-market-rating-red':Number(x.rating)<4?'sdx-market-rating-yellow':'sdx-market-rating-green')+'">'+('★'.repeat(Number(x.rating))+'☆'.repeat(5-Number(x.rating)))+'</span></b><div>'+esc(x.text)+'</div><small>'+new Date(Number(x.createdAt||0)).toLocaleDateString('ru-RU')+'</small></div>').join('')||'<small>Отзывов пока нет.</small>')+'</div>'+
   (marketUser()&&!own?'<form id="sdx-market-review-form" class="sdx-market-profile-section"><h3>Оставить отзыв</h3><label class="sdx-market-field">Оценка<select id="sdx-market-review-rating"><option value="5">5 — Отлично</option><option value="4">4 — Хорошо</option><option value="3">3 — Нормально</option><option value="2">2 — Плохо</option><option value="1">1 — Очень плохо</option></select></label><textarea id="sdx-market-review-text" maxlength="500" rows="3" placeholder="Опишите свой опыт общения с продавцом" required></textarea><button class="sdx-market-primary">Отправить отзыв</button><small>Один отзыв на профиль от одного участника. Отзыв не считается подтверждением покупки.</small></form>':'')+
@@ -495,7 +495,7 @@ function openChat(item,buyerUidOverride=''){
   if(!ADMIN()&&buyerUid===item.sellerUid){alert('Нельзя открыть чат с самим собой.');return;}
   activeThread={sellerUid:item.sellerUid,listingId:item.id,buyerUid,item};
   $('sdx-market-chat-title').textContent='Чат: '+item.gameName+' · '+item.title;
-  $('sdx-market-chat-sub').textContent='Продавец: '+item.sellerName+' · Объявление '+item.id;
+  $('sdx-market-chat-sub').textContent='Продавец: '+(marketProfiles[item.sellerUid]?.displayName||item.sellerName||'Продавец')+' · Объявление '+item.id;
   $('sdx-market-chat').hidden=false;
   if(stopChat){stopChat();stopChat=null;}
   const path='accountMarketChats/'+item.sellerUid+'/'+item.id+'/'+buyerUid;
@@ -523,10 +523,10 @@ async function sendMarketMessage(event){
   const input=$('sdx-market-chat-text'),text=String(input.value||'').trim();
   if(!text||text.length>1000)return;
   const id='msg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
-  const profile=await ensureMarketplaceProfile(currentUser);
-  const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
-  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:profile.displayName,senderPhotoURL:profile.photoURL||'',senderRole:role,text,createdAt:Date.now()};
   try{
+    const profile=await ensureMarketplaceProfile(currentUser);
+    const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
+    const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:profile.displayName,senderPhotoURL:profile.photoURL||'',senderRole:role,text,createdAt:Date.now()};
     await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
     const threadKey=activeThread.sellerUid+'_'+activeThread.listingId;
     await API.set(API.ref(API.db,'accountMarketBuyerThreads/'+activeThread.buyerUid+'/'+threadKey),{
@@ -605,10 +605,10 @@ async function sendInboxMessage(event){
   const input=$('sdx-market-inbox-text'),messageText=String(input?.value||'').trim();
   if(!messageText||messageText.length>1000)return;
   const id='msg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
-  const profile=await ensureMarketplaceProfile(currentUser);
-  const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
-  const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:profile.displayName,senderPhotoURL:profile.photoURL||'',senderRole:role,text:messageText,createdAt:Date.now()};
   try{
+    const profile=await ensureMarketplaceProfile(currentUser);
+    const role=ADMIN()?'admin':currentUser.uid===activeThread.sellerUid?'seller':'buyer';
+    const message={id,ownerUid:currentUser.uid,senderUid:currentUser.uid,senderName:profile.displayName,senderPhotoURL:profile.photoURL||'',senderRole:role,text:messageText,createdAt:Date.now()};
     await API.set(API.ref(API.db,'accountMarketChats/'+activeThread.sellerUid+'/'+activeThread.listingId+'/'+activeThread.buyerUid+'/'+id),message);
     await API.set(API.ref(API.db,'accountMarketBuyerThreads/'+activeThread.buyerUid+'/'+activeThread.sellerUid+'_'+activeThread.listingId),{
       ownerUid:activeThread.buyerUid,sellerUid:activeThread.sellerUid,listingId:activeThread.listingId,buyerUid:activeThread.buyerUid,updatedAt:Date.now(),lastText:messageText.slice(0,120)
