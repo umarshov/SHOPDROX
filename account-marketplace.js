@@ -23,6 +23,7 @@ let sellerInboxData = {};
 let buyerInboxData = {};
 let photoFiles = [];
 let allListings = [];
+let publicListingsLoaded = false;
 let selectedSellerUid = null;
 let profileRecord = null;
 let profileReviews = {};
@@ -534,6 +535,14 @@ async function sendMarketMessage(event){
     input.value='';
   }catch(error){console.error('Marketplace chat send failed:',error);alert('Не удалось отправить сообщение. Проверьте правила Firebase.');}
 }
+async function pruneDeletedBuyerThreads(){
+  if(!marketUser()||!publicListingsLoaded)return;
+  for(const [key,meta] of Object.entries(buyerInboxData||{})){
+    if(meta?.sellerUid&&meta?.listingId&&!listingsBySeller?.[meta.sellerUid]?.[meta.listingId]){
+      API.remove(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid+'/'+key)).catch(error=>console.warn('Stale buyer chat cleanup failed:',error));
+    }
+  }
+}
 function openInbox(){
   if(!marketUser()){alert('Для чатов войдите через Google, Telegram или Facebook.');$('google-modal')?.classList.add('open');return;}
   if(stopInbox){stopInbox();stopInbox=null;}
@@ -568,7 +577,7 @@ function openInbox(){
     if(activeThread)openInboxThread(activeThread.sellerUid+'|'+activeThread.listingId+'|'+activeThread.buyerUid);
   };
   stopInbox=API.onValue(API.ref(API.db,'accountMarketChats/'+currentUser.uid),snap=>{sellerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Seller inbox read failed:',error));
-  stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Buyer inbox read failed:',error));
+  stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};pruneDeletedBuyerThreads();renderInboxRows();},error=>console.warn('Buyer inbox read failed:',error));
 }
 function openInboxThread(key){
   const [sellerUid,listingId,buyerUid]=String(key||'').split('|');
@@ -717,12 +726,14 @@ function start(){
       },error=>console.warn('Private marketplace submissions unavailable:',error));
     }
     if(ADMIN()){loadReports();} else if(stopReports){stopReports();stopReports=null;}
-    if(marketUser())ensureMarketplaceProfile(user);
+    if(marketUser())ensureMarketplaceProfile(user).catch(error=>console.warn('Marketplace profile setup failed:',error));
     render();
   });
   API.onValue(API.ref(API.db,'accountMarketProfiles'),snap=>{marketProfiles=snap.val()||{};render();},error=>console.warn('Marketplace public profiles unavailable:',error));
   API.onValue(API.ref(API.db,'publicCommunity/accountListings'),snap=>{
     listingsBySeller=snap.val()||{};
+    publicListingsLoaded=true;
+    pruneDeletedBuyerThreads();
     render();
   },error=>console.error('Marketplace listings listener failed:',error));
   const catalogRef=API.ref(API.db,'publicCommunity/catalog');
