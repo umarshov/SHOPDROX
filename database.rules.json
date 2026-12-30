@@ -173,7 +173,7 @@
       "accountListings": {
         "$sellerUid": {
           "$listingId": {
-            ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')) || (auth.uid === $sellerUid && data.exists() && !newData.exists()))",
+            ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') || (auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $sellerUid && ((!data.exists() && newData.exists() && newData.child('sellerUid').val() === $sellerUid && newData.child('status').val() === 'pending_review') || (data.exists() && !newData.exists())))",
             ".validate": "newData.hasChildren(['id','sellerUid','sellerName','gameId','gameName','title','level','price','currency','shortDesc','description','photos','status','createdAt']) && newData.child('id').val() === $listingId && newData.child('sellerUid').val() === $sellerUid",
             "id": {
               ".validate": "newData.isString() && newData.val() === $listingId"
@@ -227,7 +227,7 @@
               }
             },
             "status": {
-              ".validate": "newData.isString() && (newData.val() === 'approved' || newData.val() === 'paused' || newData.val() === 'sold')"
+              ".validate": "newData.isString() && (newData.val() === 'pending_review' || newData.val() === 'approved' || newData.val() === 'paused' || newData.val() === 'sold' || newData.val() === 'rejected')"
             },
             "createdAt": {
               ".validate": "newData.isNumber() && newData.val() > 0"
@@ -435,7 +435,7 @@
             ".read": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (auth.uid === $sellerUid || auth.uid === $buyerUid || auth !== null && (auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com')))",
             "$messageId": {
               ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && (((auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))) || ((auth.uid === $sellerUid || auth.uid === $buyerUid) && !data.exists() && newData.exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).exists() && root.child('publicCommunity/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && newData.child('ownerUid').val() === auth.uid && newData.child('senderUid').val() === auth.uid))",
-              ".validate": "newData.hasChildren(['id','ownerUid','senderUid','senderName','senderRole','text','createdAt']) && newData.child('id').val() === $messageId",
+              ".validate": "newData.hasChildren(['id','ownerUid','senderUid','senderName','senderPhotoURL','senderRole','text','createdAt']) && newData.child('id').val() === $messageId",
               "id": {
                 ".validate": "newData.isString() && newData.val() === $messageId"
               },
@@ -446,7 +446,7 @@
                 ".validate": "newData.isString() && newData.val() === auth.uid"
               },
               "senderName": {
-                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 48"
+                ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20 && newData.val() === root.child('accountMarketProfiles').child(auth.uid).child('displayName').val()"
               },
               "senderRole": {
                 ".validate": "newData.isString() && newData.val() === (((auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com'))) ? 'admin' : (auth.uid === $sellerUid ? 'seller' : 'buyer'))"
@@ -459,9 +459,13 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "senderPhotoURL": {
+                ".validate": "newData.isString() && newData.val().length <= 240000 && newData.val() === root.child('accountMarketProfiles').child(auth.uid).child('photoURL').val()"
               }
             }
-          }
+          },
+          ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') || (auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $sellerUid && data.exists() && !newData.exists())"
         }
       }
     },
@@ -494,7 +498,7 @@
       "$buyerUid": {
         ".read": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $buyerUid",
         "$threadKey": {
-          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $buyerUid && newData.child('ownerUid').val() === $buyerUid && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).child('status').val() === 'approved'",
+          ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && ((auth.uid === $buyerUid && newData.exists() && newData.child('ownerUid').val() === $buyerUid && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).child('status').val() === 'approved') || (auth.uid === newData.child('sellerUid').val() && newData.exists() && newData.child('ownerUid').val() === $buyerUid && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).exists() && root.child('publicCommunity/accountListings').child(newData.child('sellerUid').val()).child(newData.child('listingId').val()).child('status').val() === 'approved') || (auth.uid === $buyerUid && data.exists() && !newData.exists() && !root.child('publicCommunity/accountListings').child(data.child('sellerUid').val()).child(data.child('listingId').val()).exists()))",
           ".validate": "newData.hasChildren(['ownerUid','sellerUid','listingId','buyerUid','updatedAt','lastText']) && newData.child('buyerUid').val() === $buyerUid",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() === $buyerUid"
@@ -603,12 +607,12 @@
       ".read": true,
       "$uid": {
         ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['uid','displayName','photoURL','createdAt','updatedAt']) && newData.child('uid').val() === $uid",
+        ".validate": "newData.hasChildren(['uid','displayName','nicknameKey','photoURL','createdAt','updatedAt']) && newData.child('uid').val() === $uid && newData.child('displayName').val() === newData.child('nicknameKey').val() && root.child('accountMarketNicknames').child(newData.child('nicknameKey').val()).val() === $uid",
         "uid": {
           ".validate": "newData.isString() && newData.val() === $uid"
         },
         "displayName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 48"
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z0-9_]{2,19}$/) && newData.val() === newData.parent().child('nicknameKey').val()"
         },
         "photoURL": {
           ".validate": "newData.isString() && newData.val().length <= 240000"
@@ -621,6 +625,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "nicknameKey": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z0-9_]{2,19}$/)"
         }
       }
     },
@@ -706,6 +713,13 @@
             ".validate": false
           }
         }
+      }
+    },
+    "accountMarketNicknames": {
+      ".read": true,
+      "$nickname": {
+        ".write": "auth !== null && (auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'facebook.com' || auth.token.firebase.sign_in_provider === 'custom') && $nickname.matches(/^[a-z][a-z0-9_]{2,19}$/) && ((($nickname === 'admin' || $nickname === 'administrator' || $nickname === 'moderator' || $nickname === 'mod' || $nickname === 'shopdrox' || $nickname === 'support' || $nickname === 'staff' || $nickname === 'official') && auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.token.email === 'akhmedhalimov649@gmail.com' || auth.token.email === 'davaeeee001@gmail.com' || auth.token.email === 'muzaffarmuhammadiqbol@gmail.com') && ((!data.exists() && newData.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))) || (!($nickname === 'admin' || $nickname === 'administrator' || $nickname === 'moderator' || $nickname === 'mod' || $nickname === 'shopdrox' || $nickname === 'support' || $nickname === 'staff' || $nickname === 'official') && ((!data.exists() && newData.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))))",
+        ".validate": "newData.isString() && newData.val() === auth.uid"
       }
     }
   }
