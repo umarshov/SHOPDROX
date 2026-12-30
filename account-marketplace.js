@@ -280,7 +280,7 @@ function renderListings(){
     const own=marketUser()&&item.sellerUid===currentUser.uid;
     const photo=Array.isArray(item.photos)?item.photos[0]:'';
     const seller=marketProfiles[item.sellerUid]||{};
-    const ready=item.status==='approved';
+    const ready=item.status==='approved'||item.status==='pending_review';
     const moderation=ADMIN()&&item.status==='pending_review'?'<button class="sdx-market-secondary" data-market-status="approved" data-market-seller="'+esc(item.sellerUid)+'" data-market-id="'+esc(item.id)+'">Одобрить</button><button class="sdx-market-secondary" data-market-status="rejected" data-market-seller="'+esc(item.sellerUid)+'" data-market-id="'+esc(item.id)+'">Отклонить</button>':'';
     return '<article class="sdx-market-card"><button class="sdx-market-card-main" data-market-open="'+esc(item.id)+'"><img src="'+esc(photo)+'" alt="Фото аккаунта" loading="lazy"><div class="sdx-market-card-info"><div class="sdx-market-card-game">'+esc(item.gameName)+' · '+esc(item.platform||'Аккаунт')+'</div><b>'+esc(item.title)+'</b><div class="sdx-market-card-meta">Уровень: '+esc(item.level||'—')+(item.rank?' · '+esc(item.rank):'')+(item.mythics?' · '+esc(item.mythics):'')+'</div><div class="sdx-market-card-desc">'+esc(item.shortDesc)+'</div><small>Продавец: '+esc(seller.displayName||item.sellerName||'Участник')+'</small></div><div class="sdx-market-card-price"><b>'+Number(item.price).toLocaleString('ru-RU')+' TJS</b><small>'+esc(statusLabel(item.status))+'</small></div></button><div class="sdx-market-card-foot"><span>'+[item.category,item.itemCategory].filter(Boolean).map(esc).join(' · ')+'</span><div class="sdx-market-card-actions"><button class="sdx-market-secondary" data-market-chat="'+esc(item.id)+'" '+(ready?'':'disabled')+'>Чат</button><button class="sdx-market-primary" data-market-buy="'+esc(item.id)+'" '+(ready?'':'disabled')+'>Купить</button><button class="sdx-market-secondary" data-market-open="'+esc(item.id)+'">Свойства</button>'+moderation+'</div></div></article>';
   }).join('');
@@ -296,7 +296,7 @@ function isReservedMarketplaceNick(name){return RESERVED_NICK_RE.test(String(nam
 async function claimMarketplaceNickname(uid,name){
   const key=String(name||'').trim().toLowerCase();
   if(!MARKET_NICK_RE.test(key))throw new Error('Ник должен содержать 3–20 английских символов, цифр или _. Начните с буквы.');
-  if(isReservedMarketplaceNick(key)&&!(key==='admin'&&ADMIN()))throw new Error('Этот ник зарезервирован для администрации. Выберите другой.');
+  if(isReservedMarketplaceNick(key)&&!(key==='admin'&&ADMIN()))throw new Error('Этот ник уже занят или зарезервирован. Выберите другой.');
   const result=await API.runTransaction(API.ref(API.db,'accountMarketNicknames/'+key),current=>current===null||current===uid?uid:undefined);
   if(!result.committed)throw new Error('Этот ник уже занят. Выберите другой.');
   return key;
@@ -370,7 +370,7 @@ async function handleProfileSubmit(event){
     try{
       const name=String($('sdx-market-profile-name').value||'').trim().toLowerCase();
       if(!MARKET_NICK_RE.test(name))throw new Error('Используйте 3–20 английских букв, цифр или _. Ник должен начинаться с буквы.');
-      if(isReservedMarketplaceNick(name)&&!(name==='admin'&&ADMIN()))throw new Error('Этот ник зарезервирован. Выберите другой.');
+      if(isReservedMarketplaceNick(name)&&!(name==='admin'&&ADMIN()))throw new Error('Этот ник уже занят или зарезервирован. Выберите другой.');
       let photoURL=profileRecord?.photoURL||currentUser.photoURL||'';
       const file=$('sdx-market-profile-photo').files?.[0];
       if(file){if(!API.uploadMarketplaceAvatar)throw new Error('Загрузка фото пока недоступна.');photoURL=await API.uploadMarketplaceAvatar(currentUser.uid,file);}
@@ -481,7 +481,7 @@ function openDetail(item){
     ['Редкие предметы / скины',item.mythics],['Пропуск / подписка',item.pass]
   ].filter(row=>row[1]);
   const seller=marketProfiles[item.sellerUid]||{};
-  const ready=item.status==='approved';
+  const ready=item.status==='approved'||item.status==='pending_review';
   body.innerHTML='<div class="sdx-market-detail-grid"><div><div class="sdx-market-detail-photos">'+(photos||'<div class="sdx-market-empty">Фотографии не добавлены</div>')+'</div></div><div><span class="sdx-market-pill">СВОЙСТВА АККАУНТА · '+esc(item.gameName||'Игра')+' · '+esc(statusLabel(item.status))+'</span><h2>'+esc(item.title)+'</h2><div class="sdx-market-detail-price">'+esc(Number(item.price||0).toLocaleString('ru-RU'))+' '+esc(item.currency||'TJS')+'</div><div class="sdx-market-specs">'+specs.map(row=>'<div><span>'+esc(row[0])+'</span><b>'+esc(row[1])+'</b></div>').join('')+'</div><p class="sdx-market-detail-description">'+esc(item.description||item.shortDesc||'Описание не добавлено')+'</p><p class="sdx-market-pill">Продавец: '+esc(seller.displayName||item.sellerName||'Участник')+'</p><button class="sdx-market-secondary" data-market-profile="'+esc(item.sellerUid)+'">Открыть профиль продавца</button><div class="sdx-market-detail-actions">'+(own?'<span class="sdx-market-pill">Это ваше объявление</span>':ready?'<button class="sdx-market-secondary" data-market-chat="'+esc(item.id)+'">Чат</button><button class="sdx-market-primary" data-market-buy="'+esc(item.id)+'">Купить</button>':'<span class="sdx-market-pill">Чат и покупка откроются после проверки объявления.</span>')+(own||ADMIN()?'<button class="sdx-market-secondary" data-market-delete="'+esc(item.id)+'">Удалить объявление</button>':'')+'<button class="sdx-market-secondary" data-market-report="'+esc(item.id)+'">Пожаловаться</button></div></div></div>';
   $('sdx-market-detail').hidden=false;
 }
@@ -509,7 +509,7 @@ function openChat(item,buyerUidOverride=''){
 }
 function marketplaceMessageMarkup(m){
   const profile=marketProfiles[m.senderUid]||{};
-  const name=m.senderName||profile.displayName||'Участник';
+  const name=profile.displayName||m.senderName||'Участник';
   const photo=m.senderPhotoURL||profile.photoURL||'';
   const avatar=photo?'<img class="sdx-market-message-avatar" src="'+esc(photo)+'" alt="">':'<span class="sdx-market-message-avatar-fallback">👤</span>';
   return '<div class="sdx-market-message '+(m.senderUid===currentUser?.uid?'mine':'')+'"><div class="sdx-market-message-author">'+avatar+'<b>'+esc(name)+'</b>'+(m.senderRole==='admin'?'<small class="sdx-market-admin-tag">ADMIN</small>':'')+'</div><p>'+esc(m.text)+'</p><small>'+new Date(Number(m.createdAt||0)).toLocaleString('ru-RU')+'</small></div>';
