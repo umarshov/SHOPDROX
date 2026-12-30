@@ -669,7 +669,7 @@ async function sendReport(){
 function loadInbox(){
   if(stopInbox){stopInbox();stopInbox=null;}
   if(stopBuyerInbox){stopBuyerInbox();stopBuyerInbox=null;}
-  inboxData={};
+  inboxData={};sellerInboxData={};buyerInboxData={};
   if(!marketUser())return;
   const path=ADMIN()?'accountMarketChats':'accountMarketChats/'+currentUser.uid;
   stopInbox=API.onValue(API.ref(API.db,path),snap=>{inboxData=snap.val()||{};renderSide();},error=>console.warn('Marketplace inbox unavailable:',error));
