@@ -15,6 +15,8 @@ let selectedGame = 'ALL';
 let selectedStatus = 'all';
 let selectedListing = null;
 let activeThread = null;
+let currentMarketView = 'list';
+let activeInboxRender = null;
 let stopChat = null;
 let stopInbox = null;
 let stopBuyerInbox = null;
@@ -242,12 +244,13 @@ async function refreshListings() {
   }catch(error){console.error('Marketplace listings read failed:',error);}
 }
 function render() {
-  const tabs=$('sdx-market-tabs');
   const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent='👤 Личный кабинет';
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
   if(form)form.hidden=!marketUser();
   if(note)note.hidden=marketUser();
-  renderGameTabs();renderListings();renderSide();
+  renderGameTabs();
+  if(currentMarketView==='inbox'&&activeInboxRender)activeInboxRender();else renderListings();
+  renderSide();
 }
 function renderGameTabs(){
   const box=$('sdx-market-games');if(!box)return;
@@ -419,9 +422,9 @@ function handleClick(event){
   const openCompose=event.target.closest('[data-market-open-compose]');
   if(openCompose){$('sdx-market-compose-modal').hidden=false;return;}
   const game=event.target.closest('[data-market-game]');
-  if(game){selectedGame=game.dataset.marketGame;renderGameTabs();renderListings();return;}
+  if(game){selectedGame=game.dataset.marketGame;currentMarketView='list';activeInboxRender=null;renderGameTabs();renderListings();return;}
   const tab=event.target.closest('[data-market-tab]');
-  if(tab){const key=tab.dataset.marketTab;selectedStatus=key==='mine'?'mine':'all';if(key==='inbox'){openInbox();return;}renderListings();return;}
+  if(tab){const key=tab.dataset.marketTab;selectedStatus=key==='mine'?'mine':'all';if(key==='inbox'){currentMarketView='inbox';openInbox();return;}currentMarketView=key==='mine'?'mine':'list';activeInboxRender=null;renderListings();return;}
   const thread=event.target.closest('[data-market-open-thread]');
   if(thread){openInboxThread(thread.dataset.marketOpenThread);return;}
   const open=event.target.closest('[data-market-open]');
@@ -443,7 +446,7 @@ function handleClick(event){
       $('google-modal')?.classList.add('open');
       return;
     }
-    selectedStatus='mine';
+    selectedStatus='mine';currentMarketView='mine';activeInboxRender=null;
     document.querySelectorAll('#sdx-market-tabs [data-market-tab]').forEach(button=>button.classList.toggle('active',button.dataset.marketTab==='mine'));
     renderListings();
     openProfile(currentUser.uid);
@@ -547,6 +550,7 @@ async function pruneDeletedBuyerThreads(){
   }
 }
 function openInbox(){
+  currentMarketView='inbox';
   if(!marketUser()){alert('Для чатов войдите через Google, Telegram или Facebook.');$('google-modal')?.classList.add('open');return;}
   if(stopInbox){stopInbox();stopInbox=null;}
   if(stopBuyerInbox){stopBuyerInbox();stopBuyerInbox=null;}
@@ -579,6 +583,7 @@ function openInbox(){
     $('sdx-market-inbox-count').textContent=String(conversations.length);
     if(activeThread)openInboxThread(activeThread.sellerUid+'|'+activeThread.listingId+'|'+activeThread.buyerUid);
   };
+  activeInboxRender=renderInboxRows;
   stopInbox=API.onValue(API.ref(API.db,'accountMarketChats/'+currentUser.uid),snap=>{sellerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Seller inbox read failed:',error));
   stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};pruneDeletedBuyerThreads();renderInboxRows();},error=>console.warn('Buyer inbox read failed:',error));
 }
@@ -718,6 +723,8 @@ function start(){
   addStyles();mount();
   API.onAuthStateChanged(API.auth,user=>{
     currentUser=user||null;
+    currentMarketView='list';activeInboxRender=null;activeThread=null;
+    if(stopChat){stopChat();stopChat=null;}
     loadInbox();
     if(stopSubmissions){stopSubmissions();stopSubmissions=null;}
     submissionsBySeller={};
