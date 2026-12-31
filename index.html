@@ -9382,6 +9382,39 @@ function switchWalletMode(mode) {
     }
   </style>
 
+
+<style id="sdx-marketplace-polish-v1">
+/* ShopDrox account marketplace — refined purple glass UI */
+.sdx-accounts-market{position:relative;isolation:isolate;padding:clamp(14px,2vw,24px)!important;border:1px solid rgba(168,85,247,.24)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(18,13,34,.96),rgba(8,10,20,.97))!important;box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035)!important}
+.sdx-accounts-market>.section-top{align-items:center;gap:14px;padding-bottom:15px;border-bottom:1px solid rgba(192,132,252,.13)}
+.sdx-accounts-market .section-heading{font-size:clamp(1.25rem,2.2vw,1.75rem)!important;font-weight:900;letter-spacing:-.035em;color:#faf5ff!important}
+.sdx-accounts-market .section-top [style*="font-size:.78rem"]{color:#b9a8d4!important;line-height:1.5}
+.sdx-accounts-market .market-card{position:relative;border:1px solid rgba(167,139,250,.2)!important;border-radius:17px!important;background:linear-gradient(150deg,rgba(30,23,49,.94),rgba(12,15,29,.98))!important;box-shadow:0 8px 24px rgba(0,0,0,.2)!important;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.sdx-accounts-market .market-card:hover{transform:translateY(-3px);border-color:rgba(192,132,252,.55)!important;box-shadow:0 14px 32px rgba(76,29,149,.2)!important}
+.sdx-accounts-market .account-card,.sdx-accounts-market .acc-detail-card{border-radius:18px}
+.sdx-accounts-market .tab-btn{border-radius:999px!important;padding:8px 14px!important;font-weight:750!important;background:rgba(255,255,255,.035)!important}
+.sdx-accounts-market .tab-btn.active{background:linear-gradient(135deg,#9333ea,#6d28d9)!important;border-color:#c084fc!important;box-shadow:0 5px 18px rgba(126,34,206,.28)!important}
+.sdx-accounts-market input,.sdx-accounts-market select,.sdx-accounts-market textarea{border-radius:11px!important;background:rgba(5,8,18,.78)!important;border-color:rgba(167,139,250,.2)!important}
+.sdx-accounts-market .btn-red,.sdx-accounts-market .btn-green{border-radius:11px!important;font-weight:800!important}
+.sdx-notifications-wrap{position:relative;z-index:1005}
+.sdx-notification-bell{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(192,132,252,.38)!important;border-radius:13px!important;background:linear-gradient(145deg,rgba(88,28,135,.38),rgba(30,18,54,.82))!important;box-shadow:0 5px 18px rgba(88,28,135,.16);transition:transform .18s ease,border-color .18s ease}
+.sdx-notification-bell:hover{transform:translateY(-2px);border-color:#c084fc!important}
+.sdx-notification-count{top:-6px!important;right:-6px!important;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px;border:2px solid #090713;border-radius:99px;background:#ec4899!important;color:white!important;font-size:10px;font-weight:900}
+.sdx-notification-panel{width:min(370px,calc(100vw - 24px))!important;max-height:min(520px,75vh);overflow:auto;border:1px solid rgba(192,132,252,.32)!important;border-radius:17px!important;background:rgba(13,10,25,.98)!important;box-shadow:0 24px 70px rgba(0,0,0,.55)!important;backdrop-filter:blur(18px)}
+.sdx-notification-head{position:sticky;top:0;z-index:2;padding:13px 15px!important;background:rgba(20,13,37,.97);border-bottom:1px solid rgba(192,132,252,.14)}
+.sdx-notification-item{display:flex;gap:11px;align-items:flex-start;margin:7px;padding:11px!important;border:1px solid transparent!important;border-radius:12px!important;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.sdx-notification-item:hover{background:rgba(168,85,247,.12)!important;border-color:rgba(192,132,252,.2)!important}
+.sdx-notification-item.unread{background:rgba(126,34,206,.17)!important;border-color:rgba(192,132,252,.24)!important}
+.sdx-notification-item p{color:#c9bddb!important;line-height:1.4}
+.sdx-notification-item small{color:#9587aa!important}
+#acc-chat-modal .modal-card{border:1px solid rgba(192,132,252,.28)!important;border-radius:20px!important;background:linear-gradient(145deg,#17112a,#090d19)!important;box-shadow:0 24px 80px rgba(0,0,0,.58)!important}
+#acc-chat-messages-feed{padding:12px!important;border:1px solid rgba(167,139,250,.13)!important;border-radius:14px!important;background:rgba(4,7,16,.7)!important;scrollbar-color:#7e22ce transparent}
+#acc-chat-messages-feed .chat-msg-bubble{max-width:min(88%,620px);padding:10px 13px!important;border:1px solid rgba(167,139,250,.16)!important;border-radius:14px 14px 14px 5px!important;background:linear-gradient(145deg,rgba(35,27,55,.98),rgba(17,22,39,.98))!important;line-height:1.5}
+#acc-chat-messages-feed .chat-msg-bubble.mine{margin-left:auto;border-color:rgba(168,85,247,.35)!important;border-radius:14px 14px 5px 14px!important;background:linear-gradient(145deg,rgba(91,33,182,.55),rgba(49,24,91,.82))!important}
+#acc-chat-messages-feed .chat-msg-img{max-width:min(100%,320px);border-radius:10px;margin-top:7px}
+@media(max-width:640px){.sdx-accounts-market{padding:12px!important;border-radius:16px!important}.sdx-accounts-market .market-card:hover{transform:none}.sdx-notification-panel{position:fixed!important;top:72px!important;right:10px!important;left:auto!important;max-height:70vh!important}#acc-chat-messages-feed .chat-msg-bubble{max-width:94%}}
+@media(prefers-reduced-motion:reduce){.sdx-accounts-market .market-card,.sdx-notification-bell{transition:none!important}}
+</style>
 </body></html>`);
       win.document.close();
     }
@@ -9491,6 +9524,15 @@ function switchWalletMode(mode) {
       const ownerUid = (window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser && window.__FIREBASE_AUTH__.currentUser.uid) || '';
       if (ownerUid && message.buyerUid && typeof window.__FIREBASE_ACCOUNT_CHAT_SET__ === 'function') {
         window.__FIREBASE_ACCOUNT_CHAT_SET__(message.buyerUid, id, { id: message.id, ownerUid, accId: String(message.accId), buyerKey: String(message.buyerKey || ''), sender: String(message.sender || 'Покупатель'), isAdmin: Boolean(message.isAdmin), text: String(message.text || ''), photo: String(message.photo || ''), time: String(message.time || ''), createdAt: Date.now() })
+          .then(async () => {
+            const listing = asArray(state.accounts).find(item => String(item && item.id) === String(message.accId));
+            const recipientUid = message.isAdmin ? String(message.buyerUid || '') : String(listing && listing.sellerUid || '');
+            const noticeTitle = message.isAdmin ? 'Ответ продавца по аккаунту' : 'Новое сообщение по вашему объявлению';
+            const noticeBody = (message.text || '').trim() || 'Вам отправили фотографию.';
+            if (recipientUid && typeof createSdxNotification === 'function') {
+              await createSdxNotification(recipientUid, 'account_chat', noticeTitle, noticeBody, String(message.accId) + '|' + String(message.buyerKey || ''));
+            }
+          })
           .catch(error => console.error('Account chat message sync failed:', error));
       }
       if (isAdminSession()) saveState();
@@ -9968,6 +10010,15 @@ function switchWalletMode(mode) {
       const item = sdxUserNotifications.find(n => n && String(n.id) === String(id));
       await setSdxNotificationRead(id);
       if (item && item.type === 'gallery_comment') switchTopSection('COMMUNITY');
+      if (item && item.type === 'account_chat' && item.link) {
+        const parts = String(item.link).split('|');
+        const accountId = parts[0] || '';
+        const buyerKey = parts.slice(1).join('|');
+        switchTopSection('ACCOUNTS');
+        window.setTimeout(() => {
+          if (typeof openAccountChatModal === 'function' && accountId) openAccountChatModal(accountId, buyerKey);
+        }, 120);
+      }
       const panel = document.getElementById('sdx-notification-panel');
       if (panel) panel.hidden = true;
     }
