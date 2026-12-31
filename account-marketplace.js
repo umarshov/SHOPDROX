@@ -165,7 +165,7 @@ function mount() {
     <div class="sdx-market-modal" id="sdx-market-detail" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="detail">×</button><div id="sdx-market-detail-body"></div></div></div>
     <div class="sdx-market-modal" id="sdx-market-chat" hidden><div class="sdx-market-modal-card sdx-market-chat-card"><button class="sdx-market-close" data-market-close="chat">×</button><h3 id="sdx-market-chat-title">Чат по объявлению</h3><p id="sdx-market-chat-sub"></p><div id="sdx-market-chat-messages" class="sdx-market-chat-messages"></div><form id="sdx-market-chat-form"><input id="sdx-market-chat-text" maxlength="1000" placeholder="Напишите продавцу..." required><button class="sdx-market-primary">Отправить</button></form><small class="sdx-market-chat-warning">Не отправляйте пароли, коды входа, банковские данные или личные документы.</small></div></div>
     <div class="sdx-market-modal" id="sdx-market-report" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="report">×</button><h3>Пожаловаться на объявление</h3><textarea id="sdx-market-report-reason" maxlength="240" rows="3" placeholder="Кратко опишите нарушение"></textarea><button class="sdx-market-primary" id="sdx-market-report-send">Отправить жалобу</button><div id="sdx-market-report-status"></div></div></div>
-    <div class="sdx-market-modal" id="sdx-market-profile" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="profile">×</button><div id="sdx-market-profile-body"></div></div></div>
+    <div class="sdx-market-modal" id="sdx-market-profile" hidden><div class="sdx-market-modal-card"><button class="sdx-market-close" data-market-close="profile">×</button><div id="sdx-market-profile-body"></div></div></div>\n    <div class="sdx-market-modal sdx-market-inbox-modal" id="sdx-market-inbox-modal" hidden><div class="sdx-market-modal-card sdx-market-inbox-modal-card"><button class="sdx-market-close" data-market-close="inbox">×</button><div class="sdx-market-inbox-modal-head"><span>SHOPDROX · ЛИЧНЫЕ СООБЩЕНИЯ</span><h2>Все чаты</h2><p>Переписки с покупателями и продавцами в одном месте.</p></div><div id="sdx-market-inbox-modal-body"></div></div></div>
   `;
   const gameSelect=$('sdx-market-game');
   gameSelect.innerHTML=marketplaceGames().map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('');
@@ -244,7 +244,7 @@ async function refreshListings() {
   }catch(error){console.error('Marketplace listings read failed:',error);}
 }
 function render() {
-  const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent='👤 Личный кабинет';
+  const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent=marketUser()?'👤 Профиль':'👤 Личный кабинет';
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
   if(form)form.hidden=!marketUser();
   if(note)note.hidden=marketUser();
@@ -459,7 +459,7 @@ function handleClick(event){
   const status=event.target.closest('[data-market-status]');
   if(status){moderateListing(status.dataset.marketSeller,status.dataset.marketId,status.dataset.marketStatus);return;}
   const close=event.target.closest('[data-market-close]');
-  if(close){closeModal(close.dataset.marketClose);return;}
+  if(close){if(close.dataset.marketClose==='inbox'){$('sdx-market-inbox-modal').hidden=true;return;}closeModal(close.dataset.marketClose);return;}
   const report=event.target.closest('[data-market-report]');
   if(report){selectedListing=findListing(report.dataset.marketReport);selectedSellerUid=selectedListing?.sellerUid||null;$('sdx-market-report').hidden=false;return;}
   const sellerReport=event.target.closest('[data-market-seller-report]');
@@ -685,7 +685,7 @@ function loadReports(){
 }
 function addStyles(){
   const style=document.createElement('style');style.id='sdx-marketplace-styles';
-  style.textContent=`
+  style.textContent=`\n    .sdx-market-inbox-modal{z-index:10020}.sdx-market-inbox-modal-card{width:min(1120px,96vw);max-width:1120px;max-height:90vh;overflow:auto;padding:22px;background:linear-gradient(145deg,#17112a,#0b1020);border:1px solid rgba(167,139,250,.42);box-shadow:0 24px 90px rgba(0,0,0,.65)}.sdx-market-inbox-modal-head{padding:4px 0 18px}.sdx-market-inbox-modal-head>span{font-size:10px;letter-spacing:2px;color:#c4b5fd;font-weight:800}.sdx-market-inbox-modal-head h2{margin:7px 0;font-size:26px}.sdx-market-inbox-modal-head p{margin:0;color:#b9a9d5;font-size:13px}.sdx-market-inbox-modal-body .sdx-market-messages-layout{min-height:430px}.sdx-market-inbox-modal .sdx-market-messages-layout{min-height:430px}.sdx-market-inbox-modal .sdx-market-message-list,.sdx-market-inbox-modal .sdx-market-inbox-thread{background:rgba(10,8,22,.75);border:1px solid rgba(167,139,250,.2);border-radius:14px}.sdx-market-inbox-modal .sdx-market-chat-row{padding:13px;border-bottom:1px solid rgba(167,139,250,.13)}.sdx-market-inbox-modal .sdx-market-inbox-messages{max-height:48vh}@media(max-width:650px){.sdx-market-inbox-modal-card{width:100%;max-height:94vh;padding:15px}.sdx-market-inbox-modal .sdx-market-messages-layout{grid-template-columns:1fr;min-height:0}.sdx-market-inbox-modal .sdx-market-inbox-thread{min-height:300px}.sdx-market-inbox-modal .sdx-market-inbox-messages{max-height:38vh}.sdx-market-top-actions{justify-content:flex-start}.sdx-market-top-actions button{flex:1 1 auto}}\n
     .sdx-market-topbar,.sdx-market-trust,.sdx-market-user,.sdx-market-compose-head,.sdx-market-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .sdx-market-trust{justify-content:flex-start}.sdx-market-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.sdx-market-top-actions button{white-space:nowrap}.sdx-market-trust>span{font-size:28px}.sdx-market-trust small,.sdx-market-compose-head small{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}
     .sdx-market-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:7px}.sdx-market-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px}.sdx-market-avatar-fallback{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#4c1d95;margin-right:7px}.sdx-market-stars{font-size:20px;letter-spacing:2px}.sdx-market-rating-red{color:#f87171}.sdx-market-rating-yellow{color:#fbbf24}.sdx-market-rating-green{color:#4ade80}.sdx-market-profile-head{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.sdx-market-profile-head img{width:72px;height:72px;object-fit:cover;border-radius:50%;border:2px solid #a78bfa}.sdx-market-profile-section{border-top:1px solid rgba(167,139,250,.2);padding-top:12px;margin-top:14px}.sdx-market-profile-entry{padding:9px 0;border-bottom:1px solid rgba(167,139,250,.12);font-size:13px}.sdx-market-profile-entry small{display:block;color:#b9a9d5;margin-top:4px}
