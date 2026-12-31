@@ -11574,5 +11574,113 @@ function switchWalletMode(mode) {
 <style>
   #sdx-adult-gate:not([hidden]) { display:flex !important; }
 </style>
+
+  <style id="shopdrox-unified-sections-design-v1">
+    /* Unified premium visual system for every ShopDrox section */
+    :root{--sdx-violet:#a855f7;--sdx-lilac:#d8b4fe;--sdx-panel:rgba(17,13,31,.94);--sdx-line:rgba(192,132,252,.22);--sdx-muted:#b7a8cb}
+    .sub-view{min-width:0;animation:sdxSectionIn .28s ease both}
+    @keyframes sdxSectionIn{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    .section-box,.global-chat-box,.ref-screen-wrap,.sdx-community-section,.sdx-accounts-market{
+      position:relative;isolation:isolate;min-width:0;overflow:hidden;
+      border:1px solid var(--sdx-line)!important;border-radius:22px!important;
+      background:radial-gradient(ellipse at 4% 0%,rgba(126,34,206,.15),transparent 38%),linear-gradient(145deg,rgba(20,15,36,.97),rgba(8,11,22,.98))!important;
+      box-shadow:0 18px 50px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)!important;
+    }
+    .section-box:before,.global-chat-box:before,.ref-screen-wrap:before,.sdx-community-section:before,.sdx-accounts-market:before{
+      content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(216,180,254,.58),transparent);opacity:.7
+    }
+    .section-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+    .section-heading{font-weight:950!important;letter-spacing:-.035em!important;color:#f5edff!important;text-shadow:0 3px 22px rgba(168,85,247,.18)}
+    .section-top [style*="font-size"]{line-height:1.55}
+    .section-box .section-heading:after{content:"";display:block;width:42px;height:3px;margin-top:8px;border-radius:9px;background:linear-gradient(90deg,#a855f7,#d8b4fe);opacity:.85}
+    .top-nav{gap:8px!important}
+    .nav-pill,.wallet-top-btn,.google-chip,.admin-dashboard-nav button{
+      border:1px solid rgba(192,132,252,.2)!important;border-radius:12px!important;
+      background:linear-gradient(145deg,rgba(34,23,55,.86),rgba(15,15,29,.94))!important;
+      color:#e9ddf8!important;font-weight:800!important;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease!important
+    }
+    .nav-pill:hover,.wallet-top-btn:hover,.google-chip:hover,.admin-dashboard-nav button:hover{
+      transform:translateY(-2px);border-color:rgba(216,180,254,.68)!important;background:linear-gradient(135deg,rgba(126,34,206,.3),rgba(49,26,82,.8))!important;box-shadow:0 8px 22px rgba(88,28,135,.18)!important
+    }
+    .nav-pill.active{border-color:#c084fc!important;background:linear-gradient(135deg,#7e22ce,#4c1d95)!important;color:#fff!important;box-shadow:0 7px 20px rgba(126,34,206,.28)!important}
+    .side-panel,.panel-heading{border-color:var(--sdx-line)!important}
+    .cat-list{gap:7px!important}
+    .cat-item,.category-item,.game-category-item{
+      border:1px solid rgba(192,132,252,.13)!important;border-radius:12px!important;
+      background:rgba(255,255,255,.025)!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important
+    }
+    .cat-item:hover,.category-item:hover,.game-category-item:hover{background:rgba(126,34,206,.15)!important;border-color:rgba(192,132,252,.42)!important;transform:translateX(2px)}
+    .cat-item.active,.category-item.active,.game-category-item.active{background:linear-gradient(100deg,rgba(126,34,206,.34),rgba(88,28,135,.12))!important;border-color:rgba(216,180,254,.62)!important}
+    .tabs-bar,.tab-list,.category-tabs,.acc-game-category-tabs{gap:8px!important;padding:6px!important;border:1px solid rgba(192,132,252,.14)!important;border-radius:15px!important;background:rgba(6,8,18,.52)!important}
+    .tab-btn{border:1px solid rgba(192,132,252,.2)!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;color:#d7c8eb!important;padding:9px 14px!important;font-weight:800!important;transition:all .18s ease!important}
+    .tab-btn:hover{border-color:#c084fc!important;background:rgba(126,34,206,.18)!important;color:#fff!important}
+    .tab-btn.active{border-color:#c084fc!important;background:linear-gradient(135deg,#9333ea,#5b21b6)!important;color:#fff!important;box-shadow:0 5px 18px rgba(126,34,206,.25)!important}
+    .admin-panel-box,.admin-catalog-game,.admin-catalog-item,.wallet-card,.review-card,.tourney-card,.account-card,.market-card,.referral-card,.sdx-community-compose,.sdx-community-profile{
+      border:1px solid rgba(192,132,252,.18)!important;border-radius:17px!important;
+      background:linear-gradient(145deg,rgba(29,22,47,.86),rgba(11,14,27,.94))!important;
+      box-shadow:0 8px 24px rgba(0,0,0,.17)!important
+    }
+    .admin-panel-box{padding:clamp(12px,1.5vw,19px)!important}
+    .admin-dashboard-nav{display:flex;flex-wrap:wrap;gap:9px!important}
+    .admin-dashboard-nav button{padding:10px 14px!important}
+    .admin-dashboard-subtitle,.sdx-community-subtitle{color:var(--sdx-muted)!important;line-height:1.55}
+    .input-dark,input:not([type=checkbox]):not([type=radio]),select,textarea{
+      border:1px solid rgba(192,132,252,.23)!important;border-radius:11px!important;background:rgba(5,7,17,.78)!important;color:#f5edff!important;
+      transition:border-color .18s ease,box-shadow .18s ease!important
+    }
+    .input-dark:focus,input:focus,select:focus,textarea:focus{border-color:#c084fc!important;box-shadow:0 0 0 3px rgba(168,85,247,.13)!important;outline:none!important}
+    .btn-red,.btn-green,.btn-ghost{
+      border-radius:11px!important;font-weight:850!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important
+    }
+    .btn-red:hover,.btn-green:hover,.btn-ghost:hover{transform:translateY(-1px);filter:brightness(1.1)}
+    .btn-red{box-shadow:0 6px 18px rgba(126,34,206,.18)!important}
+    .items-grid,.cards-grid-2,.bottom-feature-grid{gap:14px!important}
+    .market-card,.account-card,.review-card,.tourney-card,.item-box,.admin-catalog-game,.admin-catalog-item{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+    .market-card:hover,.account-card:hover,.review-card:hover,.tourney-card:hover,.item-box:hover{transform:translateY(-3px);border-color:rgba(216,180,254,.5)!important;box-shadow:0 14px 32px rgba(76,29,149,.17)!important}
+    .sdx-community-profile{display:flex;align-items:center;gap:15px;padding:15px!important;flex-wrap:wrap}
+    .sdx-my-avatar{border:2px solid rgba(216,180,254,.65)!important;box-shadow:0 0 22px rgba(168,85,247,.2)}
+    .sdx-community-compose{padding:16px!important}
+    .sdx-community-compose-title,.sdx-community-feed-heading strong{font-weight:900!important;color:#f3e8ff!important}
+    .sdx-post-upload{border:1px dashed rgba(192,132,252,.45)!important;border-radius:13px!important;background:rgba(126,34,206,.09)!important;transition:background .18s ease,border-color .18s ease!important}
+    .sdx-post-upload:hover{background:rgba(126,34,206,.17)!important;border-color:#c084fc!important}
+    .sdx-community-feed{gap:14px!important}
+    .sdx-community-post,.sdx-community-card,.gallery-post-card{border:1px solid rgba(192,132,252,.2)!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(27,21,44,.92),rgba(10,13,25,.96))!important;overflow:hidden}
+    .global-chat-feed,.sdx-community-feed{scrollbar-color:#7e22ce rgba(255,255,255,.04)}
+    .global-chat-line{border:1px solid rgba(192,132,252,.13)!important;border-radius:13px!important;background:rgba(255,255,255,.025)!important;padding:10px 12px!important}
+    .modal-card,.modal-content,.dialog-box,.tourney-detail-card,.acc-detail-page{
+      border:1px solid rgba(192,132,252,.34)!important;border-radius:20px!important;
+      background:radial-gradient(ellipse at top left,rgba(126,34,206,.16),transparent 48%),linear-gradient(145deg,#17112a,#090d19)!important;
+      box-shadow:0 24px 80px rgba(0,0,0,.58)!important
+    }
+    .empty-msg{border:1px dashed rgba(192,132,252,.22)!important;border-radius:14px!important;background:rgba(126,34,206,.045)!important;padding:20px!important;color:#bbaed0!important}
+    .section-box table{border-color:rgba(192,132,252,.16)!important}
+    .section-box th{color:#e9d5ff!important;background:rgba(126,34,206,.13)!important}
+    .section-box td{border-color:rgba(192,132,252,.12)!important}
+    .sdx-accounts-market{background:radial-gradient(ellipse at 8% 0%,rgba(126,34,206,.2),transparent 42%),linear-gradient(145deg,rgba(18,13,34,.98),rgba(8,10,20,.99))!important}
+    #admin-modal .modal-card{background:radial-gradient(ellipse at 0 0,rgba(126,34,206,.2),transparent 45%),linear-gradient(145deg,#17112a,#090d19)!important}
+    #admin-modal .admin-dashboard-nav{padding:10px;border:1px solid rgba(192,132,252,.15);border-radius:15px;background:rgba(5,7,17,.38)}
+    .sdx-support-compose-row{gap:9px!important}
+    ::selection{background:rgba(168,85,247,.35);color:#fff}
+    @media(max-width:760px){
+      .section-box,.global-chat-box,.ref-screen-wrap,.sdx-community-section,.sdx-accounts-market{border-radius:16px!important}
+      .section-top{align-items:flex-start}
+      .tabs-bar,.tab-list,.category-tabs,.acc-game-category-tabs{scrollbar-width:none!important}
+      .tabs-bar::-webkit-scrollbar,.tab-list::-webkit-scrollbar,.category-tabs::-webkit-scrollbar,.acc-game-category-tabs::-webkit-scrollbar{display:none}
+      .sdx-community-profile{align-items:flex-start}
+      .sdx-community-profile-info{flex-basis:calc(100% - 70px)}
+      .admin-dashboard-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .admin-dashboard-nav button{width:100%;min-width:0}
+      .admin-panel-box{padding:12px!important}
+      .section-box .section-heading{font-size:1.18rem!important}
+      .market-card:hover,.account-card:hover,.review-card:hover,.tourney-card:hover,.item-box:hover{transform:none}
+    }
+    @media(max-width:420px){
+      .admin-dashboard-nav{grid-template-columns:1fr}
+      .section-box,.sdx-accounts-market{padding:11px!important}
+      .sdx-community-compose{padding:11px!important}
+      .tab-btn{padding:8px 11px!important;font-size:.72rem!important}
+    }
+    @media(prefers-reduced-motion:reduce){.sub-view,.nav-pill,.tab-btn,.market-card,.account-card,.review-card,.tourney-card{animation:none!important;transition:none!important}}
+  </style>
 </body>
 </html>
