@@ -3562,7 +3562,8 @@
         <div class="sdx-notifications-wrap">
           <button type="button" class="sdx-notification-bell" id="sdx-notification-bell" onclick="toggleSdxNotifications()" aria-label="Уведомления" aria-expanded="false">🔔<span id="sdx-notification-count" class="sdx-notification-count" hidden>0</span></button>
           <section class="sdx-notification-panel" id="sdx-notification-panel" aria-label="Уведомления" hidden>
-            <div class="sdx-notification-head"><strong>Уведомления</strong><button type="button" class="btn-ghost" onclick="markAllSdxNotificationsRead()">Прочитать все</button></div>
+            <div class="sdx-notification-head"><div><strong>Уведомления</strong><small id="sdx-notification-unread-label">Нет новых</small></div><button type="button" class="btn-ghost" onclick="markAllSdxNotificationsRead()">Прочитать все</button></div>
+            <div class="sdx-notification-filters"><button type="button" data-sdx-notification-filter="all" class="active" onclick="setSdxNotificationFilter('all')">Все</button><button type="button" data-sdx-notification-filter="unread" onclick="setSdxNotificationFilter('unread')">Непрочитанные</button></div>
             <div id="sdx-notification-list" class="sdx-notification-list"><div class="sdx-notification-empty">Войдите, чтобы видеть уведомления.</div></div>
           </section>
         </div>
@@ -3579,6 +3580,17 @@
   </header>
 
   <style id="shopdrox-notifications-style">
+    .sdx-notification-head>div{display:flex;flex-direction:column;gap:3px}.sdx-notification-head small{font-size:.68rem;color:#bda9d7}
+    .sdx-notification-filters{display:flex;gap:7px;padding:9px 12px 3px}
+    .sdx-notification-filters button{border:1px solid rgba(192,132,252,.22);border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.035);color:#cfc2e3;font-size:.72rem;font-weight:800;cursor:pointer}
+    .sdx-notification-filters button.active{background:rgba(126,34,206,.35);border-color:#c084fc;color:#fff}
+    .sdx-notification-item{align-items:center!important}
+    .sdx-notification-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:rgba(168,85,247,.15);font-size:1rem}
+    .sdx-notification-copy{min-width:0;flex:1}.sdx-notification-copy strong{line-height:1.25}.sdx-notification-item.is-read{opacity:.72}
+    .sdx-notification-read-toggle{flex:0 0 auto;border:1px solid rgba(192,132,252,.25);border-radius:8px;padding:5px 7px;background:rgba(88,28,135,.22);color:#e9d5ff;font-size:.64rem;font-weight:800;cursor:pointer}
+    .sdx-notification-read-toggle:hover{border-color:#c084fc;background:rgba(126,34,206,.35)}
+    @media(max-width:520px){.sdx-notification-item{align-items:flex-start!important;flex-wrap:wrap}.sdx-notification-read-toggle{margin-left:45px}.sdx-notification-copy{min-width:calc(100% - 48px)}}
+
     .sdx-notifications-wrap{position:relative;display:flex;align-items:center}
     .sdx-notification-bell{position:relative;border:1px solid rgba(192,132,252,.35);background:rgba(88,28,135,.28);color:#f5d0fe;border-radius:12px;padding:8px 11px;font-size:1rem;cursor:pointer}
     .sdx-notification-count{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ef4444;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center;border:2px solid #160d25}
@@ -9976,19 +9988,35 @@ function switchWalletMode(mode) {
       const n = Number(value || 0);
       return n ? new Date(n).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
     }
+    let sdxNotificationFilter = 'all';
     function renderSdxNotifications() {
       const count = document.getElementById('sdx-notification-count');
       const list = document.getElementById('sdx-notification-list');
       const unread = sdxUserNotifications.filter(n => n && n.read !== true).length;
       if (count) { count.textContent = unread > 99 ? '99+' : String(unread); count.hidden = unread === 0; }
+      const unreadLabel = document.getElementById('sdx-notification-unread-label');
+      if (unreadLabel) unreadLabel.textContent = unread ? unread + ' новых' : 'Нет новых';
       if (!list) return;
       if (!hasFirebaseAuthUser()) { list.innerHTML = '<div class="sdx-notification-empty">Войдите через Google или Telegram, чтобы получать уведомления.</div>'; return; }
-      if (!sdxUserNotifications.length) { list.innerHTML = '<div class="sdx-notification-empty">Пока уведомлений нет.</div>'; return; }
-      list.innerHTML = sdxUserNotifications.slice().sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0)).slice(0,60).map(n => `
-        <article class="sdx-notification-item ${n.read === true ? '' : 'unread'}" onclick="openSdxNotification('${escapeHtml(n.id)}')">
-          <div aria-hidden="true">${n.type === 'gallery_like' ? '❤️' : n.type === 'gallery_comment' ? '💬' : '🗨️'}</div>
-          <div><strong>${escapeHtml(n.title || 'ShopDrox')}</strong><p>${escapeHtml(n.body || '')}</p><small>${escapeHtml(sdxNotificationTime(n.createdAt))}</small></div>
-        </article>`).join('');
+      const sorted = sdxUserNotifications.slice().sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0));
+      const visible = sorted.filter(n => sdxNotificationFilter === 'unread' ? n.read !== true : true).slice(0,60);
+      if (!visible.length) { list.innerHTML = '<div class="sdx-notification-empty">' + (sdxNotificationFilter === 'unread' ? 'Новых уведомлений нет.' : 'Пока уведомлений нет.') + '</div>'; return; }
+      list.innerHTML = visible.map(n => {
+        const id = escapeHtml(n.id || '');
+        const icon = n.type === 'gallery_like' ? '❤️' : n.type === 'gallery_comment' ? '💬' : n.type === 'account_chat' ? '✉️' : n.type === 'review' ? '⭐' : '🔔';
+        const isUnread = n.read !== true;
+        return `
+          <article class="sdx-notification-item ${isUnread ? 'unread' : 'is-read'}" onclick="openSdxNotification('${id}')" role="button" tabindex="0" aria-label="${isUnread ? 'Новое уведомление: ' : 'Прочитано: '}${escapeHtml(n.title || 'ShopDrox')}">
+            <div class="sdx-notification-icon" aria-hidden="true">${icon}</div>
+            <div class="sdx-notification-copy"><strong>${escapeHtml(n.title || 'ShopDrox')}</strong><p>${escapeHtml(n.body || '')}</p><small>${escapeHtml(sdxNotificationTime(n.createdAt))} · ${isUnread ? 'Новое' : 'Прочитано'}</small></div>
+            <button type="button" class="sdx-notification-read-toggle" onclick="event.stopPropagation(); setSdxNotificationRead('${id}', ${isUnread ? 'true' : 'false'})" aria-label="${isUnread ? 'Отметить прочитанным' : 'Отметить непрочитанным'}">${isUnread ? '✓ Прочитано' : '↶ Новое'}</button>
+          </article>`;
+      }).join('');
+    }
+    function setSdxNotificationFilter(filter) {
+      sdxNotificationFilter = filter === 'unread' ? 'unread' : 'all';
+      document.querySelectorAll('[data-sdx-notification-filter]').forEach(button => button.classList.toggle('active', button.dataset.sdxNotificationFilter === sdxNotificationFilter));
+      renderSdxNotifications();
     }
     function toggleSdxNotifications() {
       const panel = document.getElementById('sdx-notification-panel');
@@ -9998,13 +10026,18 @@ function switchWalletMode(mode) {
       if (bell) bell.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
       renderSdxNotifications();
     }
-    async function setSdxNotificationRead(id) {
+    async function setSdxNotificationRead(id, read = true) {
       const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       const item = sdxUserNotifications.find(n => n && String(n.id) === String(id));
-      if (!user || !item || item.read === true) return;
-      const updated = { ...item, read: true };
-      try { await window.__FIREBASE_NOTIFICATION_SET__(user.uid, item.id, updated); }
-      catch (error) { console.warn('ShopDrox notification read update failed:', error); }
+      if (!user || !item || typeof window.__FIREBASE_NOTIFICATION_SET__ !== 'function') return;
+      const nextRead = Boolean(read);
+      if (Boolean(item.read) === nextRead) return;
+      const updated = { ...item, read: nextRead };
+      try {
+        await window.__FIREBASE_NOTIFICATION_SET__(user.uid, item.id, updated);
+        item.read = nextRead;
+        renderSdxNotifications();
+      } catch (error) { console.warn('ShopDrox notification read update failed:', error); }
     }
     async function openSdxNotification(id) {
       const item = sdxUserNotifications.find(n => n && String(n.id) === String(id));
