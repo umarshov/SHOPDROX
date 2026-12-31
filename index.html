@@ -8200,7 +8200,6 @@ function switchWalletMode(mode) {
       grid.innerHTML = filtered.map(g => `
         <div class="game-tile" onclick="openGameStorePage('${escapeHtml(g.id)}')" role="button" tabindex="0">
           <img class="game-cover" src="${escapeHtml(g.img)}" alt="Обложка ${escapeHtml(g.name)}" loading="lazy" decoding="async">
-          <span class="game-emblem-pill">${escapeHtml(g.sign || '★')}</span>
           <span class="game-currency-tag">${escapeHtml(g.badge)}</span>
           <div class="game-tile-body">
             <div class="game-tile-name">${escapeHtml(g.name)}</div>
