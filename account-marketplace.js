@@ -113,6 +113,8 @@ function mount() {
       <div class="sdx-market-trust"><span>🛡️</span><div><b>Продажа аккаунтов</b><small>Публикации проходят проверку модератора</small></div></div>
       <div class="sdx-market-top-actions">
         <button type="button" class="sdx-market-secondary" id="sdx-market-sell-btn" data-market-action="sell">＋ Продать свой аккаунт</button>
+        <button type="button" class="sdx-market-secondary" data-market-tab="inbox">Сообщения <span id="sdx-market-inbox-count">0</span></button>
+        <button type="button" class="sdx-market-secondary" data-market-tab="mine">Мои обновления</button>
         <button type="button" class="sdx-market-primary sdx-market-cabinet-button" id="sdx-market-cabinet-btn" data-market-action="cabinet">👤 Личный кабинет</button>
       </div>
     </div>
@@ -123,8 +125,6 @@ function mount() {
     </div>
     <div class="sdx-market-tabs" id="sdx-market-tabs">
       <button type="button" data-market-tab="list" class="active">Объявления</button>
-      <button type="button" data-market-tab="mine">Мои объявления</button>
-      <button type="button" data-market-tab="inbox">Мои чаты <span id="sdx-market-inbox-count">0</span></button>
     </div>
     <div class="sdx-market-modal" id="sdx-market-compose-modal" hidden>
       <div class="sdx-market-modal-card">
@@ -155,10 +155,10 @@ function mount() {
     <section class="sdx-market-guide" aria-labelledby="sdx-market-guide-title">
       <div class="sdx-market-guide-heading"><span>SHOPDROX · КРАТКОЕ РУКОВОДСТВО</span><h2 id="sdx-market-guide-title">Продажа и покупка игровых аккаунтов</h2><p>Как войти, разместить объявление, найти продавца и общаться по сделке.</p></div>
       <div class="sdx-market-guide-grid">
-        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">01 · ВХОД</div><h3>Зарегистрируйтесь и откройте кабинет</h3><p>Нажмите «Личный кабинет» и войдите через доступный способ: Google, Telegram или Facebook. После входа профиль и ваши действия будут связаны с этим аккаунтом.</p><ul><li>Используйте свой аккаунт и проверьте имя профиля.</li><li>В кабинете доступны «Мои объявления» и «Мои чаты».</li><li>Никому не сообщайте пароль и одноразовые коды авторизации.</li></ul></article>
+        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">01 · ВХОД</div><h3>Зарегистрируйтесь и откройте кабинет</h3><p>Нажмите «Личный кабинет» и войдите через доступный способ: Google, Telegram или Facebook. После входа профиль и ваши действия будут связаны с этим аккаунтом.</p><ul><li>Используйте свой аккаунт и проверьте имя профиля.</li><li>В кабинете доступны «Мои объявления» и «Сообщения».</li><li>Никому не сообщайте пароль и одноразовые коды авторизации.</li></ul></article>
         <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">02 · ПРОДАЖА</div><h3>Создайте объявление</h3><p>Нажмите отдельную кнопку «Продать свой аккаунт». Выберите игру и доступные для неё категории, укажите цену в TJS, название, характеристики и описание.</p><ul><li>Добавьте до пяти понятных фотографий без личных данных.</li><li>Укажите только актуальные характеристики и честно опишите состояние аккаунта.</li><li>Отправьте объявление на проверку и следите за статусом в «Мои объявления».</li></ul></article>
         <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">03 · ПОКУПКА</div><h3>Изучите объявление перед решением</h3><p>Выберите игру, просмотрите карточку, описание, цену и фотографии. Если информации недостаточно, сначала задайте продавцу вопросы во внутреннем чате.</p><ul><li>Уточните, что именно входит в предложение и актуально ли оно.</li><li>Сравните описание с тем, что продавец может подтвердить.</li><li>Не торопитесь и не переводите деньги, пока не проверили условия и получателя.</li></ul></article>
-        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">04 · ОБЩЕНИЕ</div><h3>Обсудите детали в чате</h3><p>Откройте объявление и используйте чат, чтобы связаться с продавцом. Уточните характеристики, порядок действий и все условия заранее. Историю переписки можно найти во вкладке «Мои чаты».</p><ul><li>Не отправляйте пароли от почты, коды входа, банковские данные или документы.</li><li>Остерегайтесь сторонних ссылок, просьб о предоплате и подозрительных предложений.</li><li>Проверьте правила издателя игры: передача аккаунтов может быть ограничена или запрещена.</li></ul></article>
+        <article class="sdx-market-guide-card"><div class="sdx-market-guide-number">04 · ОБЩЕНИЕ</div><h3>Обсудите детали в чате</h3><p>Откройте объявление и используйте чат, чтобы связаться с продавцом. Уточните характеристики, порядок действий и все условия заранее. Историю переписки можно найти во вкладке «Сообщения».</p><ul><li>Не отправляйте пароли от почты, коды входа, банковские данные или документы.</li><li>Остерегайтесь сторонних ссылок, просьб о предоплате и подозрительных предложений.</li><li>Проверьте правила издателя игры: передача аккаунтов может быть ограничена или запрещена.</li></ul></article>
       </div>
       <div class="sdx-market-guide-note"><b>Важно:</b> ShopDrox предоставляет каталог объявлений, модерацию публикаций и чат. Модерация не является гарантией сделки или подтверждением владения аккаунтом. Не передавайте доступ и не совершайте оплату, пока самостоятельно не проверите продавца, предложение и правила игры. Условия оплаты и передачи стороны должны проверить заранее.</div>
     </section>
@@ -579,8 +579,8 @@ function openInbox(){
     }).join('');
     const side=$('sdx-market-side-content');
     if(side)side.innerHTML='';
-    $('sdx-market-results-title').textContent='Мои чаты';
-    $('sdx-market-listings').innerHTML='<div class="sdx-market-messages-layout"><div class="sdx-market-message-list"><div class="sdx-market-message-list-title">Мои чаты</div><div class="sdx-market-chat-rows">'+(entries||'<div class="sdx-market-message-empty">Пока нет сообщений.</div>')+'</div></div><section class="sdx-market-inbox-thread" id="sdx-market-inbox-thread"><div class="sdx-market-message-preview"><div><b>Выберите диалог слева.</b><p>Здесь появится переписка с продавцом или покупателем.</p></div></div></section></div>';
+    $('sdx-market-results-title').textContent='Сообщения';
+    $('sdx-market-listings').innerHTML='<div class="sdx-market-messages-layout"><div class="sdx-market-message-list"><div class="sdx-market-message-list-title">Сообщения</div><div class="sdx-market-chat-rows">'+(entries||'<div class="sdx-market-message-empty">Пока нет сообщений.</div>')+'</div></div><section class="sdx-market-inbox-thread" id="sdx-market-inbox-thread"><div class="sdx-market-message-preview"><div><b>Выберите диалог слева.</b><p>Здесь появится переписка с продавцом или покупателем.</p></div></div></section></div>';
     $('sdx-market-results-count').textContent=conversations.length+' диалогов';
     $('sdx-market-inbox-count').textContent=String(conversations.length);
     if(activeThread)openInboxThread(activeThread.sellerUid+'|'+activeThread.listingId+'|'+activeThread.buyerUid);
