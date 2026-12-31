@@ -3895,23 +3895,10 @@
             <button type="button" class="btn-ghost" onclick="switchTopSection('ACCOUNTS')">← К аккаунтам</button>
           </div>
 
-          <div class="sdx-community-profile">
-            <img id="sdx-my-avatar-preview" alt="Моя аватарка" src="" class="sdx-my-avatar">
-            <div class="sdx-community-profile-info" style="min-width:0;flex:1;">
-              <strong id="sdx-my-profile-name">Мой профиль</strong>
-              <span id="sdx-my-profile-hint">Войдите через Google или Telegram, чтобы настроить профиль.</span>
-              <input id="sdx-profile-name-input" class="input-dark" type="text" maxlength="48" placeholder="Ваше имя или игровой ник" style="margin-top:8px;max-width:320px;">
-              <button type="button" class="btn-ghost" onclick="saveCommunityProfileName()" style="margin-top:7px;">Сохранить имя</button>
-            </div>
-            <label class="btn-ghost sdx-upload-label" for="sdx-profile-avatar-file">🖼 Изменить аватарку</label>
-            <input id="sdx-profile-avatar-file" type="file" accept="image/*" hidden onchange="handleCommunityAvatarUpload(event)">
-          </div>
-
           <div class="sdx-community-compose">
-            <div class="sdx-community-compose-title">Опубликовать аватарку или игровой образ</div>
-            <p>Добавь изображение, подпись и поделись им с другими посетителями.</p>
-            <input id="sdx-post-title" class="input-dark" maxlength="70" placeholder="Название или ник (необязательно)">
-            <textarea id="sdx-post-caption" class="input-dark" rows="2" maxlength="240" placeholder="Напиши что-нибудь к публикации..."></textarea>
+            <div class="sdx-community-compose-title">Новая публикация</div>
+            <p>Выберите изображение, укажите название и опубликуйте его в галерее. Ник и профиль здесь не редактируются — они настраиваются в личном кабинете раздела продажи аккаунтов.</p>
+            <input id="sdx-post-title" class="input-dark" maxlength="70" placeholder="Название публикации" required>
             <label class="sdx-post-upload" for="sdx-post-image-file">
               <span>＋ Выбрать изображение</span>
               <small id="sdx-post-file-label">JPG, PNG или WebP</small>
@@ -10037,6 +10024,12 @@ function switchWalletMode(mode) {
         communitySetStatus('Firebase ещё загружается. Обновите страницу.', true);
         return;
       }
+      const postTitle = String(document.getElementById('sdx-post-title')?.value || '').trim();
+      if (!postTitle) {
+        communitySetStatus('Укажите название публикации.', true);
+        document.getElementById('sdx-post-title')?.focus();
+        return;
+      }
       if (!sdxSelectedPostImage) {
         communitySetStatus('Сначала выберите изображение.', true);
         return;
@@ -10052,7 +10045,6 @@ function switchWalletMode(mode) {
         buyerLevel: getShopDroxBuyerLevel(ownerUid),
         author: communityDisplayName(),
         title: String(document.getElementById('sdx-post-title')?.value || '').trim().slice(0, 70),
-        caption: String(document.getElementById('sdx-post-caption')?.value || '').trim().slice(0, 240),
         image: sdxSelectedPostImage,
         createdAt: Date.now()
       };
@@ -10060,11 +10052,9 @@ function switchWalletMode(mode) {
         await window.__FIREBASE_PUBLIC_SET__('galleryPosts/' + id, post);
         sdxSelectedPostImage = '';
         const title = document.getElementById('sdx-post-title');
-        const caption = document.getElementById('sdx-post-caption');
         const preview = document.getElementById('sdx-post-image-preview');
         const label = document.getElementById('sdx-post-file-label');
         if (title) title.value = '';
-        if (caption) caption.value = '';
         if (preview) { preview.src = ''; preview.style.display = 'none'; }
         if (label) label.textContent = 'JPG, PNG или WebP';
         communitySetStatus('Публикация добавлена в галерею!');
