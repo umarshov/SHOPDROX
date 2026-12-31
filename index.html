@@ -3651,11 +3651,9 @@
   <div class="main-shell">
     <aside class="side-panel" aria-label="Каталог игр">
       <div>
-        <div class="panel-heading">
-          <span class="panel-heading-left"><span class="ico" id="left-cat-ico"></span> Игры</span>
-          <button type="button" class="burger-cat-btn" id="cat-burger-btn" onclick="toggleCategoriesDrawer()" aria-expanded="false" aria-label="Показать или скрыть список игр">☰</button>
+        <div class="panel-heading sdx-hamburger-only">
+          <button type="button" class="burger-cat-btn" id="cat-burger-btn" onclick="toggleCategoriesDrawer()" aria-expanded="false" aria-label="Открыть меню игр и разделов">☰</button>
         </div>
-        <div class="cat-list" id="left-category-list"></div>
       </div>
     </aside>
 
@@ -9674,6 +9672,27 @@ function switchWalletMode(mode) {
     }
   </style>
 
+
+<style id="shopdrox-hamburger-only-sidebar-v1">
+  .main-shell > aside:first-child .sdx-hamburger-only{
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    gap:0!important;margin:0!important;padding:4px 2px!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+  }
+  #cat-burger-btn{
+    display:inline-flex!important;visibility:visible!important;opacity:1!important;
+    width:42px!important;height:42px!important;min-width:42px!important;
+    border-radius:12px!important;font-size:1.2rem!important;line-height:1!important;
+    background:linear-gradient(145deg,rgba(91,33,182,.42),rgba(20,12,35,.96))!important;
+    border:1px solid rgba(192,132,252,.48)!important;
+    box-shadow:0 5px 18px rgba(0,0,0,.24)!important;
+  }
+  #left-category-list{display:none!important}
+  @media(max-width:700px){
+    .main-shell > aside:first-child .sdx-hamburger-only{padding:0 1px 2px!important}
+    #cat-burger-btn{display:inline-flex!important;width:40px!important;height:40px!important}
+  }
+</style>
 </body></html>`);
       win.document.close();
     }
