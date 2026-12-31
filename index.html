@@ -9429,6 +9429,100 @@ function switchWalletMode(mode) {
 @media(max-width:640px){.sdx-accounts-market{padding:12px!important;border-radius:16px!important}.sdx-accounts-market .market-card:hover{transform:none}.sdx-notification-panel{position:fixed!important;top:72px!important;right:10px!important;left:auto!important;max-height:70vh!important}#acc-chat-messages-feed .chat-msg-bubble{max-width:94%}}
 @media(prefers-reduced-motion:reduce){.sdx-accounts-market .market-card,.sdx-notification-bell{transition:none!important}}
 </style>
+
+  <style id="shopdrox-category-labels-v2">
+    /* Единый стиль иконок для главного меню */
+    #top-nav .nav-pill{
+      position:relative;isolation:isolate;gap:8px!important;
+      padding:9px 13px!important;border-radius:13px!important;
+      border:1px solid rgba(192,132,252,.28)!important;
+      background:linear-gradient(145deg,rgba(30,20,48,.96),rgba(12,14,27,.96))!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 16px rgba(0,0,0,.18)!important;
+      font-weight:850!important;letter-spacing:.1px;
+      transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+    }
+    #top-nav .nav-pill::before{
+      display:inline-grid;place-items:center;width:27px;height:27px;flex:0 0 27px;
+      border-radius:9px;background:linear-gradient(145deg,rgba(168,85,247,.25),rgba(109,40,217,.12));
+      border:1px solid rgba(216,180,254,.2);font-size:15px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    #top-nav .nav-pill[data-sec="MAIN"]::before{content:"🏠"}
+    #top-nav .nav-pill[data-sec="REVIEWS"]::before{content:"⭐"}
+    #top-nav .nav-pill[data-sec="ACCOUNTS"]::before{content:"🛒"}
+    #top-nav .nav-pill[data-sec="COMMUNITY"]::before{content:"🖼️"}
+    #top-nav .nav-pill[data-sec="DONATORS"]::before{content:"🏆"}
+    #top-nav .nav-pill[data-sec="TOURNAMENTS"]::before{content:"🎮"}
+    #top-nav .nav-pill[data-sec="REFERRALS"]::before{content:"🎁"}
+    #top-nav .nav-pill:hover,#top-nav .nav-pill.active{
+      transform:translateY(-2px)!important;
+      background:linear-gradient(130deg,rgba(91,33,182,.96),rgba(147,51,234,.9))!important;
+      border-color:rgba(233,213,255,.8)!important;
+      box-shadow:0 9px 24px rgba(109,40,217,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
+    }
+    #top-nav .nav-pill:hover::before,#top-nav .nav-pill.active::before{
+      background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.34);
+    }
+    #top-nav .nav-pill .ico{opacity:.78}
+    #adm-header-btn{border-radius:12px!important;font-weight:900!important}
+    #adm-header-btn::before{content:"🛡️";margin-right:5px}
+    /* Панель Admin: каждая категория получает собственный значок и отдельную карточку */
+    #admin-modal .admin-dashboard-nav{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+      gap:9px!important;padding:13px!important;
+      border:1px solid rgba(192,132,252,.22)!important;
+      border-radius:18px!important;
+      background:linear-gradient(145deg,rgba(31,19,51,.76),rgba(8,12,24,.78))!important;
+    }
+    #admin-modal .admin-dashboard-nav button{
+      min-height:48px;display:flex!important;align-items:center;justify-content:flex-start;
+      gap:9px!important;padding:10px 12px!important;text-align:left;
+      border-radius:12px!important;border:1px solid rgba(192,132,252,.25)!important;
+      background:linear-gradient(145deg,rgba(36,25,56,.9),rgba(13,16,31,.94))!important;
+      color:#f3e8ff!important;font-weight:800!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 14px rgba(0,0,0,.16)!important;
+      transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease!important;
+    }
+    #admin-modal .admin-dashboard-nav button::before{
+      content:"✦";display:inline-grid;place-items:center;width:28px;height:28px;flex:0 0 28px;
+      border-radius:9px;background:rgba(168,85,247,.18);
+      border:1px solid rgba(216,180,254,.22);font-size:15px;
+    }
+    #admin-modal .admin-dashboard-nav button:nth-child(1)::before{content:"🎮"}
+    #admin-modal .admin-dashboard-nav button:nth-child(2)::before{content:"📢"}
+    #admin-modal .admin-dashboard-nav button:nth-child(3)::before{content:"🛒"}
+    #admin-modal .admin-dashboard-nav button:nth-child(4)::before{content:"🏆"}
+    #admin-modal .admin-dashboard-nav button:nth-child(5)::before{content:"⭐"}
+    #admin-modal .admin-dashboard-nav button:nth-child(6)::before{content:"👑"}
+    #admin-modal .admin-dashboard-nav button:nth-child(7)::before{content:"🎁"}
+    #admin-modal .admin-dashboard-nav button:nth-child(8)::before{content:"📦"}
+    #admin-modal .admin-dashboard-nav button:nth-child(9)::before{content:"🎧"}
+    #admin-modal .admin-dashboard-nav button:nth-child(10)::before{content:"➕"}
+    #admin-modal .admin-dashboard-nav button:hover{
+      transform:translateY(-2px);border-color:rgba(216,180,254,.72)!important;
+      background:linear-gradient(135deg,rgba(109,40,217,.5),rgba(88,28,135,.42))!important;
+      box-shadow:0 8px 20px rgba(109,40,217,.2)!important;
+    }
+    /* Быстрые ссылки на другие панели управления */
+    .admin-dashboard-nav button:nth-child(1)::before{content:"🏠"}
+    .admin-dashboard-nav button:nth-child(2)::before{content:"🛍️"}
+    .admin-dashboard-nav button:nth-child(3)::before{content:"👥"}
+    .admin-dashboard-nav button:nth-child(4)::before{content:"💳"}
+    #admin-modal .admin-dashboard-subtitle{color:#c4b5fd!important}
+    @media(max-width:760px){
+      #top-nav .nav-pill{padding:7px 9px!important;font-size:.7rem!important}
+      #top-nav .nav-pill::before{width:24px;height:24px;flex-basis:24px;font-size:13px}
+      #admin-modal .admin-dashboard-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #admin-modal .admin-dashboard-nav button{min-width:0;font-size:.78rem}
+    }
+    @media(max-width:390px){
+      #admin-modal .admin-dashboard-nav{grid-template-columns:1fr}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #top-nav .nav-pill,#admin-modal .admin-dashboard-nav button{transition:none!important}
+    }
+  </style>
+
 </body></html>`);
       win.document.close();
     }
