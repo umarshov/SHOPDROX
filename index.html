@@ -3558,7 +3558,7 @@
         <button type="button" class="wallet-top-btn" id="hdr-wallet-btn" onclick="switchTopSection('WALLET')">
           💳 Пополнение (<span id="hdr-wallet-balance">0 TJS</span>)
         </button>
-        <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer" aria-label="Сотрудничество — открыть бота ShopDrox">✦ Сотрудничество</a>
+        <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer" aria-label="Сотрудничество — открыть бота ShopDrox">🤝 Сотрудничество</a>
         <div class="sdx-notifications-wrap">
           <button type="button" class="sdx-notification-bell" id="sdx-notification-bell" onclick="toggleSdxNotifications()" aria-label="Уведомления" aria-expanded="false">🔔<span id="sdx-notification-count" class="sdx-notification-count" hidden>0</span></button>
           <section class="sdx-notification-panel" id="sdx-notification-panel" aria-label="Уведомления" hidden>
@@ -3602,6 +3602,51 @@
     .sdx-notification-item strong{display:block;font-size:.82rem}.sdx-notification-item small{display:block;color:#a1a1aa;font-size:.68rem;margin-top:3px}.sdx-notification-item p{font-size:.76rem;color:#d4d4d8;margin:3px 0 0;overflow-wrap:anywhere}
     .sdx-notification-empty{padding:22px 10px;text-align:center;color:#a1a1aa;font-size:.8rem}
     @media(max-width:700px){.sdx-notification-panel{position:fixed;top:76px;right:10px;width:calc(100vw - 20px)}.sdx-notification-bell{padding:7px 9px}}
+  </style>
+  <div class="sdx-games-drawer-backdrop" id="sdx-games-drawer-backdrop" onclick="closeCategoriesDrawer()" aria-hidden="true"></div>
+  <aside class="sdx-games-drawer" id="sdx-games-drawer" aria-label="Меню ShopDrox" aria-hidden="true">
+    <div class="sdx-games-drawer-head"><div><strong>SHOPDROX</strong><span>Игры и разделы магазина</span></div><button type="button" onclick="closeCategoriesDrawer()" aria-label="Закрыть меню">✕</button></div>
+    <div class="sdx-games-drawer-section-title">РАЗДЕЛЫ</div>
+    <nav class="sdx-drawer-nav">
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('MAIN')"><span>🏠</span> Главная</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REVIEWS')"><span>⭐</span> Отзывы</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('ACCOUNTS')"><span>🛒</span> Продажа аккаунтов</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('COMMUNITY')"><span>🖼️</span> Аватарки</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('DONATORS')"><span>🏆</span> Топ донатеры</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('TOURNAMENTS')"><span>🎮</span> Турниры</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('WALLET')"><span>💳</span> Пополнение</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REFERRALS')"><span>🎁</span> Рефералы</button>
+      <a href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer"><span>🤝</span> Сотрудничество</a>
+    </nav>
+    <div class="sdx-games-drawer-section-title">ИГРЫ</div><div class="sdx-drawer-game-list" id="sdx-game-drawer-list"></div>
+  </aside>
+  <style id="shopdrox-fullscreen-games-drawer-and-promo-v2">
+    .sdx-games-drawer-backdrop{position:fixed;inset:0;z-index:9990;background:rgba(3,2,10,.76);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+    .sdx-games-drawer-backdrop.open{opacity:1;visibility:visible}
+    .sdx-games-drawer{position:fixed;z-index:9991;inset:0 auto 0 0;width:min(520px,100vw);height:100dvh;overflow-y:auto;padding:clamp(18px,3vw,30px);background:radial-gradient(ellipse at 0 0,rgba(124,58,237,.28),transparent 48%),linear-gradient(155deg,#171025 0%,#0c0915 55%,#080711 100%);border-right:1px solid rgba(192,132,252,.32);box-shadow:24px 0 80px rgba(0,0,0,.58);transform:translateX(-105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility .38s}
+    .sdx-games-drawer.open{transform:translateX(0);visibility:visible}
+    .sdx-games-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:20px;border-bottom:1px solid rgba(196,181,253,.16)}
+    .sdx-games-drawer-head strong{display:block;font-size:1.25rem;letter-spacing:.12em;font-weight:950;background:linear-gradient(90deg,#fff,#c4b5fd,#a78bfa);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .sdx-games-drawer-head span{display:block;margin-top:4px;color:#a8a0b9;font-size:.8rem}
+    .sdx-games-drawer-head>button{width:42px;height:42px;border-radius:13px;border:1px solid rgba(216,180,254,.24);background:rgba(168,85,247,.14);color:#fff;font-size:1.1rem;cursor:pointer}
+    .sdx-games-drawer-section-title{margin:22px 0 10px;color:#9b8bb7;font-size:.68rem;font-weight:900;letter-spacing:.16em}
+    .sdx-drawer-nav,.sdx-drawer-game-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .sdx-drawer-nav button,.sdx-drawer-nav a{min-width:0;min-height:54px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(196,181,253,.15);border-radius:14px;background:linear-gradient(145deg,rgba(44,30,67,.76),rgba(20,15,31,.94));color:#f4efff;text-decoration:none;font-size:.82rem;font-weight:800;transition:transform .2s,border-color .2s,background .2s}
+    .sdx-drawer-nav button:hover,.sdx-drawer-nav a:hover{transform:translateY(-2px);border-color:rgba(192,132,252,.62);background:linear-gradient(135deg,rgba(109,40,217,.4),rgba(49,26,75,.92))}
+    .sdx-drawer-nav button span,.sdx-drawer-nav a span{display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:10px;background:rgba(168,85,247,.18);font-size:17px}
+    .sdx-drawer-game-list .cat-item{min-height:48px;padding:9px 11px;border:1px solid rgba(196,181,253,.14);border-radius:12px;background:rgba(26,19,39,.8);font-size:.8rem}
+    .sdx-drawer-game-list .cat-item.active{border-color:rgba(192,132,252,.75);background:rgba(109,40,217,.3);color:#e9d5ff}
+    body.sdx-drawer-lock{overflow:hidden}
+    .promo-strip-wrap{padding:.52rem .58rem .5rem!important;border-radius:16px!important;border-color:rgba(168,85,247,.35)!important;box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 18px rgba(124,58,237,.12)!important}
+    .promo-garland{height:4px!important;margin:-.52rem -.58rem .48rem!important;opacity:.72!important;background:linear-gradient(90deg,#7c3aed,#c084fc,#38bdf8,#7c3aed)!important;background-size:220% 100%!important;animation:sdxPromoGlow 7s linear infinite}
+    @keyframes sdxPromoGlow{to{background-position:220% 0}}
+    .promo-banner-card{min-height:164px!important;padding:.82rem .9rem!important;border-radius:13px!important;animation:sdxPromoEnter .6s cubic-bezier(.2,.75,.25,1) both,sdxPromoFloat 7s ease-in-out 1s infinite!important}
+    @keyframes sdxPromoEnter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes sdxPromoFloat{0%,100%{filter:saturate(1)}50%{filter:saturate(1.12) brightness(1.06)}}
+    .promo-banner-card:hover{transform:translateY(-3px) scale(1.008)!important}
+    .promo-footer-strip{margin-top:.42rem!important}
+    @media(max-width:700px){.sdx-games-drawer{width:100vw;padding:18px 15px}.sdx-drawer-nav,.sdx-drawer-game-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sdx-drawer-nav button,.sdx-drawer-nav a{font-size:.76rem;padding:9px}.promo-banner-card{min-height:132px!important;padding:.68rem!important}.promo-strip-wrap{padding:.48rem!important}}
+    @media(prefers-reduced-motion:reduce){.sdx-games-drawer,.sdx-games-drawer-backdrop,.promo-banner-card,.promo-garland{animation:none!important;transition:none!important}}
   </style>
   <div class="main-shell">
     <aside class="side-panel" aria-label="Каталог игр">
@@ -6572,8 +6617,26 @@
     }
 
     function toggleCategoriesDrawer() {
-      categoriesOpen = !categoriesOpen;
+      const drawer = document.getElementById('sdx-games-drawer');
+      const backdrop = document.getElementById('sdx-games-drawer-backdrop');
+      if (drawer && drawer.classList.contains('open')) { closeCategoriesDrawer(); return; }
+      categoriesOpen = true;
       renderLeftCategories();
+      if (drawer) { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
+      if (backdrop) { backdrop.classList.add('open'); backdrop.setAttribute('aria-hidden', 'false'); }
+      document.body.classList.add('sdx-drawer-lock');
+      const btn = document.getElementById('cat-burger-btn');
+      if (btn) { btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    }
+    function closeCategoriesDrawer() {
+      categoriesOpen = false;
+      const drawer = document.getElementById('sdx-games-drawer');
+      const backdrop = document.getElementById('sdx-games-drawer-backdrop');
+      if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+      if (backdrop) { backdrop.classList.remove('open'); backdrop.setAttribute('aria-hidden', 'true'); }
+      document.body.classList.remove('sdx-drawer-lock');
+      const btn = document.getElementById('cat-burger-btn');
+      if (btn) { btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
     }
 
     function syncAdminUiVisibility() {
@@ -8157,23 +8220,24 @@ function switchWalletMode(mode) {
 
     function renderLeftCategories() {
       const listEl = document.getElementById('left-category-list');
+      const drawerList = document.getElementById('sdx-game-drawer-list');
       const btnEl = document.getElementById('cat-burger-btn');
       if (btnEl) {
         btnEl.classList.toggle('open', categoriesOpen);
         btnEl.setAttribute('aria-expanded', String(categoriesOpen));
       }
-      if (!listEl) return;
-      listEl.classList.toggle('open', categoriesOpen);
       const allBtn = `<button type="button" class="cat-item ${selectedGameId === 'ALL' ? 'active' : ''}" onclick="selectLeftGame('ALL')"><span class="cat-item-left"><span class="cat-icon-badge">★</span> Все игры</span></button>`;
       const gameBtns = state.games.map(g => `
         <button type="button" class="cat-item ${selectedGameId === g.id ? 'active' : ''}" onclick="selectLeftGame('${escapeHtml(g.id)}')">
           <span class="cat-item-left"><span class="cat-icon-badge">${escapeHtml(g.sign || '•')}</span> ${escapeHtml(g.name)}</span>
         </button>
       `).join('');
-      listEl.innerHTML = allBtn + gameBtns;
+      if (listEl) { listEl.classList.toggle('open', categoriesOpen); listEl.innerHTML = allBtn + gameBtns; }
+      if (drawerList) drawerList.innerHTML = allBtn + gameBtns;
     }
 
     function selectLeftGame(gameId) {
+      closeCategoriesDrawer();
       selectedGameId = gameId;
       document.body.dataset.scene = gameId === 'ALL' ? 'home' : 'games';
       renderLeftCategories();
