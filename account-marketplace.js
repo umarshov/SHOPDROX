@@ -244,7 +244,13 @@ async function refreshListings() {
   }catch(error){console.error('Marketplace listings read failed:',error);}
 }
 function render() {
-  const cabinetButton=$('sdx-market-cabinet-btn');if(cabinetButton)cabinetButton.textContent=marketUser()?'👤 Профиль':'👤 Личный кабинет';
+  const cabinetButton=$('sdx-market-cabinet-btn');
+  if(cabinetButton){
+    const profile=marketUser()?(marketProfiles[currentUser.uid]||profileRecord||{}):{};
+    const name=profile.displayName||profile.nicknameKey||'Профиль';
+    const photo=profile.photoURL||currentUser?.photoURL||'';
+    cabinetButton.innerHTML=marketUser()?(photo?'<img class="sdx-market-cabinet-avatar" src="'+esc(photo)+'" alt="">':'<span class="sdx-market-cabinet-avatar-fallback">👤</span>')+'<span>'+esc(name)+'</span>':'👤 Личный кабинет';
+  }
   const form=$('sdx-market-form'), note=$('sdx-market-login-note');
   if(form)form.hidden=!marketUser();
   if(note)note.hidden=marketUser();
@@ -579,13 +585,15 @@ function openInbox(){
     }).join('');
     const side=$('sdx-market-side-content');
     if(side)side.innerHTML='';
+      const modalBody=$('sdx-market-inbox-modal-body');
+    if(modalBody)modalBody.innerHTML='<div class="sdx-market-messages-layout"><div class="sdx-market-message-list"><div class="sdx-market-message-list-title">Все переписки</div><div class="sdx-market-chat-rows">'+(entries||'<div class="sdx-market-message-empty">Пока нет сообщений.</div>')+'</div></div><section class="sdx-market-inbox-thread" id="sdx-market-inbox-thread"><div class="sdx-market-message-preview"><div><b>Выберите диалог слева.</b><p>Здесь появится переписка с продавцом или покупателем.</p></div></div></section></div>';
     $('sdx-market-results-title').textContent='Сообщения';
-    $('sdx-market-listings').innerHTML='<div class="sdx-market-messages-layout"><div class="sdx-market-message-list"><div class="sdx-market-message-list-title">Сообщения</div><div class="sdx-market-chat-rows">'+(entries||'<div class="sdx-market-message-empty">Пока нет сообщений.</div>')+'</div></div><section class="sdx-market-inbox-thread" id="sdx-market-inbox-thread"><div class="sdx-market-message-preview"><div><b>Выберите диалог слева.</b><p>Здесь появится переписка с продавцом или покупателем.</p></div></div></section></div>';
     $('sdx-market-results-count').textContent=conversations.length+' диалогов';
     $('sdx-market-inbox-count').textContent=String(conversations.length);
     if(activeThread)openInboxThread(activeThread.sellerUid+'|'+activeThread.listingId+'|'+activeThread.buyerUid);
   };
   activeInboxRender=renderInboxRows;
+  $('sdx-market-inbox-modal').hidden=false;
   stopInbox=API.onValue(API.ref(API.db,'accountMarketChats/'+currentUser.uid),snap=>{sellerInboxData=snap.val()||{};renderInboxRows();},error=>console.warn('Seller inbox read failed:',error));
   stopBuyerInbox=API.onValue(API.ref(API.db,'accountMarketBuyerThreads/'+currentUser.uid),snap=>{buyerInboxData=snap.val()||{};pruneDeletedBuyerThreads();renderInboxRows();},error=>console.warn('Buyer inbox read failed:',error));
 }
@@ -691,7 +699,7 @@ function addStyles(){
     .sdx-market-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:7px}.sdx-market-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px}.sdx-market-avatar-fallback{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#4c1d95;margin-right:7px}.sdx-market-stars{font-size:20px;letter-spacing:2px}.sdx-market-rating-red{color:#f87171}.sdx-market-rating-yellow{color:#fbbf24}.sdx-market-rating-green{color:#4ade80}.sdx-market-profile-head{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.sdx-market-profile-head img{width:72px;height:72px;object-fit:cover;border-radius:50%;border:2px solid #a78bfa}.sdx-market-profile-section{border-top:1px solid rgba(167,139,250,.2);padding-top:12px;margin-top:14px}.sdx-market-profile-entry{padding:9px 0;border-bottom:1px solid rgba(167,139,250,.12);font-size:13px}.sdx-market-profile-entry small{display:block;color:#b9a9d5;margin-top:4px}
     .sdx-market-login,.sdx-market-games button,.sdx-market-tabs button,.sdx-market-secondary{border:1px solid rgba(167,139,250,.28);background:rgba(35,25,57,.75);color:#eee7ff;border-radius:10px;padding:9px 12px;cursor:pointer}
     .sdx-market-user-label{display:inline-flex;align-items:center;gap:7px;max-width:240px;padding:7px 10px;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(35,25,57,.38);color:#e9ddff;font-size:12px;font-weight:800}
-    .sdx-market-cabinet-button{white-space:nowrap}
+.sdx-market-cabinet-button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px}.sdx-market-cabinet-avatar,.sdx-market-cabinet-avatar-fallback{width:25px;height:25px;object-fit:cover;border-radius:50%;flex:none;border:1px solid rgba(196,181,253,.65)}.sdx-market-cabinet-avatar-fallback{display:inline-grid;place-items:center;background:#4c1d95}
     .sdx-market-guide{margin-top:18px;padding:clamp(10px,1.4vw,16px);border:1px solid rgba(167,139,250,.28);border-radius:15px;background:linear-gradient(145deg,rgba(23,16,42,.96),rgba(8,12,25,.96));box-shadow:0 10px 24px rgba(0,0,0,.2)}
     .sdx-market-guide-heading{text-align:center;max-width:760px;margin:0 auto 15px}
     .sdx-market-guide-heading>span{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#c4b5fd}
