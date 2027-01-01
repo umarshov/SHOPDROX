@@ -4619,6 +4619,10 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
           <span>Google</span>
         </button>
         <div class="telegram-login-wrap sdx-auth-telegram">
+          <div class="sdx-telegram-visual" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M5.15 11.55 18.1 6.56c.6-.22 1.12.15.92 1.08l-2.2 10.37c-.16.74-.6.92-1.22.57l-3.4-2.5-1.64 1.58c-.18.18-.33.33-.68.33l.24-3.47 6.32-5.71c.28-.24-.06-.38-.43-.14l-7.81 4.92-3.37-1.05c-.73-.23-.75-.73.32-.99Z" fill="#229ED9"/></svg>
+            <span>Telegram</span>
+          </div>
           <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="ShopDroxAuthBot" data-size="large" data-radius="12" data-userpic="false" data-onauth="onTelegramAuth(user)" data-request-access="write"></script>
         </div>
         <button type="button" class="auth-provider-button sdx-auth-facebook" onclick="signInWithFacebookAccount()">
@@ -4640,12 +4644,14 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     .sdx-auth-provider-stack .auth-provider-button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 9px 24px rgba(0,0,0,.2)}
     .sdx-auth-provider-stack .auth-provider-button svg{display:block;flex:0 0 24px;width:24px;height:24px}
     .sdx-auth-google{background:#fff!important;color:#303134!important;border:1px solid #dadce0!important;box-shadow:0 2px 7px rgba(0,0,0,.14)}
-    .sdx-auth-telegram{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:58px;overflow:hidden;border-radius:14px;background:#229ED9;border:1px solid rgba(255,255,255,.16);box-shadow:0 5px 16px rgba(34,158,217,.2)}
-    .sdx-auth-telegram iframe{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:58px!important;border:0!important}
+    .sdx-auth-telegram{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:58px;min-height:58px;overflow:hidden;border-radius:14px;background:linear-gradient(145deg,#35b9ed,#168bc7);border:1px solid rgba(255,255,255,.2);box-shadow:0 5px 16px rgba(34,158,217,.22);box-sizing:border-box}
+    .sdx-telegram-visual{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:.94rem;font-weight:800;letter-spacing:.01em;pointer-events:none}
+    .sdx-telegram-visual svg{display:block;flex:0 0 24px;width:24px;height:24px}
+    .sdx-auth-telegram iframe{position:absolute!important;inset:0!important;display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:58px!important;border:0!important;opacity:0!important;z-index:2!important;cursor:pointer!important}
     .sdx-auth-facebook{background:linear-gradient(145deg,#2584f4,#1665d8)!important;border:1px solid #398df5!important;color:#fff!important;box-shadow:0 5px 16px rgba(24,119,242,.2)}
     .sdx-auth-twitter{background:linear-gradient(145deg,#252b36,#10141c)!important;border:1px solid #424b5a!important;color:#fff!important;box-shadow:0 5px 16px rgba(0,0,0,.2)}
     .sdx-auth-account-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-    @media(max-width:380px){.sdx-auth-provider-stack{gap:8px}.sdx-auth-provider-stack .auth-provider-button{min-height:52px;padding:9px 5px;font-size:.82rem;gap:7px}.sdx-auth-provider-stack .auth-provider-button svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram{min-height:52px}.sdx-auth-telegram iframe{height:52px!important}}
+    @media(max-width:380px){.sdx-auth-provider-stack{gap:8px}.sdx-auth-provider-stack .auth-provider-button{min-height:52px;padding:9px 5px;font-size:.82rem;gap:7px}.sdx-auth-provider-stack .auth-provider-button svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram{height:52px;min-height:52px}.sdx-telegram-visual{font-size:.82rem;gap:7px}.sdx-telegram-visual svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram iframe{height:52px!important}}
   </style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
