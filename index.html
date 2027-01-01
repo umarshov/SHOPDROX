@@ -3532,7 +3532,6 @@
         </span>
       </button>
 
-      <button type="button" class="sdx-mobile-menu-toggle" id="sdx-mobile-menu-toggle" aria-label="Открыть меню" aria-expanded="false" onclick="(function(b){var n=document.getElementById('top-nav');var o=n.classList.toggle('sdx-mobile-open');b.setAttribute('aria-expanded',String(o));})(this)">☰</button>
       <nav class="top-nav" id="top-nav" aria-label="Основная навигация">
         <button type="button" class="nav-pill active" data-sec="MAIN" onclick="switchTopSection('MAIN')">
           <span class="ico" id="nav-ico-main"></span> Главная
@@ -3553,8 +3552,6 @@
         <button type="button" class="nav-pill" data-sec="REFERRALS" onclick="switchTopSection('REFERRALS')">
           🎁 Рефералы (-5%)
         </button>
-        <button type="button" class="nav-pill" data-sec="WALLET" onclick="switchTopSection('WALLET')">💳 Пополнение / баланс</button>
-        <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer">🤝 Сотрудничество</a>
       </nav>
 
       <div class="header-right">
@@ -9696,149 +9693,6 @@ function switchWalletMode(mode) {
     #cat-burger-btn{display:inline-flex!important;width:40px!important;height:40px!important}
   }
 </style>
-
-  <style id="shopdrox-mobile-neon-v2">
-    /* Mobile-only redesign. Desktop styles are intentionally untouched. */
-    @media (max-width: 767px) {
-      body { background:radial-gradient(ellipse at 50% 0%,rgba(126,34,206,.25),transparent 42%),linear-gradient(180deg,#080617 0%,#100b25 52%,#070713 100%)!important; padding-bottom:82px; }
-      #bg-ambient-layer { background:radial-gradient(ellipse at 15% 20%,rgba(168,85,247,.18),transparent 42%),radial-gradient(ellipse at 85% 35%,rgba(91,33,182,.17),transparent 44%)!important; }
-      header { background:rgba(8,6,22,.94)!important; border-bottom:1px solid rgba(192,132,252,.3)!important; box-shadow:0 8px 28px rgba(0,0,0,.35)!important; }
-      .header-inner { min-height:62px; padding:10px 14px!important; gap:10px!important; flex-wrap:nowrap!important; }
-      .brand-logo { flex:1 1 auto; min-width:0; }
-      .brand-crown { width:39px!important;height:39px!important;border-radius:12px!important;background:linear-gradient(135deg,#c084fc,#7e22ce 58%,#4c1d95)!important;box-shadow:0 0 22px rgba(168,85,247,.42)!important;color:#fff!important; }
-      .brand-name { font-size:1.34rem!important;letter-spacing:-.5px!important; }
-      .brand-name span { color:#d8b4fe!important; }
-      .header-right { gap:7px!important; flex-wrap:nowrap!important; }
-      .header-right .wallet-top-btn,.header-right .cooperation-link { display:none!important; }
-      .sdx-notification-bell { width:39px!important;height:39px!important;border-radius:12px!important;background:rgba(126,34,206,.16)!important;border:1px solid rgba(192,132,252,.3)!important; }
-      .top-nav { display:none!important; position:absolute!important;top:calc(100% + 7px)!important;left:10px!important;right:10px!important;z-index:120!important; padding:10px!important; border:1px solid rgba(192,132,252,.32)!important;border-radius:17px!important;background:rgba(13,9,29,.98)!important;box-shadow:0 18px 45px rgba(0,0,0,.55)!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important; }
-      .top-nav.sdx-mobile-open { display:grid!important; }
-      .top-nav .nav-pill { min-width:0!important;justify-content:center!important;white-space:normal!important;text-align:center!important;padding:10px 7px!important;font-size:.73rem!important; }
-      .sdx-mobile-menu-toggle { display:inline-flex;align-items:center;justify-content:center;width:39px;height:39px;flex:0 0 39px;border:1px solid rgba(192,132,252,.3);border-radius:12px;background:rgba(126,34,206,.16);color:#f3e8ff;font-size:1.2rem;cursor:pointer; }
-      .main-shell { display:block!important;width:100%!important;margin:0!important;padding:12px 11px 24px!important; }
-      .main-shell > .side-panel { display:none!important; }
-      .center-col { width:100%!important;gap:12px!important; }
-      .sub-view { width:100%;min-width:0; }
-      .promo-strip-wrap { margin:0 0 12px!important;padding:8px!important;border-radius:20px!important;border:1px solid rgba(192,132,252,.34)!important;background:linear-gradient(145deg,rgba(29,14,55,.97),rgba(8,8,23,.98))!important;box-shadow:0 14px 35px rgba(0,0,0,.28),0 0 24px rgba(126,34,206,.12)!important; }
-      .promo-garland { height:4px!important;margin:-8px -8px 8px!important;background:linear-gradient(90deg,#6d28d9,#c084fc,#7e22ce)!important; }
-      .promo-cards-row { display:flex!important;gap:0!important; }
-      .promo-banner-card { width:100%!important;min-height:clamp(178px,52vw,245px)!important;padding:16px!important;border-radius:15px!important;border-color:rgba(216,180,254,.25)!important;background:linear-gradient(115deg,#160b31,#4c1d95 60%,#170b35)!important; }
-      .promo-banner-card::after { background:linear-gradient(90deg,rgba(5,4,18,.82),rgba(5,4,18,.28))!important; }
-      .promo-banner-content { max-width:86%!important; }
-      .promo-big-title { font-size:clamp(1.25rem,6vw,1.9rem)!important;line-height:1.08!important; }
-      .promo-sub-title { font-size:.82rem!important; }
-      .promo-action-label { background:linear-gradient(110deg,#9333ea,#6d28d9)!important;border-color:rgba(233,213,255,.55)!important;font-size:.75rem!important; }
-      .promo-cta-btn.c0,.promo-cta-btn.c1,.promo-cta-btn.c2 { background:linear-gradient(110deg,#a855f7,#6d28d9)!important; }
-      .promo-arrow-btn { width:28px!important;height:28px!important;font-size:1rem!important; }
-      .promo-footer-strip { gap:6px!important;flex-wrap:wrap!important; }
-      #catalog-section { margin-top:10px!important;padding:14px!important;border-radius:20px!important; }
-      .section-top { align-items:center!important;gap:10px!important;margin-bottom:12px!important; }
-      .section-heading { font-size:1.2rem!important; }
-      #game-search { width:100%!important;min-width:0!important;max-width:none!important; }
-      #main-game-category-tabs { display:flex!important;overflow-x:auto!important;white-space:nowrap!important;scroll-snap-type:x proximity;padding:5px!important; }
-      #main-game-category-tabs > * { flex:0 0 auto!important;scroll-snap-align:start; }
-      .games-strip,#games-grid { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important; }
-      .games-strip > *,#games-grid > * { min-width:0!important;width:auto!important;max-width:none!important; }
-      .games-strip img,#games-grid img { max-width:100%; }
-      .section-box,.global-chat-box,.ref-screen-wrap,.sdx-community-section,.sdx-accounts-market { border-radius:18px!important; }
-      .section-box { padding:13px!important; }
-      .items-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important; }
-      .item-box { min-width:0!important;padding:9px!important; }
-      .item-box img { width:100%!important;height:auto!important;aspect-ratio:1.2/1;object-fit:cover; }
-      .main-bottom-note,.main-about { margin-top:12px!important; }
-      .main-about-steps { grid-template-columns:1fr!important; }
-      .sdx-mobile-bottom-nav { position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(9,6,23,.96);border-top:1px solid rgba(192,132,252,.28);box-shadow:0 -10px 30px rgba(0,0,0,.35);backdrop-filter:blur(18px); }
-      .sdx-mobile-bottom-nav button { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;padding:4px 2px;border:0;border-radius:11px;background:transparent;color:#a99abd;font-size:.62rem;font-weight:800;cursor:pointer; }
-      .sdx-mobile-bottom-nav button span:first-child { font-size:1.18rem;line-height:1.2; }
-      .sdx-mobile-bottom-nav button.active { color:#d8b4fe;background:rgba(126,34,206,.18);text-shadow:0 0 14px rgba(168,85,247,.5); }
-      .sdx-mobile-bottom-nav button:active { transform:scale(.96); }
-      #snow-layer { opacity:.55; }
-    }
-    @media (min-width:768px) { .sdx-mobile-menu-toggle,.sdx-mobile-bottom-nav { display:none!important; } }
-    @media (max-width:390px) {
-      .header-inner { padding-left:10px!important;padding-right:10px!important; }
-      .brand-name { font-size:1.18rem!important; }
-      .games-strip,#games-grid { gap:8px!important; }
-      .promo-banner-card { min-height:170px!important;padding:13px!important; }
-      .section-heading { font-size:1.08rem!important; }
-    }
-  </style>
-
-  <nav class="sdx-mobile-bottom-nav" aria-label="Мобильная навигация">
-    <button type="button" class="active" data-mobile-sec="MAIN" onclick="switchTopSection('MAIN');sdxSetMobileNav(this)"><span>⌂</span><span>Главная</span></button>
-    <button type="button" data-mobile-sec="ACCOUNTS" onclick="switchTopSection('ACCOUNTS');sdxSetMobileNav(this)"><span>🎮</span><span>Аккаунты</span></button>
-    <button type="button" data-mobile-sec="COMMUNITY" onclick="switchTopSection('COMMUNITY');sdxSetMobileNav(this)"><span>💬</span><span>Сообщество</span></button>
-    <button type="button" data-mobile-sec="WALLET" onclick="switchTopSection('WALLET');sdxSetMobileNav(this)"><span>◈</span><span>Баланс</span></button>
-    <button type="button" data-mobile-sec="REVIEWS" onclick="switchTopSection('REVIEWS');sdxSetMobileNav(this)"><span>★</span><span>Отзывы</span></button>
-  </nav>
-  <script>
-    function sdxSetMobileNav(button) {
-      document.querySelectorAll('.sdx-mobile-bottom-nav button').forEach(function(item){item.classList.toggle('active',item===button);});
-      var nav=document.getElementById('top-nav');
-      var toggle=document.getElementById('sdx-mobile-menu-toggle');
-      if(nav) nav.classList.remove('sdx-mobile-open');
-      if(toggle) toggle.setAttribute('aria-expanded','false');
-    }
-  </script>
-
-
-  <style id="shopdrox-mobile-compact-v3">
-    /* Compact phone sizing: preserve every feature and keep desktop unchanged. */
-    @media (max-width:767px) {
-      .header-inner { min-height:54px!important;padding:7px 11px!important;gap:7px!important; }
-      .brand-crown { width:34px!important;height:34px!important;border-radius:10px!important; }
-      .brand-name { font-size:1.16rem!important; }
-      .sdx-mobile-menu-toggle,.sdx-notification-bell { width:35px!important;height:35px!important;flex-basis:35px!important; }
-      .top-nav { padding:8px!important;gap:6px!important; }
-      .top-nav .nav-pill { min-height:36px!important;padding:8px 6px!important;font-size:.68rem!important;line-height:1.2!important;border-radius:10px!important; }
-      .main-shell { padding:9px 9px 18px!important; }
-      .promo-strip-wrap { padding:6px!important;border-radius:16px!important; }
-      .promo-garland { margin:-6px -6px 6px!important; }
-      .promo-banner-card { min-height:clamp(145px,42vw,190px)!important;padding:12px!important; }
-      .promo-big-title { font-size:clamp(1.05rem,5vw,1.5rem)!important; }
-      .promo-sub-title { font-size:.74rem!important;line-height:1.35!important; }
-      .promo-footer-strip { font-size:.68rem!important; }
-      #catalog-section { padding:11px!important;border-radius:16px!important; }
-      .section-top { gap:7px!important;margin-bottom:9px!important; }
-      .section-heading { font-size:1.05rem!important; }
-      #game-search { min-height:37px!important;padding:8px 10px!important;font-size:.78rem!important; }
-      #main-game-category-tabs { margin-bottom:9px!important;gap:6px!important; }
-      #main-game-category-tabs .tab-btn { padding:7px 9px!important;font-size:.68rem!important; }
-      .games-strip,#games-grid { gap:8px!important; }
-      .games-strip > *,#games-grid > * { border-radius:13px!important; }
-      .games-strip img,#games-grid img { max-height:112px;object-fit:cover; }
-      .section-box { padding:10px!important; }
-      .section-box .section-heading { font-size:1.02rem!important; }
-      .section-top input,.section-top select { font-size:.78rem!important; }
-      .tabs-bar,.tab-list,.category-tabs,.acc-game-category-tabs { gap:6px!important;padding:4px!important; }
-      .tab-btn { padding:7px 9px!important;font-size:.68rem!important; }
-      .items-grid { gap:7px!important; }
-      .item-box { padding:7px!important;border-radius:12px!important; }
-      .item-box img { aspect-ratio:1.3/1!important; }
-      .item-box > div { font-size:.78rem!important;line-height:1.3!important; }
-      .item-box .item-price { font-size:.8rem!important; }
-      .item-box button { font-size:.68rem!important;padding:7px 8px!important; }
-      .sdx-mobile-bottom-nav { padding:5px 4px calc(5px + env(safe-area-inset-bottom))!important; }
-      .sdx-mobile-bottom-nav button { min-height:43px!important;font-size:.58rem!important;gap:2px!important; }
-      .sdx-mobile-bottom-nav button span:first-child { font-size:1.05rem!important; }
-      .main-about-steps { gap:8px!important; }
-      .main-about-step { padding:11px!important; }
-      .section-box,.global-chat-box,.ref-screen-wrap,.sdx-community-section,.sdx-accounts-market { border-radius:15px!important; }
-      input,select,textarea,button { max-width:100%; }
-      .sdx-notification-panel { max-width:calc(100vw - 18px)!important; }
-      .sdx-notification-panel { right:0!important; }
-    }
-    @media (max-width:390px) {
-      .main-shell { padding-left:7px!important;padding-right:7px!important; }
-      .brand-name { font-size:1.08rem!important; }
-      .promo-banner-card { min-height:140px!important;padding:10px!important; }
-      .promo-big-title { font-size:1.02rem!important; }
-      .games-strip,#games-grid { gap:6px!important; }
-      .section-box { padding:9px!important; }
-      .sdx-mobile-bottom-nav button { font-size:.55rem!important; }
-    }
-  </style>
-
 </body></html>`);
       win.document.close();
     }
