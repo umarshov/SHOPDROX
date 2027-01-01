@@ -1017,7 +1017,7 @@
         "$uid": {
           ".read": "auth !== null && (auth.uid === $uid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
           "$notificationId": {
-            ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'",
+            ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com' || (auth !== null && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $uid && newData.child('type').val() === 'account_message' && root.child('shopdroxCore/accountChats').child(newData.child('listingId').val()).child(newData.child('sellerUid').val()).child(newData.child('buyerUid').val()).child(newData.child('messageId').val()).child('senderUid').val() === auth.uid && ((auth.uid === newData.child('buyerUid').val() && $uid === newData.child('sellerUid').val()) || (auth.uid === newData.child('sellerUid').val() && $uid === newData.child('buyerUid').val())))",
             ".validate": "newData.hasChildren(['id','title','text','createdAt','read']) && newData.child('id').val() === $notificationId",
             "id": {
               ".validate": "newData.isString() && newData.val() === $notificationId"
@@ -1036,6 +1036,27 @@
             },
             "$other": {
               ".validate": false
+            },
+            "senderUid": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() === auth.uid)"
+            },
+            "recipientUid": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() === $uid)"
+            },
+            "type": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() === 'account_message')"
+            },
+            "listingId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 128)"
+            },
+            "sellerUid": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 128)"
+            },
+            "buyerUid": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 128)"
+            },
+            "messageId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 128)"
             }
           }
         },
