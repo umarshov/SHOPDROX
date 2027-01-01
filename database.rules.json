@@ -921,7 +921,7 @@
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
           },
           "status": {
-            ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'published' || newData.val() === 'rejected')"
+            ".validate": "newData.isString() && (newData.val() === 'pending' || (auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com' && (newData.val() === 'published' || newData.val() === 'rejected')))"
           },
           "createdAt": {
             ".validate": "newData.isNumber() && newData.val() > 0"
@@ -965,7 +965,7 @@
               }
             },
             "status": {
-              ".validate": "newData.isString() && (newData.val() === 'pending_review' || newData.val() === 'approved' || newData.val() === 'rejected' || newData.val() === 'sold')"
+              ".validate": "newData.isString() && (newData.val() === 'pending_review' || (auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com' && (newData.val() === 'approved' || newData.val() === 'rejected' || newData.val() === 'sold')))"
             },
             "createdAt": {
               ".validate": "newData.isNumber() && newData.val() > 0"
@@ -981,28 +981,30 @@
       },
       "accountChats": {
         "$listingId": {
-          "$buyerUid": {
-            ".read": "auth !== null && (auth.uid === $buyerUid || root.child('shopdroxCore/accountListings').child(root.child('shopdroxCore/accountListings').child($buyerUid).child($listingId).child('sellerUid').val()).child($listingId).child('sellerUid').val() === auth.uid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
-            "$messageId": {
-              ".write": "auth !== null && ((!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && (auth.uid === $buyerUid || auth.uid === root.child('shopdroxCore/accountListings').child(newData.child('sellerUid').val()).child($listingId).child('sellerUid').val())) || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
-              ".validate": "newData.hasChildren(['id','senderUid','senderName','text','createdAt']) && newData.child('id').val() === $messageId",
-              "id": {
-                ".validate": "newData.isString() && newData.val() === $messageId"
-              },
-              "senderUid": {
-                ".validate": "newData.isString() && newData.val() === auth.uid"
-              },
-              "senderName": {
-                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
-              },
-              "text": {
-                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
-              },
-              "createdAt": {
-                ".validate": "newData.isNumber() && newData.val() > 0"
-              },
-              "$other": {
-                ".validate": false
+          "$sellerUid": {
+            "$buyerUid": {
+              ".read": "auth !== null && (auth.uid === $buyerUid || auth.uid === $sellerUid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+              "$messageId": {
+                ".write": "auth !== null && ((!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && (auth.uid === $buyerUid || auth.uid === $sellerUid)) || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+                ".validate": "newData.hasChildren(['id','senderUid','senderName','text','createdAt']) && newData.child('id').val() === $messageId",
+                "id": {
+                  ".validate": "newData.isString() && newData.val() === $messageId"
+                },
+                "senderUid": {
+                  ".validate": "newData.isString() && newData.val() === auth.uid"
+                },
+                "senderName": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+                },
+                "text": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+                },
+                "createdAt": {
+                  ".validate": "newData.isNumber() && newData.val() > 0"
+                },
+                "$other": {
+                  ".validate": false
+                }
               }
             }
           }
