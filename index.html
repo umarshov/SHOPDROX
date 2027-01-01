@@ -140,7 +140,7 @@
           <svg class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4Z" />
           </svg>
-          <span id="wallet-balance" class="text-white font-bold">145.00 TJS</span>
+          <span id="wallet-balance" class="text-white font-bold">0.00 TJS</span>
           <span class="w-5 h-5 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold">+</span>
         </button>
 
@@ -179,7 +179,7 @@
       <div class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          Автоматическая доставка за 15–45 секунд • Оплата в TJS
+          Обработка заказа после подтверждения оплаты • Валюта TJS
         </div>
 
         <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] tracking-tight text-white">
@@ -405,13 +405,13 @@
            </div>
         </div>
 
-        <!-- Проверенные отзывы покупателей (7 колонок) -->
+        <!-- Отзывы пользователей (7 колонок) -->
         <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
               <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Отзывы покупателей</span>
-                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Проверенные отзывы</h3>
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Отзывы пользователей</h3>
               </div>
               <span class="text-xs text-slate-400">Отзывы появятся после подключения проверки покупок.</span>
             </div>
@@ -577,7 +577,7 @@
             <span id="modal-total-price" class="font-display font-black text-2xl text-white">0.00 TJS</span>
           </div>
           <button type="button" onclick="submitOrder()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold shadow-neon transition-all active:scale-95">
-            Оплатить сейчас
+            Создать заявку
           </button>
         </div>
       </div>
@@ -604,7 +604,7 @@
     <div class="glass rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/15 shadow-2xl relative">
       <button onclick="closeModal('wallet-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
       <h3 class="font-display font-extrabold text-xl text-white mb-1">Кошелёк SHOPDROX</h3>
-      <p class="text-xs text-slate-400 mb-5">Пополняйте баланс без комиссии для мгновенных покупок в 1 клик.</p>
+      <p class="text-xs text-slate-400 mb-5">Создайте заявку на пополнение. Баланс будет зачислен после проверки оплаты администратором.</p>
 
       <div class="grid grid-cols-3 gap-2.5 mb-4">
         <button onclick="topUpWallet(50)" class="py-3 rounded-xl glass hover:border-blue-500 text-sm font-bold text-white transition-all">+50 TJS</button>
@@ -634,6 +634,8 @@
   <!-- Firebase Authentication: Google + Facebook -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script>
     const shopdroxFirebaseConfig = {
       apiKey: "AIzaSyCIe5K3FrFi2AkyVCyGwRja0ZrehhmmWr0",
@@ -951,7 +953,7 @@
     let reviewsData = [];
 
     // Глобальное состояние приложения
-    let walletBalance = 145.0;
+    let walletBalance = 0.0;
     let isLoggedIn = false;
     let selectedGame = null;
     let selectedPackageIndex = 0;
@@ -1663,7 +1665,7 @@
         offer: 'Сервис SHOPDROX предоставляет услуги автоматического пополнения внутриигровой валюты по идентификатору пользователя (Player ID) и услуги гаранта при обмене игровыми ценностями.',
         refund: 'Возврат средств в TJS производится в полном объёме, если пополнение не было доставлено по технической вине сервиса. В случае ошибочного ввода Player ID пользователем возврат невозможен после отправки валюты на сервер игры.',
         privacy: 'Мы не запрашиваем пароли от ваших игровых аккаунтов для пополнения валюты. Все платежи через Dushanbe City, Alif Mobi и Corti Milli защищены банковским шифрованием.',
-        garant: 'При покупке аккаунта средства покупателя резервируются на счёте SHOPDROX до момента проверки данных и полной перепривязки аккаунта на покупателя.',
+        garant: 'Покупка аккаунта начинается с заявки и общения с продавцом. Средства не блокируются на сайте; подтверждение оплаты и условия передачи согласуются с администратором.',
       };
 
       const content = document.getElementById('info-modal-content');
@@ -1721,5 +1723,6 @@
       return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
   </script>
+  <script src="./shopdrox.js"></script>
 </body>
 </html>
