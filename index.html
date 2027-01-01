@@ -179,7 +179,7 @@
       <div class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          Автоматическая доставка за 15–45 секунд • Оплата в TJS
+          Обработка заказа после подтверждения оплаты • Валюта TJS
         </div>
 
         <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] tracking-tight text-white">
@@ -405,13 +405,13 @@
            </div>
         </div>
 
-        <!-- Проверенные отзывы покупателей (7 колонок) -->
+        <!-- Отзывы пользователей (7 колонок) -->
         <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
               <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Отзывы покупателей</span>
-                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Проверенные отзывы</h3>
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Отзывы пользователей</h3>
               </div>
               <span class="text-xs text-slate-400">Отзывы появятся после подключения проверки покупок.</span>
             </div>
@@ -577,7 +577,7 @@
             <span id="modal-total-price" class="font-display font-black text-2xl text-white">0.00 TJS</span>
           </div>
           <button type="button" onclick="submitOrder()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold shadow-neon transition-all active:scale-95">
-            Оплатить сейчас
+            Создать заявку
           </button>
         </div>
       </div>
@@ -604,7 +604,7 @@
     <div class="glass rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/15 shadow-2xl relative">
       <button onclick="closeModal('wallet-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
       <h3 class="font-display font-extrabold text-xl text-white mb-1">Кошелёк SHOPDROX</h3>
-      <p class="text-xs text-slate-400 mb-5">Пополняйте баланс без комиссии для мгновенных покупок в 1 клик.</p>
+      <p class="text-xs text-slate-400 mb-5">Создайте заявку на пополнение. Баланс будет зачислен после проверки оплаты администратором.</p>
 
       <div class="grid grid-cols-3 gap-2.5 mb-4">
         <button onclick="topUpWallet(50)" class="py-3 rounded-xl glass hover:border-blue-500 text-sm font-bold text-white transition-all">+50 TJS</button>
