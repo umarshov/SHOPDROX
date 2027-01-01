@@ -986,9 +986,9 @@
         "$listingId": {
           "$sellerUid": {
             "$buyerUid": {
-              ".read": "auth !== null && (auth.uid === $buyerUid || auth.uid === $sellerUid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+              ".read": "auth !== null && root.child('shopdroxCore/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && (auth.uid === $buyerUid || auth.uid === $sellerUid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
               "$messageId": {
-                ".write": "auth !== null && ((!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && (auth.uid === $buyerUid || auth.uid === $sellerUid)) || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+                ".write": "auth !== null && root.child('shopdroxCore/accountListings').child($sellerUid).child($listingId).child('status').val() === 'approved' && ((!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && (auth.uid === $buyerUid || auth.uid === $sellerUid)) || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
                 ".validate": "newData.hasChildren(['id','senderUid','senderName','text','createdAt']) && newData.child('id').val() === $messageId",
                 "id": {
                   ".validate": "newData.isString() && newData.val() === $messageId"
