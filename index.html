@@ -4694,7 +4694,39 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       .sdx-auth-telegram{height:54px!important;min-height:54px!important}
       .sdx-auth-telegram iframe{height:54px!important;min-height:54px!important}
     }
-  </style>
+  
+    /* Clean provider list: remove the long dark strip and match blue login buttons */
+    #google-modal .sdx-auth-provider-stack{
+      display:flex!important;flex-direction:column!important;align-items:center!important;
+      gap:10px!important;width:100%!important;margin:10px 0 0!important;
+      padding:0!important;border:0!important;border-radius:0!important;
+      background:transparent!important;box-shadow:none!important
+    }
+    #google-modal .sdx-auth-provider-stack>.auth-provider-button{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      width:100%!important;max-width:100%!important;height:58px!important;min-height:58px!important;
+      box-sizing:border-box!important;border:1px solid rgba(255,255,255,.22)!important;
+      border-radius:14px!important;background:linear-gradient(145deg,#35b9ed,#168bc7)!important;
+      color:#fff!important;box-shadow:0 5px 16px rgba(34,158,217,.22)!important;
+      font-size:.94rem!important;font-weight:800!important
+    }
+    #google-modal .sdx-auth-provider-stack>.auth-provider-button svg{flex:0 0 24px!important}
+    #google-modal .sdx-auth-provider-stack>.auth-provider-button:hover{filter:brightness(1.07)!important;transform:translateY(-1px)}
+    /* Keep Telegram's own widget unchanged; only let its wrapper fit the real widget */
+    #google-modal .sdx-auth-telegram{
+      width:max-content!important;max-width:100%!important;align-self:center!important;
+      background:transparent!important;border:0!important;box-shadow:none!important;
+      border-radius:0!important;overflow:visible!important
+    }
+    #google-modal .sdx-auth-telegram iframe{
+      max-width:100%!important;opacity:1!important;visibility:visible!important;
+      pointer-events:auto!important
+    }
+    #google-modal .sdx-auth-account-actions{background:transparent!important;border:0!important;box-shadow:none!important}
+    @media(max-width:380px){
+      #google-modal .sdx-auth-provider-stack>.auth-provider-button{height:54px!important;min-height:54px!important}
+    }
+</style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
   </div>
