@@ -863,7 +863,7 @@
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
             },
             "status": {
-              ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected')"
+              ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'processing' || newData.val() === 'approved' || newData.val() === 'rejected')"
             },
             "createdAt": {
               ".validate": "newData.isNumber() && newData.val() > 0"
