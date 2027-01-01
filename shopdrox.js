@@ -6,7 +6,7 @@
   const storage = firebase.storage();
   let currentUser = null;
   let isAdmin = false;
-  let coreData = { catalog: {}, promos: {}, tournaments: {}, orders: {}, wallets: {}, walletRequests: {}, accountListings: {}, reviews: {}, communityChat: {} };
+  let coreData = { catalog: {}, promos: {}, tournaments: {}, orders: {}, wallets: {}, walletRequests: {}, accountListings: {}, reviews: {}, communityChat: {}, profiles: {} };
   let activeAdminTab = "catalog";
   let activeChatRef = null;
 
@@ -70,10 +70,16 @@
     if (user) {
       ref("wallets/" + user.uid).on("value", (s) => { const w=s.val()||{balance:0}; const el=$("wallet-balance"); if(el) el.textContent=Number(w.balance||0).toFixed(2)+" TJS"; });
     } else { const el=$("wallet-balance"); if(el) el.textContent="0.00 TJS"; }
+    if (user) {
+      const provider=(user.providerData||[]).find((p)=>["google.com","facebook.com","custom"].includes(p.providerId));
+      const profileRef=ref("profiles/"+user.uid);
+      profileRef.once("value").then((snap)=>{const old=snap.val()||{};return profileRef.set({uid:user.uid,email:user.email||"",displayName:(user.displayName||"Пользователь").slice(0,80),provider:provider?provider.providerId:"custom",createdAt:old.createdAt||now(),lastSeen:now(),photoURL:user.photoURL||""});}).catch(()=>toast("Не удалось сохранить профиль. Проверьте правила Firebase.","error"));
+    }
     if (isAdmin) {
       ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "orders") renderAdmin(); });
       ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "wallets") renderAdmin(); });
       ref("accountListings").on("value", (s) => { coreData.accountListings = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "accounts") renderAdmin(); });
+      ref("profiles").on("value", (s) => { coreData.profiles = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "users") renderAdmin(); });
     }
   }
 
@@ -184,7 +190,7 @@
 
   function renderAdmin() {
     if (!isAdmin) return;
-    const tabs = [["catalog","Товары"],["promos","Реклама"],["accounts","Аккаунты"],["tournaments","Турниры"],["orders","Заказы"],["wallets","Кошелёк"],["reviews","Отзывы"],["chat","Чат"]];
+    const tabs = [["catalog","Товары"],["promos","Реклама"],["accounts","Аккаунты"],["tournaments","Турниры"],["orders","Заказы"],["wallets","Кошелёк"],["reviews","Отзывы"],["chat","Чат"],["users","Пользователи"]];
     $("shopdrox-admin-tabs").innerHTML = tabs.map((t) => '<button class="' + (activeAdminTab === t[0] ? "active" : "") + '" onclick="shopdroxAdminTab(' + arg(t[0]) + ')">' + t[1] + '</button>').join("");
     const host = $("shopdrox-admin-content");
     if (activeAdminTab === "catalog") renderAdminCatalog(host);
@@ -195,6 +201,7 @@
     if (activeAdminTab === "wallets") renderAdminWallets(host);
     if (activeAdminTab === "reviews") renderAdminReviews(host);
     if (activeAdminTab === "chat") renderAdminChat(host);
+    if (activeAdminTab === "users") renderAdminUsers(host);
   }
 
   function renderAdminCatalog(host) {
@@ -271,6 +278,13 @@
   window.shopdroxApproveWallet=async(uid,rid)=>{const req=coreData.walletRequests[uid]&&coreData.walletRequests[uid][rid];if(!req||req.status!=="pending")return;try{const w=(await ref("wallets/"+uid).once("value")).val()||{balance:0};await ref("wallets/"+uid).set({balance:Number(w.balance||0)+Number(req.amount),updatedAt:now()});await ref("walletRequests/"+uid+"/"+rid+"/status").set("approved");await notify(uid,"Баланс пополнен","На кошелёк зачислено "+req.amount+" TJS.");toast("Баланс зачислен.","success");}catch(e){toast("Не удалось зачислить баланс.","error");}};
   window.shopdroxRejectWallet=async(uid,rid)=>{await ref("walletRequests/"+uid+"/"+rid+"/status").set("rejected");await notify(uid,"Заявка отклонена","Администратор отклонил заявку на пополнение.");};
 
+
+
+  function renderAdminUsers(host) {
+    const rows=Object.values(coreData.profiles||{}).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));
+    host.innerHTML='<h3 class="text-white font-bold">Пользователи ('+rows.length+')</h3>'+(rows.map((u)=>'<div class="sdx-item"><strong class="text-white">'+esc(u.displayName||"Пользователь")+'</strong><p class="sdx-muted">'+esc(u.email)+' • '+esc(u.provider)+'</p><p class="sdx-muted">UID: '+esc(u.uid)+'</p><p class="sdx-muted">Последний вход: '+(u.lastSeen?new Date(u.lastSeen).toLocaleString("ru-RU"):"—")+'</p><button class="sdx-btn" onclick="shopdroxAdminNotifyUser('+arg(u.uid)+')">Отправить уведомление</button></div>').join("")||'<p class="sdx-muted">Пользователей пока нет.</p>');
+  }
+  window.shopdroxAdminNotifyUser=async(uid)=>{const title=prompt("Заголовок уведомления");if(!title)return;const message=prompt("Текст уведомления");if(!message)return;try{await notify(uid,title,message);toast("Уведомление отправлено.","success");}catch(e){toast("Не удалось отправить уведомление.","error");}};
 
   function renderAdminChat(host) {
     const rows=Object.values(coreData.communityChat||{}).sort((a,b)=>b.createdAt-a.createdAt);
