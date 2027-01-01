@@ -11233,8 +11233,26 @@ function switchWalletMode(mode) {
         return;
       }
 
+      const normalizedNick = nick.normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+      const reservedAdminNick = ['admin', 'administrator', 'админ', 'администратор', 'администрация'].includes(normalizedNick);
+      const status = document.getElementById('tournament-join-status-inline') || document.getElementById('tournament-join-status');
+
+      if (reservedAdminNick && !isAdminSession()) {
+        if (status) status.textContent = 'Этот игровой ник зарезервирован для администратора. Выберите другой ник.';
+        return;
+      }
+
+      const nickAlreadyUsed = asArray(state.tournaments).some(t =>
+        asArray(t && t.participants).some(p =>
+          String(p && p.nick || '').normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase() === normalizedNick
+        )
+      );
+      if (nickAlreadyUsed) {
+        if (status) status.textContent = 'Этот игровой ник уже используется в турнирах. Выберите уникальный ник.';
+        return;
+      }
+
       if (trn.participants.some(p => String(p.pid || '').trim().toLowerCase() === pid.toLowerCase())) {
-        const status = document.getElementById('tournament-join-status-inline') || document.getElementById('tournament-join-status');
         if (status) status.textContent = 'Этот игровой ID уже зарегистрирован в турнире.';
         return;
       }
