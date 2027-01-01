@@ -11201,19 +11201,6 @@ function switchWalletMode(mode) {
       renderTournamentDetails();
       setTimeout(() => document.getElementById('tournament-join-nick-inline')?.focus(), 60);
       return;
-
-      /* Legacy modal flow retained below for compatibility. */
-      const title = document.getElementById('tournament-join-title');
-      const hint = document.getElementById('tournament-join-hint');
-      const nick = document.getElementById('tournament-join-nick');
-      const pid = document.getElementById('tournament-join-pid');
-      const modal = document.getElementById('tournament-join-modal');
-      if (title) title.textContent = 'Участие в турнире';
-      if (hint) hint.textContent = trn.title + ' · ' + (trn.gameName || 'Турнир');
-      if (nick) nick.value = '';
-      if (pid) pid.value = '';
-      if (modal) modal.classList.add('open');
-      setTimeout(() => nick?.focus(), 80);
     }
 
     function closeTournamentJoinModal() {
@@ -11241,7 +11228,7 @@ function switchWalletMode(mode) {
       const nick = (document.getElementById('tournament-join-nick-inline')?.value || document.getElementById('tournament-join-nick')?.value || '').trim();
       const pid = (document.getElementById('tournament-join-pid-inline')?.value || document.getElementById('tournament-join-pid')?.value || '').trim();
       if (!nick || !pid) {
-        const status = document.getElementById('tournament-join-status');
+        const status = document.getElementById('tournament-join-status-inline') || document.getElementById('tournament-join-status');
         if (status) status.textContent = 'Заполните ник и игровой ID.';
         return;
       }
@@ -11286,6 +11273,8 @@ function switchWalletMode(mode) {
       const modal = document.getElementById('tournament-detail-modal');
       if (modal) modal.classList.remove('open');
       activeTournamentDetailsId = '';
+      activeJoinTournamentId = '';
+      tournamentJoinFormOpen = false;
       document.body.style.overflow = '';
     }
 
