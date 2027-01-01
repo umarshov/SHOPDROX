@@ -293,9 +293,10 @@
   window.shopdroxDeleteChatMessage=async(k)=>{if(confirm("Удалить сообщение?"))await ref("communityChat/"+k).remove();};
   window.shopdroxDeleteReview=async(k)=>{if(confirm("Удалить отзыв?"))await ref("reviews/"+k).remove();};
 
+
   function renderAdminReviews(host) {
     const rows=Object.values(coreData.reviews||{}).sort((a,b)=>b.createdAt-a.createdAt);
-    host.innerHTML='<h3 class="text-white font-bold">Отзывы</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.author)+' • '+esc(r.game)+'</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="text-xs text-slate-300 mt-2">'+esc(r.text)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxModerateReview('+arg(r.id)+',\'published\')">Опубликовать</button><button class="sdx-btn bad" onclick="shopdroxModerateReview('+arg(r.id)+',\'rejected\')">Отклонить</button></div></div>').join("")||'<p class="sdx-muted">Отзывов пока нет.</p>');
+    host.innerHTML='<h3 class="text-white font-bold">Отзывы</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.author)+' • '+esc(r.game)+'</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="text-xs text-slate-300 mt-2">'+esc(r.text)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxModerateReview('+arg(r.id)+',\'published\')">Опубликовать</button><button class="sdx-btn bad" onclick="shopdroxModerateReview('+arg(r.id)+',\'rejected\')">Отклонить</button><button class="sdx-btn alt" onclick="shopdroxDeleteReview('+arg(r.id)+')">Удалить</button></div></div>').join("")||'<p class="sdx-muted">Отзывов пока нет.</p>');
   }
   window.shopdroxModerateReview=async(k,s)=>{const review=coreData.reviews[k];await ref("reviews/"+k+"/status").set(s);if(review&&review.ownerUid)await notify(review.ownerUid,"Модерация отзыва","Статус вашего отзыва: "+s);toast("Отзыв обновлён.","success");};
 
