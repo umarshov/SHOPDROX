@@ -441,6 +441,14 @@
     }
   }
 
+
+  window.verifyPlayerId = function() {
+    const value=$("modal-player-id").value.trim(),status=$("player-id-status");
+    if(value.length<3){status.textContent="Введите корректный Player ID или логин.";status.className="text-[11px] text-amber-400 mt-1.5";return;}
+    status.textContent="Формат ID принят. Проверка игрока через поставщика станет доступна после подключения API.";
+    status.className="text-[11px] text-slate-300 mt-1.5";
+  };
+
   document.addEventListener("DOMContentLoaded", function () {
     ensureOverlays();
     ensureCommunityUI();
