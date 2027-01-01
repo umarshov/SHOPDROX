@@ -505,6 +505,52 @@
   };
 
 
+  function ensureGameStoreView() {
+    if ($("shopdrox-game-store")) return;
+    const view = document.createElement("section");
+    view.id = "shopdrox-game-store";
+    view.style.cssText = "display:none;position:fixed;inset:0;z-index:85;overflow-y:auto;background:#080b14;padding:clamp(14px,3vw,32px)";
+    view.innerHTML = '<div style="max-width:1180px;margin:0 auto"><button type="button" class="sdx-btn alt" onclick="shopdroxCloseGameStore()">← Назад в каталог</button><div id="shopdrox-game-store-content" style="margin-top:20px"></div></div>';
+    document.body.appendChild(view);
+  }
+
+  window.shopdroxCloseGameStore = function () {
+    const view = $("shopdrox-game-store");
+    if (view) view.style.display = "none";
+    const catalog = $("donate-catalog");
+    if (catalog) catalog.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+
+  window.shopdroxOpenGameStore = function (gameId) {
+    const game = gamesData.find((g) => g.id === gameId);
+    if (!game) return;
+    ensureGameStoreView();
+    const view = $("shopdrox-game-store");
+    const host = $("shopdrox-game-store-content");
+    const cover = safeImage(game.coverUrl);
+    const visual = cover
+      ? '<img src="' + esc(cover) + '" alt="' + esc(game.name) + '" style="width:100%;height:100%;object-fit:cover">'
+      : '<span style="font-size:54px">' + esc(game.emoji || "🎮") + '</span>';
+    const packages = Array.isArray(game.packages) ? game.packages : [];
+    host.innerHTML = '<div class="glass rounded-3xl p-5 sm:p-7 border border-white/10"><div class="flex flex-col sm:flex-row gap-5 items-start"><div class="w-28 h-28 rounded-2xl overflow-hidden flex items-center justify-center bg-gradient-to-br ' + esc(game.gradient || "from-blue-500 to-purple-600") + '">' + visual + '</div><div class="flex-1"><div class="text-xs uppercase tracking-widest text-blue-400 font-bold">Каталог игры</div><h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">' + esc(game.name) + '</h1><p class="text-sm text-slate-400 mt-2">' + esc(game.currency || "Выберите нужный товар") + '</p><p class="text-xs text-slate-500 mt-2">Все доступные товары и пакеты для этой игры</p></div></div></div><div class="mt-6"><h2 class="text-xl font-bold text-white mb-3">Товары и пакеты</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' +
+      (packages.length ? packages.map((pkg, index) => '<div class="glass rounded-2xl p-4 border border-white/10 flex flex-col gap-3"><div><div class="text-base font-bold text-white">' + esc(pkg.amount || ("Пакет " + (index+1))) + '</div><div class="text-lg font-extrabold text-blue-400 mt-1">' + (Number(pkg.price) || 0).toFixed(2) + ' TJS</div></div><button type="button" class="sdx-btn w-full" onclick="shopdroxChooseGamePackage(' + arg(game.id) + ',' + index + ')">Купить</button></div>').join("") : '<div class="glass rounded-2xl p-5 text-sm text-slate-400">Товары пока не добавлены.</div>') +
+      '</div></div>';
+    view.style.display = "block";
+    view.scrollTop = 0;
+  };
+
+  window.shopdroxChooseGamePackage = function (gameId, packageIndex) {
+    const game = gamesData.find((g) => g.id === gameId);
+    if (!game || !Array.isArray(game.packages) || !game.packages[packageIndex]) return;
+    shopdroxCloseGameStore();
+    if (typeof openOrderModal === "function") {
+      openOrderModal(gameId);
+      if (typeof selectPackage === "function") selectPackage(packageIndex);
+    } else {
+      toast("Окно оформления заказа пока недоступно.", "error");
+    }
+  };
+
   // Escape all public database fields before rendering them as HTML.
   window.renderGames = function(list) {
     const grid = document.getElementById("games-grid"); if (!grid) return;
@@ -512,7 +558,7 @@
       const cover = safeImage(g.coverUrl);
       const visual = cover ? '<img src="' + esc(cover) + '" alt="' + esc(g.name) + '" class="w-full h-full object-cover">' : esc(g.emoji || "🎮");
       const price = g.packages && g.packages[0] ? esc(g.packages[0].price) : "—";
-      return '<div data-game-id="' + esc(g.id) + '" onclick="openOrderModal(' + arg(g.id) + ')" class="glass glass-hover rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between group relative overflow-hidden">' +
+      return '<div data-game-id="' + esc(g.id) + '" onclick="shopdroxOpenGameStore(' + arg(g.id) + ')" class="glass glass-hover rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between group relative overflow-hidden">' +
         (g.badge ? '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-blue-600/90 text-[9px] font-extrabold text-white z-10">' + esc(g.badge) + '</span>' : '') +
         '<div><div class="w-full aspect-square rounded-xl bg-gradient-to-br ' + esc(g.gradient || "from-blue-500 to-purple-600") + ' flex items-center justify-center text-4xl mb-3 overflow-hidden">' + visual + '</div><h3 class="font-display font-bold text-xs sm:text-sm text-white">' + esc(g.name) + '</h3><p class="text-[11px] text-slate-400">' + esc(g.currency) + '</p></div>' +
         '<div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]"><span class="text-slate-400">от <strong class="text-white">' + price + ' TJS</strong></span><span class="text-blue-400">Купить →</span></div></div>';
