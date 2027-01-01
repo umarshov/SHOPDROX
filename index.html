@@ -3543,7 +3543,7 @@
         <button type="button" class="nav-pill" data-sec="ACCOUNTS" onclick="switchTopSection('ACCOUNTS')">
           <span class="ico" id="nav-ico-acc"></span> Продажа аккаунтов
         </button>
-        <button type="button" class="nav-pill" data-sec="COMMUNITY" onclick="switchTopSection('COMMUNITY')">🖼️ Аватарки</button>
+        <button type="button" class="nav-pill" data-sec="COMMUNITY" onclick="switchTopSection('COMMUNITY')">🖼️ Лента</button>
         <button type="button" class="nav-pill" data-sec="DONATORS" onclick="switchTopSection('DONATORS')">
           <span class="ico" id="nav-ico-don"></span> Топ донатеры
         </button>
@@ -3553,8 +3553,8 @@
         <button type="button" class="nav-pill" data-sec="REFERRALS" onclick="switchTopSection('REFERRALS')">
           🎁 Рефералы (-5%)
         </button>
-        <button type="button" class="nav-pill" data-sec="WALLET" onclick="switchTopSection('WALLET')">💳 Пополнение / баланс</button>
-        <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer">🤝 Сотрудничество</a>
+        <button type="button" class="nav-pill" data-sec="WALLET" onclick="switchTopSection('WALLET')">💳 Баланс</button>
+        <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer">🤝 Партнёрам</a>
       </nav>
 
       <div class="header-right">
@@ -3613,9 +3613,9 @@
     <nav class="sdx-drawer-nav">
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('MAIN')"><span>🏠</span> Главная</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REVIEWS')"><span>⭐</span> Отзывы</button>
-      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('ACCOUNTS')"><span>🛒</span> Продажа аккаунтов</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('ACCOUNTS')"><span>🛒</span> Аккаунты</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('COMMUNITY')"><span>🖼️</span> Аватарки</button>
-      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('DONATORS')"><span>🏆</span> Топ донатеры</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('DONATORS')"><span>🏆</span> Донатеры</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('TOURNAMENTS')"><span>🎮</span> Турниры</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('WALLET')"><span>💳</span> Пополнение</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REFERRALS')"><span>🎁</span> Рефералы</button>
@@ -9767,7 +9767,7 @@ function switchWalletMode(mode) {
   <nav class="sdx-mobile-bottom-nav" aria-label="Мобильная навигация">
     <button type="button" class="active" data-mobile-sec="MAIN" onclick="switchTopSection('MAIN');sdxSetMobileNav(this)"><span>⌂</span><span>Главная</span></button>
     <button type="button" data-mobile-sec="ACCOUNTS" onclick="switchTopSection('ACCOUNTS');sdxSetMobileNav(this)"><span>🎮</span><span>Аккаунты</span></button>
-    <button type="button" data-mobile-sec="COMMUNITY" onclick="switchTopSection('COMMUNITY');sdxSetMobileNav(this)"><span>💬</span><span>Сообщество</span></button>
+    <button type="button" data-mobile-sec="COMMUNITY" onclick="switchTopSection('COMMUNITY');sdxSetMobileNav(this)"><span>💬</span><span>Лента</span></button>
     <button type="button" data-mobile-sec="WALLET" onclick="switchTopSection('WALLET');sdxSetMobileNav(this)"><span>◈</span><span>Баланс</span></button>
     <button type="button" data-mobile-sec="REVIEWS" onclick="switchTopSection('REVIEWS');sdxSetMobileNav(this)"><span>★</span><span>Отзывы</span></button>
   </nav>
@@ -12234,6 +12234,15 @@ function switchWalletMode(mode) {
 }
 @media(min-width:768px){#shopdrox-mobile-psshop-v4{display:none}}
 @media(prefers-reduced-motion:reduce){.games-strip>*,#games-grid>*,.sdx-mobile-bottom-nav button{transition:none!important}}
+</style>
+
+
+<style id="shopdrox-mobile-short-labels-v5">
+@media(max-width:767px){
+  .top-nav .nav-pill{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+  .sdx-mobile-bottom-nav button{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;letter-spacing:-.02em!important;font-size:clamp(.55rem,2.5vw,.66rem)!important}
+  .sdx-mobile-bottom-nav button span:last-child{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
 </style>
 
 </body>
