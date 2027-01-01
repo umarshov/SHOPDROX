@@ -122,9 +122,9 @@
 
       <!-- Десктопная навигация -->
       <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
-        <a href="#donate-catalog" class="hover:text-white transition-colors flex items-center gap-1.5">
+        <button type="button" onclick="showPage('home')" class="hover:text-white transition-colors flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Донат
-        </a>
+        </button>
         <button type="button" onclick="showPage('accounts')" class="hover:text-white transition-colors">Аккаунты</button>
         <button type="button" onclick="showPage('tournaments')" class="hover:text-white transition-colors flex items-center gap-1.5">
           Турниры
@@ -169,7 +169,7 @@
 
     <!-- Выпадающее мобильное меню -->
     <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-[#090b10]/95 px-4 py-4 space-y-2">
-      <a href="#donate-catalog" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Донат и валюта</a>
+      <button type="button" onclick="showPage('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Донат и валюта</button>
       <button type="button" onclick="showPage('accounts'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Аккаунты для продажи</button>
       <button type="button" onclick="showPage('tournaments'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Турниры</button>
       <button type="button" onclick="showPage('reviews'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Отзывы</button>
@@ -488,7 +488,7 @@
         <div>
           <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider mb-4">Разделы</h4>
           <ul class="space-y-2.5 text-xs text-slate-400">
-            <li><a href="#donate-catalog" class="hover:text-blue-400 transition-colors">Каталог игрового доната</a></li>
+            <li><button onclick="showPage('home')" class="hover:text-blue-400 transition-colors">Каталог игрового доната</button></li>
             <li><button onclick="showPage('accounts')" class="hover:text-blue-400 transition-colors">Аккаунты для продажи</button></li>
             <li><button onclick="showPage('tournaments')" class="hover:text-blue-400 transition-colors">Турниры SHOPDROX Cup</button></li>
             <li><button onclick="showPage('reviews')" class="hover:text-blue-400 transition-colors">Отзывы покупателей</button></li>
