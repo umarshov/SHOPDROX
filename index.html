@@ -429,6 +429,68 @@
       </div>
     </section>
 
+  
+    <!-- Отдельная страница выбранной игры -->
+    <section id="game-detail-page" data-page-section="game" class="hidden space-y-6 scroll-mt-24">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="closeGameDetailPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass text-sm font-semibold text-slate-200 hover:text-white transition-colors">
+          <span aria-hidden="true">←</span> Назад к каталогу
+        </button>
+        <span class="text-xs text-slate-500">SHOPDROX • Магазин игры</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.85fr)] gap-5 lg:gap-6 items-start">
+        <div class="glass rounded-3xl p-4 sm:p-6 space-y-5">
+          <div class="flex items-center gap-4 pb-4 border-b border-white/10">
+            <div id="detail-game-cover" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-3xl shadow-neon"></div>
+            <div class="min-w-0">
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-blue-400">Выбранная игра</span>
+              <h1 id="detail-game-title" class="font-display font-extrabold text-xl sm:text-2xl text-white break-words">Игра</h1>
+              <p id="detail-game-currency" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Выберите товар</h2>
+              <span class="text-[11px] text-slate-500">Пакеты и цены</span>
+            </div>
+            <div id="detail-packages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <aside class="glass rounded-3xl p-4 sm:p-6 space-y-5 lg:sticky lg:top-24">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-purple-300">Оформление заказа</span>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-white mt-1">Ваш заказ</h2>
+          </div>
+          <div>
+            <label for="detail-player-id" id="detail-id-label" class="block text-xs font-semibold text-slate-300 mb-2">Введите Player ID / логин</label>
+            <input id="detail-player-id" type="text" maxlength="120" placeholder="Введите игровой ID или логин" class="w-full px-4 py-3 rounded-xl bg-[#090b10] border border-white/10 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <p id="detail-player-id-status" class="text-[11px] text-slate-400 mt-2">Укажите данные, необходимые для пополнения.</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold text-slate-300 mb-2">Способ оплаты (TJS)</h3>
+            <div id="detail-payment-methods" class="grid grid-cols-2 gap-2"></div>
+          </div>
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-blue-500/10 border border-blue-500/25">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-blue-300">Скидка 2%</div>
+              <p class="text-[11px] text-slate-400">Бонус при активации</p>
+            </div>
+            <button id="detail-discount-btn" type="button" onclick="toggleTgDiscount()" class="shrink-0 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Применить</button>
+          </div>
+          <div class="pt-4 border-t border-white/10 flex items-end justify-between gap-3">
+            <div>
+              <span class="block text-xs text-slate-400">Итого к оплате</span>
+              <strong id="detail-total-price" class="font-display font-black text-2xl text-white">0.00 TJS</strong>
+            </div>
+            <button type="button" onclick="submitOrder()" class="px-4 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-bold shadow-neon">Продолжить</button>
+          </div>
+          <p class="text-[10px] leading-relaxed text-slate-500">Заявка будет создана после входа в аккаунт. Оплата подтверждается администратором.</p>
+        </aside>
+      </div>
+    </section>
+
   </main>
 
   <!-- =========================================================
