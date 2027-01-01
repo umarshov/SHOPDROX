@@ -71,9 +71,15 @@ jobs:
           }
 
           const storageMatches = [...storage.matchAll(/request\.resource\.contentType\.matches\(([^)]+)\)/g)];
-          if (storageMatches.length !== 3 || storageMatches.some(match => !match[1].startsWith("'") && !match[1].startsWith('"'))) {
-            throw new Error('Expected two quoted Storage MIME type regex checks');
-          }
+
+if (
+  storageMatches.length !== 5 ||
+  storageMatches.some(match =>
+    !match[1].startsWith("'") && !match[1].startsWith('"')
+  )
+) {
+  throw new Error('Expected five quoted Storage MIME type regex checks');
+}
           console.log('JSON and required Firebase rule checks passed.');
           NODE
 
