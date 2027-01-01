@@ -5272,7 +5272,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       }
       if (status) status.textContent = 'Открываем безопасный вход через TikTok…';
       shopDroxTikTokPopup = window.open(
-        'https://shopdrox-tiktok-auth.akhmedhalimov649.workers.dev/login',
+        'https://hopdrox-auth.akhmedhalimov649.workers.dev/login',
         'shopdroxTikTokLogin',
         'popup=yes,width=520,height=720'
       );
@@ -5282,7 +5282,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     };
 
     window.addEventListener('message', async (event) => {
-      if (event.origin !== 'https://shopdrox-tiktok-auth.akhmedhalimov649.workers.dev') return;
+      if (event.origin !== 'https://hopdrox-auth.akhmedhalimov649.workers.dev') return;
       if (!shopDroxTikTokPopup || event.source !== shopDroxTikTokPopup) return;
       const data = event.data;
       if (!data || data.type !== 'SHOPDROX_TIKTOK_AUTH' || !data.customToken || !data.user || !data.user.uid) return;
