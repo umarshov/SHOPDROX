@@ -1,0 +1,343 @@
+(function () {
+  "use strict";
+  const ADMIN_EMAIL = "akhmedhalimov649@gmail.com";
+  const ROOT = "shopdroxCore";
+  const db = firebase.database();
+  const storage = firebase.storage();
+  let currentUser = null;
+  let isAdmin = false;
+  let coreData = { catalog: {}, promos: {}, tournaments: {}, orders: {}, wallets: {}, walletRequests: {}, accountListings: {}, reviews: {}, communityChat: {} };
+  let activeAdminTab = "catalog";
+  let activeChatRef = null;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const id = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : "sdx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9));
+  const adminUser = (u) => !!u && u.email === ADMIN_EMAIL && u.emailVerified === true && Array.isArray(u.providerData) && u.providerData.some((p) => p.providerId === "google.com");
+  const ref = (path) => db.ref(ROOT + "/" + path);
+  const now = () => Date.now();
+  const toast = (msg, type) => { if (typeof showToast === "function") showToast(msg, type || "info"); else alert(msg); };
+  const safeImage = (url) => /^https:\/\/[^ ]+$/i.test(String(url || "")) ? String(url) : "";
+
+  function addStyles() {
+    if ($("shopdrox-core-style")) return;
+    const s = document.createElement("style");
+    s.id = "shopdrox-core-style";
+    s.textContent = "#shopdrox-admin-overlay,#shopdrox-user-overlay{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px}#shopdrox-admin-box,#shopdrox-user-box{width:min(1100px,100%);max-height:94vh;overflow:auto;background:#10141f;border:1px solid rgba(139,92,246,.4);border-radius:22px;padding:18px;box-shadow:0 20px 80px #000}#shopdrox-admin-box input,#shopdrox-admin-box textarea,#shopdrox-admin-box select,#shopdrox-user-box input,#shopdrox-user-box textarea{width:100%;background:#090b10;border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:10px;color:#fff;font-size:13px}#shopdrox-admin-box label,#shopdrox-user-box label{display:block;color:#94a3b8;font-size:11px;margin:8px 0 5px}#shopdrox-admin-box button,#shopdrox-user-box button{cursor:pointer} .sdx-btn{padding:9px 12px;border-radius:10px;background:#2563eb;color:#fff;font-size:12px;font-weight:700}.sdx-btn.alt{background:#334155}.sdx-btn.good{background:#059669}.sdx-btn.bad{background:#be123c}.sdx-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.sdx-tabs button{padding:8px 11px;border-radius:10px;background:#1e293b;color:#cbd5e1;font-size:12px}.sdx-tabs button.active{background:#6d28d9;color:#fff}.sdx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.sdx-item{background:#090b10;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:8px 0}.sdx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sdx-muted{font-size:11px;color:#94a3b8}.sdx-hidden{display:none!important}";
+    document.head.appendChild(s);
+  }
+
+  function ensureOverlays() {
+    addStyles();
+    if (!$("shopdrox-admin-overlay")) {
+      const a = document.createElement("div");
+      a.id = "shopdrox-admin-overlay";
+      a.innerHTML = '<div id="shopdrox-admin-box"><div class="sdx-row" style="justify-content:space-between"><div><div style="font-weight:900;font-size:20px;color:#fff">SHOPDROX • Админ-панель</div><div class="sdx-muted">Управление магазином и заявками</div></div><button class="sdx-btn alt" onclick="shopdroxCloseAdmin()">Закрыть ✕</button></div><div id="shopdrox-admin-tabs" class="sdx-tabs"></div><div id="shopdrox-admin-content"></div></div>';
+      a.addEventListener("click", (e) => { if (e.target === a) shopdroxCloseAdmin(); });
+      document.body.appendChild(a);
+    }
+    if (!$("shopdrox-user-overlay")) {
+      const u = document.createElement("div");
+      u.id = "shopdrox-user-overlay";
+      u.innerHTML = '<div id="shopdrox-user-box"><div class="sdx-row" style="justify-content:space-between"><div style="font-weight:900;font-size:19px;color:#fff">Личный кабинет</div><button class="sdx-btn alt" onclick="shopdroxCloseUser()">Закрыть ✕</button></div><div id="shopdrox-user-content"></div></div>';
+      u.addEventListener("click", (e) => { if (e.target === u) shopdroxCloseUser(); });
+      document.body.appendChild(u);
+    }
+  }
+
+  function renderHeaderActions() {
+    const box = $("auth-container");
+    if (!box || !currentUser) return;
+    const adminButton = isAdmin ? '<button class="sdx-btn" onclick="shopdroxOpenAdmin()">Панель администратора</button>' : "";
+    box.insertAdjacentHTML("beforeend", '<div class="flex flex-wrap gap-1.5 mt-1">' + adminButton + '<button class="sdx-btn alt" onclick="shopdroxOpenUser()">Кабинет</button><button class="sdx-btn alt" onclick="shopdroxOpenNotifications()">🔔</button></div>');
+  }
+
+  function onAuth(user) {
+    currentUser = user || null;
+    isAdmin = adminUser(user);
+    const box = $("auth-container");
+    if (box) {
+      box.querySelectorAll(".sdx-header-actions").forEach((n) => n.remove());
+      if (user) {
+        const wrap = document.createElement("div");
+        wrap.className = "sdx-header-actions flex flex-wrap gap-1.5 mt-1";
+        wrap.innerHTML = (isAdmin ? '<button class="sdx-btn" onclick="shopdroxOpenAdmin()">Панель администратора</button>' : "") +
+          '<button class="sdx-btn alt" onclick="shopdroxOpenUser()">Кабинет</button><button class="sdx-btn alt" onclick="shopdroxOpenNotifications()" aria-label="Уведомления">🔔</button>';
+        box.appendChild(wrap);
+      }
+    }
+    if (isAdmin) {
+      ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; });
+      ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; });
+      ref("accountListings").on("value", (s) => { coreData.accountListings = s.val() || {}; });
+    }
+  }
+
+  function listenPublicData() {
+    ref("catalog").on("value", (s) => {
+      coreData.catalog = s.val() || {};
+      Object.keys(coreData.catalog).forEach((gameId) => {
+        const saved = coreData.catalog[gameId] || {};
+        let game = gamesData.find((g) => g.id === gameId);
+        if (!game && saved.name) { game = { id: gameId, name: saved.name, currency: saved.currency || "", category: saved.category || "mobile", badge: saved.badge || "", gradient: saved.gradient || "from-blue-500 to-purple-600", emoji: saved.emoji || "🎮", idLabel: saved.idLabel || "Введите ID игрока", packages: saved.packages || [{ amount:"Пакет", price:0 }] }; gamesData.push(game); }
+        if (game) Object.assign(game, saved);
+      });
+      if (typeof renderGames === "function") renderGames(gamesData);
+    });
+    ref("promos").on("value", (s) => {
+      coreData.promos = s.val() || {};
+      const rows = Object.keys(coreData.promos).sort().map((k) => coreData.promos[k]).filter((x) => x && x.enabled !== false);
+      if (rows.length) {
+        const existingActions = promoSlides.map((p) => p.action);
+        promoSlides.splice(0, promoSlides.length);
+        rows.forEach((p, i) => promoSlides.push({ badge:p.badge || "SHOPDROX", title:p.title || "", desc:p.desc || "", cta:p.cta || "Подробнее", glow:p.glow || "bg-purple-500/30", action: existingActions[i] || (() => document.getElementById("donate-catalog").scrollIntoView({behavior:"smooth"})) }));
+        currentSlideIndex = 0;
+        if (typeof renderPromoSlide === "function") renderPromoSlide();
+      }
+    });
+    ref("accountListings").on("value", (s) => {
+      coreData.accountListings = s.val() || {};
+      const items = [];
+      Object.keys(coreData.accountListings).forEach((sellerUid) => Object.keys(coreData.accountListings[sellerUid] || {}).forEach((listingId) => {
+        const x = coreData.accountListings[sellerUid][listingId];
+        if (!x || x.status !== "approved") return;
+        items.push({ id:x.id, title:x.title, game:x.game, screenshots:Array.isArray(x.photos) ? x.photos : Object.values(x.photos || {}), level:x.category || "Игровой аккаунт", seller:x.sellerName, price:x.price, specs:[x.description || "Описание отсутствует"], sellerUid:x.sellerUid });
+      }));
+      accountsData.splice(0, accountsData.length, ...items);
+      if (typeof renderAccounts === "function") renderAccounts(accountsData);
+    });
+    ref("reviews").on("value", (s) => {
+      coreData.reviews = s.val() || {};
+      const rows = Object.values(coreData.reviews).filter((r) => r && r.status === "published").sort((a,b) => b.createdAt-a.createdAt);
+      reviewsData.splice(0, reviewsData.length, ...rows.map((r) => ({ author:r.author, game:r.game, rating:r.rating, text:r.text, date:new Date(r.createdAt).toLocaleDateString("ru-RU") })));
+      if (typeof renderReviews === "function") renderReviews();
+    });
+    ref("communityChat").limitToLast(80).on("value", (s) => {
+      coreData.communityChat = s.val() || {};
+      communityMessages.splice(0, communityMessages.length, ...Object.values(coreData.communityChat).sort((a,b) => a.createdAt-b.createdAt).map((m) => ({ user:m.author, role:m.role || "Игрок", text:m.text, time:new Date(m.createdAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) })));
+      if (typeof renderCommunityChat === "function") renderCommunityChat();
+    });
+    ref("tournaments").on("value", (s) => { coreData.tournaments = s.val() || {}; renderTournaments(); });
+  }
+
+  function renderTournaments() {
+    const section = $("tournaments-section");
+    if (!section) return;
+    let host = $("shopdrox-tournament-list");
+    if (!host) { host = document.createElement("div"); host.id = "shopdrox-tournament-list"; host.className = "space-y-3"; section.appendChild(host); }
+    const rows = Object.keys(coreData.tournaments || {}).map((k) => coreData.tournaments[k]).filter((t) => t && t.status !== "draft");
+    if (!rows.length) { host.innerHTML = '<div class="glass rounded-2xl p-5 text-sm text-slate-400">Опубликованных турниров пока нет.</div>'; return; }
+    host.innerHTML = rows.map((t) => {
+      const count = Object.keys(t.registrations || {}).length;
+      const joined = currentUser && t.registrations && t.registrations[currentUser.uid];
+      return '<div class="glass rounded-2xl p-5 space-y-2"><div class="flex justify-between gap-3"><strong class="text-white">' + esc(t.title) + '</strong><span class="text-xs text-purple-300">' + esc(t.game) + '</span></div><p class="text-xs text-slate-300">' + esc(t.description || "") + '</p><div class="text-xs text-slate-400">' + count + ' / ' + Number(t.maxPlayers || 48) + ' участников • Приз: ' + esc(t.prize || "Не указан") + '</div><button class="sdx-btn ' + (joined ? "good" : "") + '" onclick="shopdroxJoinTournament(' + JSON.stringify(t.id) + ')" ' + (joined || t.status !== "open" || count >= Number(t.maxPlayers || 48) ? "disabled" : "") + '>' + (joined ? "Вы зарегистрированы" : "Участвовать") + '</button></div>';
+    }).join("");
+  }
+
+  window.shopdroxJoinTournament = async function (tournamentId) {
+    if (!currentUser) return toast("Сначала войдите в аккаунт.", "error");
+    const t = coreData.tournaments[tournamentId];
+    if (!t || t.status !== "open") return toast("Регистрация сейчас закрыта.", "error");
+    const displayName = currentUser.displayName || currentUser.email || "Игрок";
+    try {
+      await ref("tournaments/" + tournamentId + "/registrations/" + currentUser.uid).set({ uid:currentUser.uid, displayName:displayName.slice(0,60), createdAt:now() });
+      toast("Вы зарегистрированы на турнир.", "success");
+    } catch (e) { toast("Не удалось зарегистрироваться. Проверьте правила Firebase.", "error"); }
+  };
+
+  window.shopdroxOpenAdmin = function () {
+    if (!adminUser(currentUser)) return toast("Доступ запрещён.", "error");
+    ensureOverlays();
+    $("shopdrox-admin-overlay").style.display = "flex";
+    renderAdmin();
+  };
+  window.shopdroxCloseAdmin = function () { if ($("shopdrox-admin-overlay")) $("shopdrox-admin-overlay").style.display = "none"; };
+  window.shopdroxAdminTab = function (tab) { activeAdminTab = tab; renderAdmin(); };
+
+  function renderAdmin() {
+    if (!isAdmin) return;
+    const tabs = [["catalog","Товары"],["promos","Реклама"],["accounts","Аккаунты"],["tournaments","Турниры"],["orders","Заказы"],["wallets","Кошелёк"],["reviews","Отзывы"]];
+    $("shopdrox-admin-tabs").innerHTML = tabs.map((t) => '<button class="' + (activeAdminTab === t[0] ? "active" : "") + '" onclick="shopdroxAdminTab(' + JSON.stringify(t[0]) + ')">' + t[1] + '</button>').join("");
+    const host = $("shopdrox-admin-content");
+    if (activeAdminTab === "catalog") renderAdminCatalog(host);
+    if (activeAdminTab === "promos") renderAdminPromos(host);
+    if (activeAdminTab === "accounts") renderAdminAccounts(host);
+    if (activeAdminTab === "tournaments") renderAdminTournaments(host);
+    if (activeAdminTab === "orders") renderAdminOrders(host);
+    if (activeAdminTab === "wallets") renderAdminWallets(host);
+    if (activeAdminTab === "reviews") renderAdminReviews(host);
+  }
+
+  function renderAdminCatalog(host) {
+    host.innerHTML = '<h3 class="text-white font-bold mb-3">Добавить или изменить товар</h3><form id="sdx-product-form" class="sdx-grid"><div><label>ID (латиницей)</label><input name="id" required placeholder="pubg"></div><div><label>Название</label><input name="name" required></div><div><label>Валюта / описание</label><input name="currency"></div><div><label>Категория</label><select name="category"><option value="mobile">Мобильная</option><option value="pc">ПК</option><option value="services">Сервис</option></select></div><div><label>Эмодзи</label><input name="emoji" value="🎮"></div><div><label>Обложка (URL HTTPS)</label><input name="coverUrl" placeholder="https://..."></div><div><label>Загрузить обложку с устройства</label><input name="coverFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div><label>Пакеты JSON [{\"amount\":\"60 UC\",\"price\":10.5}]</label><textarea name="packages" rows="4" required>[{\"amount\":\"60 UC\",\"price\":10.5}]</textarea></div><div class="sdx-row"><button class="sdx-btn" type="submit">Сохранить товар</button><button class="sdx-btn alt" type="reset">Очистить</button></div></form><div class="mt-5"><h3 class="text-white font-bold">Текущие товары</h3>' + gamesData.map((g) => '<div class="sdx-item sdx-row"><strong class="text-white">' + esc(g.name) + '</strong><span class="sdx-muted">' + esc(g.id) + '</span><span class="sdx-muted">' + (g.packages && g.packages[0] ? esc(g.packages[0].price) + " TJS" : "") + '</span><button class="sdx-btn alt" onclick="shopdroxEditProduct(' + JSON.stringify(g.id) + ')">Изменить</button><button class="sdx-btn bad" onclick="shopdroxDeleteProduct(' + JSON.stringify(g.id) + ')">Удалить</button></div>').join("") + '</div>';
+    $("sdx-product-form").onsubmit = saveProduct;
+  }
+
+  window.shopdroxEditProduct = function (gameId) {
+    const g = gamesData.find((x) => x.id === gameId); if (!g) return;
+    const f = $("sdx-product-form");
+    ["id","name","currency","category","emoji","coverUrl"].forEach((k) => { if (f.elements[k]) f.elements[k].value = g[k] || ""; });
+    f.elements.packages.value = JSON.stringify(g.packages || [], null, 2);
+  };
+  window.shopdroxDeleteProduct = async function (gameId) {
+    if (!confirm("Удалить товар " + gameId + "?")) return;
+    try { await ref("catalog/" + gameId).remove(); toast("Товар удалён.", "success"); } catch(e) { toast("Не удалось удалить товар.", "error"); }
+  };
+
+  async function saveProduct(e) {
+    e.preventDefault();
+    const f = e.currentTarget, v = Object.fromEntries(new FormData(f).entries());
+    let packages;
+    try { packages = JSON.parse(v.packages); if (!Array.isArray(packages) || !packages.length || packages.some((p) => !p.amount || !Number.isFinite(Number(p.price)) || Number(p.price) < 0)) throw new Error(); }
+    catch (_) { return toast("Проверьте JSON пакетов и цены.", "error"); }
+    const gameId = String(v.id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
+    if (!gameId || !v.name.trim()) return toast("Заполните ID и название.", "error");
+    let coverUrl = safeImage(v.coverUrl);
+    const file = f.elements.coverFile.files[0];
+    try {
+      if (file) coverUrl = await uploadFile(file, "product-covers/" + currentUser.uid + "/" + gameId + "-" + now());
+      const existing = gamesData.find((g) => g.id === gameId) || {};
+      const payload = { id:gameId, name:v.name.trim().slice(0,80), currency:v.currency.trim().slice(0,80), category:v.category, emoji:v.emoji || "🎮", coverUrl:coverUrl || existing.coverUrl || "", gradient:existing.gradient || "from-blue-500 to-purple-600", badge:existing.badge || "", idLabel:existing.idLabel || "Введите ID игрока", packages:packages.map((p) => ({ amount:String(p.amount).slice(0,60), price:Number(p.price) })) };
+      await ref("catalog/" + gameId).set(payload);
+      toast("Товар сохранён.", "success");
+      renderAdmin();
+    } catch (err) { toast("Ошибка сохранения товара. Проверьте Firebase Database и Storage.", "error"); }
+  }
+
+  function renderAdminPromos(host) {
+    host.innerHTML = '<h3 class="text-white font-bold mb-3">Рекламный слайд</h3><form id="sdx-promo-form" class="sdx-grid"><div><label>ID слайда</label><input name="id" required placeholder="promo1"></div><div><label>Бейдж</label><input name="badge"></div><div><label>Заголовок</label><input name="title" required></div><div><label>Текст</label><textarea name="desc" rows="3"></textarea></div><div><label>Текст кнопки</label><input name="cta" value="Подробнее"></div><div class="sdx-row"><button class="sdx-btn">Сохранить рекламу</button></div></form><div class="mt-4">' + Object.keys(coreData.promos).map((k) => { const p=coreData.promos[k]; return '<div class="sdx-item sdx-row"><div class="flex-1"><strong class="text-white">' + esc(p.title) + '</strong><div class="sdx-muted">' + esc(k) + '</div></div><button class="sdx-btn alt" onclick="shopdroxTogglePromo(' + JSON.stringify(k) + ')">' + (p.enabled === false ? "Включить" : "Выключить") + '</button><button class="sdx-btn bad" onclick="shopdroxDeletePromo(' + JSON.stringify(k) + ')">Удалить</button></div>'; }).join("") + '</div>';
+    $("sdx-promo-form").onsubmit = async (e) => { e.preventDefault(); const v=Object.fromEntries(new FormData(e.currentTarget).entries()); const key=v.id.toLowerCase().replace(/[^a-z0-9_-]/g,""); if(!key) return; try { await ref("promos/"+key).set({id:key,badge:v.badge,title:v.title,desc:v.desc,cta:v.cta,enabled:true}); toast("Реклама сохранена.","success"); } catch(err){toast("Не удалось сохранить рекламу.","error");} };
+  }
+  window.shopdroxTogglePromo = async (k) => { const p=coreData.promos[k]; if(p) await ref("promos/"+k+"/enabled").set(p.enabled === false); };
+  window.shopdroxDeletePromo = async (k) => { if(confirm("Удалить слайд?")) await ref("promos/"+k).remove(); };
+
+  function flattenListings() {
+    const out=[]; Object.keys(coreData.accountListings || {}).forEach((uid) => Object.keys(coreData.accountListings[uid] || {}).forEach((key) => { const x=coreData.accountListings[uid][key]; if(x) out.push(x); })); return out;
+  }
+  function renderAdminAccounts(host) {
+    const rows=flattenListings();
+    host.innerHTML = '<h3 class="text-white font-bold">Объявления аккаунтов (' + rows.length + ')</h3>' + (rows.map((x) => '<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">' + esc(x.title) + '</strong><span class="sdx-muted">' + esc(x.status) + '</span></div><p class="sdx-muted">' + esc(x.game) + ' • ' + esc(x.sellerName) + ' • ' + esc(x.price) + ' TJS</p><p class="text-xs text-slate-300">' + esc(x.description) + '</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxModerateListing(' + JSON.stringify(x.sellerUid) + ',' + JSON.stringify(x.id) + ',\\'approved\\')">Одобрить</button><button class="sdx-btn bad" onclick="shopdroxModerateListing(' + JSON.stringify(x.sellerUid) + ',' + JSON.stringify(x.id) + ',\\'rejected\\')">Отклонить</button><button class="sdx-btn alt" onclick="shopdroxModerateListing(' + JSON.stringify(x.sellerUid) + ',' + JSON.stringify(x.id) + ',\\'sold\\')">Продано</button></div></div>').join("") || '<p class="sdx-muted">Объявлений пока нет.</p>');
+  }
+  window.shopdroxModerateListing = async (uid, listingId, status) => { try { await ref("accountListings/"+uid+"/"+listingId+"/status").set(status); await notify(uid,"Объявление обновлено","Статус вашего объявления: "+status); toast("Статус объявления изменён.","success"); } catch(e){toast("Не удалось изменить объявление.","error");} };
+
+  function renderAdminTournaments(host) {
+    host.innerHTML = '<h3 class="text-white font-bold mb-3">Создать турнир</h3><form id="sdx-tournament-form" class="sdx-grid"><div><label>Название</label><input name="title" required></div><div><label>Игра</label><select name="game">' + gamesData.map((g)=>'<option>'+esc(g.name)+'</option>').join("") + '</select></div><div><label>Максимум участников</label><input name="maxPlayers" type="number" min="2" max="256" value="48"></div><div><label>Приз</label><input name="prize"></div><div><label>Описание</label><textarea name="description" rows="2"></textarea></div><div><label>Статус</label><select name="status"><option value="open">Открыть регистрацию</option><option value="draft">Черновик</option><option value="closed">Закрыть</option></select></div><button class="sdx-btn">Создать турнир</button></form><h3 class="text-white font-bold mt-5">Текущие турниры</h3>' + Object.keys(coreData.tournaments).map((k)=>{const t=coreData.tournaments[k];return '<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(t.title)+'</strong><span class="sdx-muted">'+Object.keys(t.registrations||{}).length+'/'+t.maxPlayers+'</span></div><div class="sdx-row mt-2"><button class="sdx-btn alt" onclick="shopdroxSetTournamentStatus('+JSON.stringify(k)+',\\'open\\')">Открыть</button><button class="sdx-btn alt" onclick="shopdroxSetTournamentStatus('+JSON.stringify(k)+',\\'closed\\')">Закрыть</button><button class="sdx-btn bad" onclick="shopdroxDeleteTournament('+JSON.stringify(k)+')">Удалить</button></div></div>';}).join("");
+    $("sdx-tournament-form").onsubmit=async(e)=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget).entries());const key=id();try{await ref("tournaments/"+key).set({id:key,title:v.title,game:v.game,maxPlayers:Math.min(256,Math.max(2,Number(v.maxPlayers)||48)),prize:v.prize,description:v.description,status:v.status,createdAt:now()});toast("Турнир создан.","success");}catch(err){toast("Не удалось создать турнир.","error");}};
+  }
+  window.shopdroxSetTournamentStatus=async(k,s)=>ref("tournaments/"+k+"/status").set(s);
+  window.shopdroxDeleteTournament=async(k)=>{if(confirm("Удалить турнир?"))await ref("tournaments/"+k).remove();};
+
+  function renderAdminOrders(host) {
+    const rows=[]; Object.keys(coreData.orders||{}).forEach((uid)=>Object.keys(coreData.orders[uid]||{}).forEach((k)=>rows.push({...coreData.orders[uid][k],uid})));
+    host.innerHTML='<h3 class="text-white font-bold">Заказы ('+rows.length+')</h3>'+ (rows.map((o)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(o.title)+'</strong><span class="sdx-muted">'+esc(o.status)+'</span></div><p class="sdx-muted">'+esc(o.uid)+' • '+esc(o.amount)+' TJS • '+esc(o.paymentMethod||"")+'</p><p class="text-xs text-slate-300">'+esc(o.playerId||"")+' • '+new Date(o.createdAt).toLocaleString("ru-RU")+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxSetOrderStatus('+JSON.stringify(o.uid)+','+JSON.stringify(o.id)+',\\'paid\\')">Оплата получена</button><button class="sdx-btn" onclick="shopdroxSetOrderStatus('+JSON.stringify(o.uid)+','+JSON.stringify(o.id)+',\\'processing\\')">В работе</button><button class="sdx-btn alt" onclick="shopdroxSetOrderStatus('+JSON.stringify(o.uid)+','+JSON.stringify(o.id)+',\\'completed\\')">Завершить</button><button class="sdx-btn bad" onclick="shopdroxSetOrderStatus('+JSON.stringify(o.uid)+','+JSON.stringify(o.id)+',\\'cancelled\\')">Отменить</button></div></div>').join("")||'<p class="sdx-muted">Заказов пока нет.</p>');
+  }
+  window.shopdroxSetOrderStatus=async(uid,orderId,status)=>{try{await ref("orders/"+uid+"/"+orderId+"/status").set(status);await notify(uid,"Обновление заказа","Статус заказа "+orderId+": "+status);toast("Статус заказа обновлён.","success");}catch(e){toast("Ошибка обновления заказа.","error");}};
+
+  function renderAdminWallets(host) {
+    const rows=[];Object.keys(coreData.walletRequests||{}).forEach((uid)=>Object.keys(coreData.walletRequests[uid]||{}).forEach((k)=>rows.push({...coreData.walletRequests[uid][k],uid})));
+    host.innerHTML='<h3 class="text-white font-bold">Заявки на пополнение кошелька</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.amount)+' TJS</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="sdx-muted">'+esc(r.uid)+' • '+esc(r.method)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxApproveWallet('+JSON.stringify(r.uid)+','+JSON.stringify(r.id)+')">Подтвердить и зачислить</button><button class="sdx-btn bad" onclick="shopdroxRejectWallet('+JSON.stringify(r.uid)+','+JSON.stringify(r.id)+')">Отклонить</button></div></div>').join("")||'<p class="sdx-muted">Заявок пока нет.</p>');
+  }
+  window.shopdroxApproveWallet=async(uid,rid)=>{const req=coreData.walletRequests[uid]&&coreData.walletRequests[uid][rid];if(!req||req.status!=="pending")return;try{const w=(await ref("wallets/"+uid).once("value")).val()||{balance:0};await ref("wallets/"+uid).set({balance:Number(w.balance||0)+Number(req.amount),updatedAt:now()});await ref("walletRequests/"+uid+"/"+rid+"/status").set("approved");await notify(uid,"Баланс пополнен","На кошелёк зачислено "+req.amount+" TJS.");toast("Баланс зачислен.","success");}catch(e){toast("Не удалось зачислить баланс.","error");}};
+  window.shopdroxRejectWallet=async(uid,rid)=>{await ref("walletRequests/"+uid+"/"+rid+"/status").set("rejected");await notify(uid,"Заявка отклонена","Администратор отклонил заявку на пополнение.");};
+
+  function renderAdminReviews(host) {
+    const rows=Object.values(coreData.reviews||{}).sort((a,b)=>b.createdAt-a.createdAt);
+    host.innerHTML='<h3 class="text-white font-bold">Отзывы</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.author)+' • '+esc(r.game)+'</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="text-xs text-slate-300 mt-2">'+esc(r.text)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxModerateReview('+JSON.stringify(r.id)+',\\'published\\')">Опубликовать</button><button class="sdx-btn bad" onclick="shopdroxModerateReview('+JSON.stringify(r.id)+',\\'rejected\\')">Отклонить</button></div></div>').join("")||'<p class="sdx-muted">Отзывов пока нет.</p>');
+  }
+  window.shopdroxModerateReview=async(k,s)=>{await ref("reviews/"+k+"/status").set(s);toast("Отзыв обновлён.","success");};
+
+  async function uploadFile(file,path) {
+    if (!file || !/^image\\/(jpeg|png|webp)$/.test(file.type) || file.size>8*1024*1024) throw new Error("invalid image");
+    const task=storage.ref(path).put(file,{contentType:file.type});
+    const snap=await task;
+    return await snap.ref.getDownloadURL();
+  }
+  async function notify(uid,title,text) {
+    const key=id(); return ref("notifications/"+uid+"/"+key).set({id:key,title:String(title).slice(0,100),text:String(text).slice(0,500),createdAt:now(),read:false});
+  }
+
+  window.shopdroxOpenUser=async function(){
+    if(!currentUser)return toast("Войдите в аккаунт.","error");
+    ensureOverlays();$("shopdrox-user-overlay").style.display="flex";
+    const [wallet,orders,requests]=await Promise.all([ref("wallets/"+currentUser.uid).once("value"),ref("orders/"+currentUser.uid).once("value"),ref("walletRequests/"+currentUser.uid).once("value")]);
+    const w=wallet.val()||{balance:0}, o=orders.val()||{}, r=requests.val()||{};
+    $("shopdrox-user-content").innerHTML='<div class="sdx-item mt-4"><div class="sdx-muted">Баланс кошелька</div><div class="text-2xl font-black text-emerald-400">'+Number(w.balance||0).toFixed(2)+' TJS</div></div><h3 class="text-white font-bold mt-4">Мои заказы</h3>'+Object.values(o).map((x)=>'<div class="sdx-item"><strong class="text-white">'+esc(x.title)+'</strong><p class="sdx-muted">'+esc(x.amount)+' TJS • '+esc(x.status)+'</p></div>').join("")+'<h3 class="text-white font-bold mt-4">Заявки на пополнение</h3>'+Object.values(r).map((x)=>'<div class="sdx-item"><span class="text-white">'+esc(x.amount)+' TJS</span><span class="sdx-muted"> • '+esc(x.status)+'</span></div>').join("")+'<h3 class="text-white font-bold mt-4">Продать аккаунт</h3><form id="sdx-listing-form" class="sdx-grid"><div><label>Игра</label><select name="game">'+gamesData.map((g)=>'<option>'+esc(g.name)+'</option>').join("")+'</select></div><div><label>Название объявления</label><input name="title" required maxlength="120"></div><div><label>Категория / уровень</label><input name="category" required maxlength="80"></div><div><label>Цена TJS</label><input name="price" type="number" min="1" step="0.01" required></div><div><label>Описание</label><textarea name="description" rows="3" maxlength="2000"></textarea></div><div><label>Фото аккаунта</label><input name="photos" type="file" accept="image/png,image/jpeg,image/webp" multiple></div><button class="sdx-btn">Отправить на проверку</button></form>';
+    $("sdx-listing-form").onsubmit=submitListing;
+  };
+  window.shopdroxCloseUser=()=>{if($("shopdrox-user-overlay"))$("shopdrox-user-overlay").style.display="none";};
+
+  async function submitListing(e) {
+    e.preventDefault(); if(!currentUser)return;
+    const f=e.currentTarget,v=Object.fromEntries(new FormData(f).entries()),files=Array.from(f.elements.photos.files||[]);
+    if(!files.length)return toast("Добавьте хотя бы одно фото.","error");
+    try{
+      const key=id(),photos=[];
+      for(let i=0;i<Math.min(files.length,8);i++)photos.push(await uploadFile(files[i],"marketplace-listings/"+currentUser.uid+"/"+key+"-"+i));
+      const listing={id:key,sellerUid:currentUser.uid,sellerName:(currentUser.displayName||currentUser.email||"Продавец").slice(0,60),game:v.game,title:v.title,category:v.category,price:Number(v.price),description:v.description||"",photos,status:"pending_review",createdAt:now()};
+      await ref("accountListings/"+currentUser.uid+"/"+key).set(listing);
+      await notify(ADMIN_EMAIL,"Новое объявление","Поступило объявление на проверку: "+listing.title);
+      toast("Объявление отправлено на проверку модератору.","success");shopdroxOpenUser();
+    }catch(err){toast("Не удалось отправить объявление. Проверьте Storage Rules.","error");}
+  }
+
+  window.shopdroxOpenNotifications=async function(){
+    if(!currentUser)return toast("Войдите в аккаунт.","error");
+    const s=await ref("notifications/"+currentUser.uid).once("value"),items=Object.values(s.val()||{}).sort((a,b)=>b.createdAt-a.createdAt);
+    ensureOverlays();$("shopdrox-user-overlay").style.display="flex";
+    $("shopdrox-user-content").innerHTML='<h3 class="text-white font-bold mt-4">Уведомления</h3>'+(items.map((n)=>'<div class="sdx-item"><strong class="text-white">'+esc(n.title)+'</strong><p class="text-xs text-slate-300">'+esc(n.text)+'</p><span class="sdx-muted">'+new Date(n.createdAt).toLocaleString("ru-RU")+'</span></div>').join("")||'<p class="sdx-muted mt-4">Новых уведомлений нет.</p>');
+  };
+
+  window.submitOrder=async function(){
+    if(!currentUser)return toast("Для оформления заказа войдите в аккаунт.","error");
+    if(!selectedGame)return;
+    const playerId=$("modal-player-id").value.trim(); if(!playerId)return toast("Укажите Player ID или логин.","error");
+    const pkg=selectedGame.packages[selectedPackageIndex],pm=paymentMethods.find((p)=>p.id===selectedPaymentId);
+    let amount=Number(pkg.price);if(tgDiscountActive)amount*=.98;
+    const key=id(),order={id:key,ownerUid:currentUser.uid,type:"topup",title:selectedGame.name+" • "+pkg.amount,amount:Number(amount.toFixed(2)),currency:"TJS",status:"pending_payment",paymentMethod:pm?pm.name:"Не выбран",playerId:playerId.slice(0,120),productId:selectedGame.id,createdAt:now()};
+    try{await ref("orders/"+currentUser.uid+"/"+key).set(order);closeModal("order-modal");toast("Заявка создана. Оплата будет подтверждена администратором после проверки.","success");}
+    catch(e){toast("Не удалось создать заказ. Проверьте подключение Firebase.","error");}
+  };
+
+  window.topUpWallet=async function(amount){
+    if(!currentUser)return toast("Войдите в аккаунт, чтобы пополнить кошелёк.","error");
+    const method=paymentMethods.find((p)=>p.id===selectedPaymentId)||paymentMethods[0],key=id();
+    try{await ref("walletRequests/"+currentUser.uid+"/"+key).set({id:key,ownerUid:currentUser.uid,amount:Number(amount),method:method.name,status:"pending",createdAt:now()});closeModal("wallet-modal");toast("Заявка на пополнение создана. Баланс изменится после подтверждения администратором.","success");}
+    catch(e){toast("Не удалось создать заявку на пополнение.","error");}
+  };
+
+  window.sendCommunityMessage=async function(e){
+    e.preventDefault();if(!currentUser)return toast("Войдите в аккаунт, чтобы писать в чат.","error");
+    const input=$("chat-input"),text=input.value.trim();if(!text)return;
+    const key=id();try{await ref("communityChat/"+key).set({id:key,ownerUid:currentUser.uid,author:(currentUser.displayName||"Игрок").slice(0,60),text:text.slice(0,500),createdAt:now(),role:isAdmin?"Админ":"Игрок"});input.value="";}catch(err){toast("Не удалось отправить сообщение.","error");}
+  };
+
+  window.submitNewReview=async function(e){
+    e.preventDefault();if(!currentUser)return toast("Войдите в аккаунт, чтобы оставить отзыв.","error");
+    const author=$("rev-name").value.trim(),game=$("rev-game").value.trim(),text=$("rev-text").value.trim();if(!author||!game||!text)return;
+    const key=id();try{await ref("reviews/"+key).set({id:key,ownerUid:currentUser.uid,author:author.slice(0,60),game:game.slice(0,100),rating:5,text:text.slice(0,1000),status:"pending",createdAt:now()});closeModal("info-modal");toast("Отзыв отправлен на модерацию.","success");}catch(err){toast("Не удалось отправить отзыв.","error");}
+  };
+
+  window.openAccountModal=async function(accId){
+    if(!currentUser)return toast("Войдите в аккаунт, чтобы связаться с продавцом.","error");
+    const acc=accountsData.find((x)=>x.id===accId);if(!acc)return;
+    const sellerUid=acc.sellerUid;if(!sellerUid)return toast("Не удалось определить продавца.","error");
+    const buyerUid=currentUser.uid,chatRef=ref("accountChats/"+accId+"/"+sellerUid+"/"+buyerUid);activeChatRef=chatRef;
+    const body=$("account-modal-body");
+    body.innerHTML='<div class="space-y-3"><h3 class="text-white font-bold text-xl">'+esc(acc.title)+'</h3><p class="text-xs text-slate-400">'+esc(acc.game)+' • '+esc(acc.price)+' TJS • Продавец: '+esc(acc.seller)+'</p><div class="grid grid-cols-2 gap-2">'+(acc.screenshots||[]).map((x)=>'<img src="'+esc(safeImage(x))+'" class="w-full h-36 object-cover rounded-xl" alt="Фото аккаунта">').join("")+'</div><p class="text-sm text-slate-300">'+esc((acc.specs||[]).join(" • "))+'</p><div id="sdx-account-chat" class="max-h-52 overflow-y-auto space-y-2 bg-black/30 rounded-xl p-3"></div><form id="sdx-account-chat-form" class="flex gap-2"><input id="sdx-account-chat-input" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/40 text-white" placeholder="Написать продавцу..." required><button class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Отправить</button></form><button class="sdx-btn" onclick="shopdroxBuyAccount('+JSON.stringify(acc.id)+')">Оставить заявку на покупку</button></div>';
+    chatRef.limitToLast(60).on("value",(s)=>{const msgs=Object.values(s.val()||{}).sort((a,b)=>a.createdAt-b.createdAt);$("sdx-account-chat").innerHTML=msgs.map((m)=>'<div class="rounded-lg bg-white/5 p-2 text-xs"><strong class="text-blue-300">'+esc(m.senderName)+'</strong><p class="text-slate-200">'+esc(m.text)+'</p></div>').join("");});
+    $("sdx-account-chat-form").onsubmit=async(e)=>{e.preventDefault();const text=$("sdx-account-chat-input").value.trim();if(!text)return;const key=id();try{await chatRef.child(key).set({id:key,senderUid:currentUser.uid,senderName:(currentUser.displayName||"Пользователь").slice(0,60),text:text.slice(0,1000),createdAt:now()});$("sdx-account-chat-input").value="";await notify(sellerUid,"Новое сообщение по аккаунту",acc.title);}catch(err){toast("Не удалось отправить сообщение.","error");}};
+    $("account-modal").classList.remove("hidden");$("account-modal").classList.add("flex");
+  };
+
+  window.shopdroxBuyAccount=async function(accId){
+    const acc=accountsData.find((x)=>x.id===accId);if(!acc||!currentUser)return;
+    const key=id(),order={id:key,ownerUid:currentUser.uid,type:"account",title:acc.title,amount:Number(acc.price),currency:"TJS",status:"pending_payment",createdAt:now(),productId:accId};
+    try{await ref("orders/"+currentUser.uid+"/"+key).set(order);await notify(acc.sellerUid,"Заявка на покупку",acc.title);closeModal("account-modal");toast("Заявка отправлена. Администратор свяжется для подтверждения сделки.","success");}catch(e){toast("Не удалось создать заявку.","error");}
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    ensureOverlays();
+    listenPublicData();
+    shopdroxAuth.onAuthStateChanged(onAuth);
+  });
+})();
