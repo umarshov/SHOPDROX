@@ -76,6 +76,7 @@
       profileRef.once("value").then((snap)=>{const old=snap.val()||{};return profileRef.set({uid:user.uid,email:user.email||"",displayName:(user.displayName||"Пользователь").slice(0,80),provider:provider?provider.providerId:"custom",createdAt:old.createdAt||now(),lastSeen:now(),photoURL:user.photoURL||""});}).catch(()=>toast("Не удалось сохранить профиль. Проверьте правила Firebase.","error"));
     }
     if (isAdmin) {
+      ref("promos").once("value").then((snap)=>{if(!snap.exists()){const initial={};promoSlides.forEach((p,i)=>{initial["slide-"+(i+1)]={id:"slide-"+(i+1),badge:p.badge,title:p.title,desc:p.desc,cta:p.cta,glow:p.glow,enabled:true};});return ref("promos").set(initial);}}).catch(()=>{});
       ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "orders") renderAdmin(); });
       ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "wallets") renderAdmin(); });
       ref("accountListings").on("value", (s) => { coreData.accountListings = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "accounts") renderAdmin(); });
@@ -132,7 +133,7 @@
       if (typeof renderCommunityChat === "function") renderCommunityChat();
       if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "chat") renderAdmin();
     });
-    ref("tournaments").on("value", (s) => { coreData.tournaments = s.val() || {}; renderTournaments(); });
+    ref("tournaments").on("value", (s) => { coreData.tournaments = s.val() || {}; renderTournaments(); if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "tournaments") renderAdmin(); });
   }
 
 
