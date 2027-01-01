@@ -4600,8 +4600,9 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
   <div class="modal-backdrop" id="google-modal" role="dialog" aria-modal="true" aria-labelledby="google-modal-title">
     <div class="modal-card" style="max-width:520px;">
       <button type="button" class="modal-x" onclick="closeGoogleModal()" aria-label="Закрыть окно входа">&times;</button>
-      <h2 id="google-modal-title" style="margin-bottom:0.6rem;">Аккаунт Google и данные</h2>
-      <p id="google-auth-status" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">Вы не вошли в аккаунт Google.</p>
+      <h2 id="google-modal-title" style="margin-bottom:0.6rem;">Добро пожаловать в ShopDrox</h2>
+      <p class="sdx-auth-subtitle">Войдите, чтобы продолжить покупки и пользоваться всеми возможностями магазина.</p>
+      <p id="google-auth-status" style="font-size:0.82rem; color:var(--text-muted); margin:0 0 12px;text-align:center;">Выберите удобный способ авторизации.</p>
       <section style="margin:12px 0;padding:12px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(15,23,42,.35);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
           <strong style="font-size:.9rem;">История входов</strong>
@@ -4726,6 +4727,84 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     @media(max-width:380px){
       #google-modal .sdx-auth-provider-stack>.auth-provider-button{height:54px!important;min-height:54px!important}
     }
+
+    /* ShopDrox sign-in refresh — visual-only; provider handlers and Telegram widget stay intact */
+    #google-modal .modal-card{
+      max-width:460px!important;width:calc(100% - 28px)!important;
+      padding:30px 26px 24px!important;border:1px solid rgba(139,92,246,.34)!important;
+      border-radius:26px!important;
+      background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.22),transparent 55%),linear-gradient(155deg,#17152a 0%,#101827 58%,#111827 100%)!important;
+      box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 38px rgba(124,58,237,.13)!important
+    }
+    #google-modal #google-modal-title{
+      display:block!important;text-align:center!important;color:#fff!important;
+      font-size:1.45rem!important;font-weight:900!important;letter-spacing:-.035em!important;
+      margin:4px 30px 7px!important
+    }
+    #google-modal .sdx-auth-subtitle{
+      display:block!important;text-align:center!important;color:#aab5ca!important;
+      font-size:.88rem!important;line-height:1.5!important;margin:0 8px 14px!important
+    }
+    #google-modal #google-auth-status{
+      display:block!important;min-height:18px!important;padding:8px 10px!important;
+      border-radius:11px!important;background:rgba(148,163,184,.075)!important;
+      color:#b9c6da!important;line-height:1.4!important
+    }
+    #google-modal .sdx-auth-provider-stack{
+      display:flex!important;flex-direction:column!important;align-items:stretch!important;
+      gap:11px!important;width:100%!important;margin:14px 0 0!important;
+      padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important
+    }
+    #google-modal .sdx-auth-provider-stack>.auth-provider-button{
+      position:relative!important;display:flex!important;align-items:center!important;
+      justify-content:center!important;gap:12px!important;width:100%!important;
+      height:58px!important;min-height:58px!important;padding:0 18px!important;
+      box-sizing:border-box!important;border-radius:15px!important;
+      font-size:.96rem!important;font-weight:800!important;letter-spacing:.005em!important;
+      transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important
+    }
+    #google-modal .sdx-auth-provider-stack>.auth-provider-button svg{
+      width:23px!important;height:23px!important;flex:0 0 23px!important
+    }
+    #google-modal .sdx-auth-provider-stack>.auth-provider-button:hover{
+      transform:translateY(-2px)!important;filter:brightness(1.06)!important
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-google{
+      background:#fff!important;color:#202124!important;border:1px solid #e2e5eb!important;
+      box-shadow:0 7px 18px rgba(0,0,0,.16)!important
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-facebook{
+      background:linear-gradient(110deg,#287cf0,#1762cf)!important;color:#fff!important;
+      border:1px solid rgba(120,177,255,.55)!important;box-shadow:0 8px 22px rgba(24,99,207,.24)!important
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-tiktok{
+      background:linear-gradient(110deg,#292333,#111018)!important;color:#fff!important;
+      border:1px solid rgba(211,195,235,.25)!important;box-shadow:0 8px 22px rgba(0,0,0,.25)!important
+    }
+    /* The official Telegram iframe remains the real clickable login widget. */
+    #google-modal .sdx-auth-telegram{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      align-self:center!important;width:100%!important;max-width:100%!important;
+      min-height:58px!important;height:58px!important;overflow:visible!important;
+      background:transparent!important;border:0!important;border-radius:15px!important;box-shadow:none!important
+    }
+    #google-modal .sdx-auth-telegram iframe{
+      display:block!important;max-width:100%!important;min-height:58px!important;height:58px!important;
+      opacity:1!important;visibility:visible!important;pointer-events:auto!important
+    }
+    #google-modal .sdx-auth-account-actions{
+      display:flex!important;flex-direction:row!important;justify-content:center!important;
+      gap:10px!important;width:100%!important;margin-top:5px!important
+    }
+    #google-modal .modal-x{z-index:5}
+    @media(max-width:480px){
+      #google-modal .modal-card{padding:26px 18px 20px!important;border-radius:22px!important}
+      #google-modal #google-modal-title{font-size:1.28rem!important}
+      #google-modal .sdx-auth-provider-stack{gap:9px!important}
+      #google-modal .sdx-auth-provider-stack>.auth-provider-button{height:55px!important;min-height:55px!important}
+      #google-modal .sdx-auth-telegram,#google-modal .sdx-auth-telegram iframe{height:55px!important;min-height:55px!important}
+    }
+ 
 </style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
