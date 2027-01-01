@@ -12245,5 +12245,39 @@ function switchWalletMode(mode) {
 }
 </style>
 
+
+<style id="shopdrox-mobile-persistent-bars-v6">
+@media (max-width:767px){
+  html{scroll-padding-top:76px!important}
+  body{padding-top:0!important;padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+  header{
+    position:-webkit-sticky!important;
+    position:sticky!important;
+    top:0!important;
+    z-index:1200!important;
+    width:100%!important;
+    transform:none!important;
+    visibility:visible!important;
+  }
+  .header-inner{position:relative!important}
+  .sdx-mobile-bottom-nav{
+    position:fixed!important;
+    left:12px!important;right:12px!important;
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    z-index:2000!important;
+    display:grid!important;
+    visibility:visible!important;
+    opacity:1!important;
+    transform:translateZ(0)!important;
+    pointer-events:auto!important;
+  }
+  .sdx-mobile-bottom-nav button{visibility:visible!important;opacity:1!important}
+  .top-nav.sdx-mobile-open{z-index:2100!important}
+}
+@media(max-width:420px){
+  .sdx-mobile-bottom-nav{left:8px!important;right:8px!important}
+}
+</style>
+
 </body>
 </html>
