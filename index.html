@@ -4194,6 +4194,11 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
                 <div><label class="label-dark" for="trn-link-cat">Категория ссылки</label><input type="text" id="trn-link-cat" class="input-dark" placeholder="Например: Сетка / Регламент / Чат"></div>
                 <div><label class="label-dark" for="trn-link-url">Ссылка на турнир</label><input type="url" id="trn-link-url" class="input-dark" placeholder="https://..."></div>
               </div>
+              <div class="form-row-2">
+                <div><label class="label-dark" for="trn-sub-platform">Обязательная подписка</label><select id="trn-sub-platform" class="input-dark"><option value="">Не требуется</option><option value="Telegram">Telegram-канал</option><option value="YouTube">YouTube-канал</option></select></div>
+                <div><label class="label-dark" for="trn-sub-url">Ссылка на канал для подписки</label><input type="url" id="trn-sub-url" class="input-dark" placeholder="https://t.me/... или https://youtube.com/..."></div>
+              </div>
+              <div style="font-size:.72rem;color:#a5b4fc;margin:-3px 0 10px;">Если указать канал, участник должен открыть его и подтвердить подписку перед регистрацией.</div>
               <div style="margin-bottom:9px;">
                 <label class="label-dark" for="trn-prizes">Призовые места</label>
                 <textarea id="trn-prizes" rows="3" class="input-dark" placeholder="1 место — 1000 алмазов&#10;2 место — 500 алмазов" required></textarea>
@@ -11161,9 +11166,23 @@ function switchWalletMode(mode) {
       const maxPlayers = 48;
       const linkCat = (document.getElementById('trn-link-cat')?.value || 'Ссылка турнира').trim();
       const linkUrl = (document.getElementById('trn-link-url')?.value || '').trim();
+      const subscriptionPlatform = (document.getElementById('trn-sub-platform')?.value || '').trim();
+      const subscriptionUrl = (document.getElementById('trn-sub-url')?.value || '').trim();
       const prizes = (document.getElementById('trn-prizes')?.value || '').trim();
       const description = (document.getElementById('trn-description')?.value || '').trim();
       if (!title || !img || !prizes) return;
+      if (subscriptionUrl && !/^https:\/\//i.test(subscriptionUrl)) {
+        alert('Ссылка на канал должна начинаться с https://');
+        return;
+      }
+      if (subscriptionPlatform && !subscriptionUrl) {
+        alert('Добавьте ссылку на канал или выберите «Не требуется».');
+        return;
+      }
+      if (subscriptionUrl && !subscriptionPlatform) {
+        alert('Выберите Telegram или YouTube для обязательной подписки.');
+        return;
+      }
       state.tournaments = asArray(state.tournaments);
       const newTournamentId = 'trn_' + Date.now();
       state.tournaments.unshift({
@@ -11175,6 +11194,8 @@ function switchWalletMode(mode) {
         maxPlayers,
         linkCat,
         linkUrl,
+        subscriptionPlatform,
+        subscriptionUrl,
         prizes,
         description,
         participants: []
@@ -11227,6 +11248,12 @@ function switchWalletMode(mode) {
 
       const nick = (document.getElementById('tournament-join-nick-inline')?.value || document.getElementById('tournament-join-nick')?.value || '').trim();
       const pid = (document.getElementById('tournament-join-pid-inline')?.value || document.getElementById('tournament-join-pid')?.value || '').trim();
+      const subscriptionConfirmed = document.getElementById('tournament-sub-confirm-inline');
+      if (trn.subscriptionUrl && /^https:\/\//i.test(trn.subscriptionUrl) && (!subscriptionConfirmed || !subscriptionConfirmed.checked)) {
+        const status = document.getElementById('tournament-join-status-inline') || document.getElementById('tournament-join-status');
+        if (status) status.textContent = 'Сначала подпишитесь на канал и подтвердите подписку.';
+        return;
+      }
       if (!nick || !pid) {
         const status = document.getElementById('tournament-join-status-inline') || document.getElementById('tournament-join-status');
         if (status) status.textContent = 'Заполните ник и игровой ID.';
@@ -11316,7 +11343,7 @@ function switchWalletMode(mode) {
         </div>`;
       }).join('');
       box.innerHTML = `
-        ${showJoinForm ? `<form class="admin-panel-box" onsubmit="confirmTournamentJoin(event)" style="margin:0 0 14px;border:1px solid rgba(74,222,128,.45);background:linear-gradient(145deg,rgba(20,83,45,.22),rgba(15,23,42,.92));"><div style="font-size:1.05rem;font-weight:900;margin-bottom:4px;color:#bbf7d0;">⚡ Участвовать в турнире</div><div style="font-size:.78rem;color:#cbd5e1;margin-bottom:10px;">${escapeHtml(trn.title)} · укажите игровые данные для регистрации.</div><label class="label-dark" for="tournament-join-nick-inline">Игровой ник</label><input id="tournament-join-nick-inline" class="input-dark" type="text" maxlength="40" placeholder="Введите игровой ник" required><label class="label-dark" for="tournament-join-pid-inline" style="margin-top:9px;">Ваш игровой ID</label><input id="tournament-join-pid-inline" class="input-dark" type="text" maxlength="50" placeholder="Введите игровой ID" required><div id="tournament-join-status-inline" style="min-height:18px;margin-top:6px;font-size:.78rem;color:#fca5a5;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button type="submit" class="btn-green" style="flex:1;">Подтвердить участие</button><button type="button" class="btn-ghost" onclick="closeTournamentJoinModal();renderTournamentDetails();">Отмена</button></div></form>` : ''}
+        ${showJoinForm ? `<form class="admin-panel-box" onsubmit="confirmTournamentJoin(event)" style="margin:0 0 14px;border:1px solid rgba(74,222,128,.45);background:linear-gradient(145deg,rgba(20,83,45,.22),rgba(15,23,42,.92));"><div style="font-size:1.05rem;font-weight:900;margin-bottom:4px;color:#bbf7d0;">⚡ Участвовать в турнире</div><div style="font-size:.78rem;color:#cbd5e1;margin-bottom:10px;">${escapeHtml(trn.title)} · укажите игровые данные для регистрации.</div>${trn.subscriptionUrl && /^https:\/\//i.test(trn.subscriptionUrl) ? `<div style="padding:10px;margin:0 0 10px;border:1px solid rgba(56,189,248,.3);border-radius:10px;background:rgba(14,116,144,.12);"><div style="font-weight:800;color:#bae6fd;margin-bottom:5px;">📢 Обязательная подписка на ${escapeHtml(trn.subscriptionPlatform || 'канал')}</div><a href="${escapeHtml(trn.subscriptionUrl)}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;word-break:break-all;">Открыть канал и подписаться</a><label style="display:flex;gap:8px;align-items:flex-start;margin-top:9px;font-size:.78rem;color:#e2e8f0;"><input id="tournament-sub-confirm-inline" type="checkbox" required style="margin-top:2px;"> Я подписался(ась) на канал</label></div>` : ''}<label class="label-dark" for="tournament-join-nick-inline">Игровой ник</label><input id="tournament-join-nick-inline" class="input-dark" type="text" maxlength="40" placeholder="Введите игровой ник" required><label class="label-dark" for="tournament-join-pid-inline" style="margin-top:9px;">Ваш игровой ID</label><input id="tournament-join-pid-inline" class="input-dark" type="text" maxlength="50" placeholder="Введите игровой ID" required><div id="tournament-join-status-inline" style="min-height:18px;margin-top:6px;font-size:.78rem;color:#fca5a5;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button type="submit" class="btn-green" style="flex:1;">Подтвердить участие</button><button type="button" class="btn-ghost" onclick="closeTournamentJoinModal();renderTournamentDetails();">Отмена</button></div></form>` : ''}
         <div class="tourney-detail-hero">
           <img src="${escapeHtml(trn.img || '')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
           <div class="tourney-detail-title"><div style="font-size:.75rem;color:#c4b5fd;letter-spacing:1px;text-transform:uppercase;">${escapeHtml(trn.gameName || 'Турнир')}</div>${escapeHtml(trn.title)}</div>
@@ -11329,6 +11356,7 @@ function switchWalletMode(mode) {
         <div class="tourney-prizes-box" style="margin-bottom:12px;"><strong>🏆 Призы и места</strong><br>${escapeHtml(trn.prizes || 'Информация о призах будет объявлена администратором.')}</div>
         <div class="tourney-description-box" style="margin:0 0 14px;padding:12px 14px;border:1px solid rgba(167,139,250,.3);border-radius:12px;background:rgba(30,27,75,.32);"><strong style="display:block;margin-bottom:6px;color:#c4b5fd;">📋 Описание турнира</strong><div style="font-size:.84rem;line-height:1.6;color:#e2e8f0;white-space:pre-wrap;">${escapeHtml(trn.description || 'Организатор пока не добавил описание турнира.')}</div></div>
         ${safeUrl ? `<div style="margin:0 0 12px;font-size:.8rem;">🔗 ${escapeHtml(trn.linkCat || 'Ссылка турнира')}: <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safeUrl)}</a></div>` : ''}
+        ${trn.subscriptionUrl && /^https:\/\//i.test(trn.subscriptionUrl) ? `<div style="margin:0 0 12px;padding:10px;border:1px solid rgba(56,189,248,.3);border-radius:10px;background:rgba(14,116,144,.1);font-size:.8rem;">📢 Для участия обязательна подписка на ${escapeHtml(trn.subscriptionPlatform || 'канал')}: <a href="${escapeHtml(trn.subscriptionUrl)}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;word-break:break-all;">Открыть канал</a></div>` : ''}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <strong style="font-size:1rem;">🎮 Сетка участников</strong>
           <span style="font-size:.75rem;color:#a5b4fc;">48 игровых слотов</span>
