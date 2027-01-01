@@ -3758,7 +3758,21 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
 }
 @media(max-width:420px){.header-right{gap:4px!important}.wallet-top-btn{font-size:.62rem!important;padding:.4rem .42rem!important}.google-chip{font-size:.62rem!important;padding:.4rem .45rem!important}.sdx-reference-stats div{padding:.58rem .5rem}.sdx-reference-stats strong{font-size:.9rem}}
 </style>
-  <div class="main-shell">
+  <style id="shopdrox-review-ticker-v1">
+.sdx-review-ticker{position:relative;width:100%;max-width:100%;overflow:hidden;margin:.8rem 0 1rem;padding:.72rem 0;border:1px solid rgba(167,139,250,.2);border-radius:14px;background:linear-gradient(100deg,rgba(91,33,182,.13),rgba(30,27,75,.32));mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.sdx-review-ticker-track{display:flex;width:max-content;gap:12px;animation:sdxReviewTickerMove 42s linear infinite;will-change:transform}
+.sdx-review-ticker:hover .sdx-review-ticker-track{animation-play-state:paused}
+.sdx-review-ticker-group{display:flex;flex:none;gap:12px;padding-right:12px}
+.sdx-review-ticker-card{display:flex;flex:none;align-items:center;gap:10px;max-width:min(420px,78vw);padding:.55rem .85rem;border:1px solid rgba(196,181,253,.17);border-radius:11px;background:rgba(9,8,20,.72);color:#f5f3ff}
+.sdx-review-ticker-stars{color:#fbbf24;white-space:nowrap;font-size:.8rem;letter-spacing:1px}
+.sdx-review-ticker-copy{min-width:0}.sdx-review-ticker-author{font-size:.75rem;font-weight:850;color:#c4b5fd;white-space:nowrap}
+.sdx-review-ticker-text{font-size:.78rem;color:#e4e4e7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdx-review-ticker-empty{padding:0 1rem;color:#a1a1aa;font-size:.78rem}
+@keyframes sdxReviewTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:700px){.sdx-review-ticker{margin:.6rem 0 .8rem;padding:.55rem 0}.sdx-review-ticker-track{animation-duration:34s}.sdx-review-ticker-card{max-width:78vw;padding:.48rem .7rem}.sdx-review-ticker-text{max-width:58vw}}
+@media(prefers-reduced-motion:reduce){.sdx-review-ticker-track{animation:none;transform:none}}
+</style>
+<div class="main-shell">
     <aside class="side-panel" aria-label="Каталог игр">
       <div>
         <div class="panel-heading sdx-hamburger-only">
@@ -3772,6 +3786,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
         <section class="sdx-reference-hero" aria-label="ShopDrox — игровой магазин">
           <div class="sdx-reference-copy">
             <div class="sdx-reference-eyebrow">✦ МОМЕНТАЛЬНЫЙ ИГРОВОЙ СЕРВИС · ОПЛАТА В TJS</div>
+<div class="sdx-review-ticker" id="sdx-review-ticker" aria-label="Последние отзывы покупателей" aria-live="off"><div class="sdx-review-ticker-track" id="sdx-review-ticker-track"></div></div>
             <h1>Моментальный <span>игровой донат</span> и проверенные аккаунты</h1>
             <p>Пополняйте игровые балансы, находите нужные товары и выбирайте аккаунты. Участвуйте в турнирах SHOPDROX и общайтесь с игровым сообществом.</p>
             <form class="sdx-reference-search" role="search" onsubmit="event.preventDefault();document.getElementById('game-search').value=document.getElementById('sdx-hero-search').value;renderGamesGrid();document.getElementById('catalog-section').scrollIntoView({behavior:'smooth',block:'start'});">
@@ -10970,7 +10985,25 @@ function switchWalletMode(mode) {
       } catch (error) { console.error('ShopDrox review delete failed:', error); alert('Не удалось удалить отзыв из Firebase.'); }
     }
 
+    function renderReviewTicker() {
+      const host = document.getElementById('sdx-review-ticker');
+      const track = document.getElementById('sdx-review-ticker-track');
+      if (!host || !track) return;
+      const delSet = new Set(asArray(state.deletedReviewIds).map(String));
+      const reviews = asArray(state.reviews).filter(r => r && !delSet.has(String(r.id)) && String(r.text || "").trim()).slice().sort((a,b) => (Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+      if (!reviews.length) { track.innerHTML = '<div class="sdx-review-ticker-empty">Отзывы покупателей появятся здесь после публикации.</div>'; track.style.animation = "none"; return; }
+      const cards = reviews.map(r => {
+        const rating = Math.max(1, Math.min(5, Number(r.rating) || 5));
+        const author = String(r.author || "Покупатель").slice(0,32);
+        const message = String(r.text || "").replace(/\s+/g," ").trim();
+        return '<div class="sdx-review-ticker-card"><span class="sdx-review-ticker-stars" aria-label="' + rating + ' из 5 звёзд">' + "★".repeat(rating) + '</span><div class="sdx-review-ticker-copy"><div class="sdx-review-ticker-author">' + escapeHtml(author) + '</div><div class="sdx-review-ticker-text">' + escapeHtml(message) + '</div></div></div>';
+      }).join("");
+      track.innerHTML = '<div class="sdx-review-ticker-group">' + cards + '</div><div class="sdx-review-ticker-group" aria-hidden="true">' + cards + '</div>';
+      track.style.animation = "";
+    }
+
     function renderReviewsList() {
+      renderReviewTicker();
       const box = document.getElementById('reviews-list');
       if (!box) return;
       const delSet = new Set(asArray(state.deletedReviewIds).map(String));
