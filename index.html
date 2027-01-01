@@ -3572,6 +3572,7 @@
           💳 Пополнение (<span id="hdr-wallet-balance">0 TJS</span>)
         </button>
         <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer" aria-label="Сотрудничество — открыть бота ShopDrox">🤝 Сотрудничество</a>
+        <button type="button" id="sdx-mobile-menu-toggle" aria-label="Открыть меню" aria-expanded="false" onclick="const n=document.getElementById('top-nav');const o=n.classList.toggle('sdx-mobile-menu-open');this.setAttribute('aria-expanded',String(o));this.setAttribute('aria-label',o?'Закрыть меню':'Открыть меню');this.textContent=o?'×':'☰';">☰</button>
         <div class="sdx-notifications-wrap">
           <button type="button" class="sdx-notification-bell" id="sdx-notification-bell" onclick="toggleSdxNotifications()" aria-label="Уведомления" aria-expanded="false">🔔<span id="sdx-notification-count" class="sdx-notification-count" hidden>0</span></button>
           <section class="sdx-notification-panel" id="sdx-notification-panel" aria-label="Уведомления" hidden>
@@ -4510,7 +4511,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       <form onsubmit="submitOrderPayment(event)">
         <div style="margin:0 0 12px;">
           <label class="label-dark" for="pay-promo-code">Промокод на товар</label>
-          <input type="text" id="pay-promo-code" class="input-dark" maxlength="40" placeholder="Введите промокод, например DROX777" autocomplete="off" oninput="updateCheckoutPromoPreview()">
+          <input type="text" id="pay-promo-code" class="input-dark" maxlength="40" placeholder="Введите промокод" autocomplete="off" oninput="updateCheckoutPromoPreview()">
           <div style="font-size:.74rem;color:var(--text-muted);margin-top:4px;">Введите промокод, чтобы увидеть скидку в итоговой сумме.</div>
         </div>
         <div class="form-row-2">
@@ -10143,6 +10144,78 @@ function switchWalletMode(mode) {
     #cat-burger-btn{display:inline-flex!important;width:40px!important;height:40px!important}
   }
 </style>
+
+  <nav id="sdx-mobile-bottom-nav" aria-label="Быстрая навигация по ShopDrox">
+    <button type="button" class="sdx-mobile-nav-item is-active" onclick="switchTopSection('MAIN')"><span>⌂</span><small>Главная</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="switchTopSection('REVIEWS')"><span>✦</span><small>Отзывы</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="switchTopSection('ACCOUNTS')"><span>♙</span><small>Аккаунты</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="switchTopSection('WALLET')"><span>▣</span><small>Баланс</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="switchTopSection('TOURNAMENTS')"><span>♜</span><small>Турниры</small></button>
+  </nav>
+  <style id="shopdrox-mobile-premium-v2">
+    #sdx-mobile-bottom-nav{display:none}
+    @media(max-width:700px){
+      body{background:radial-gradient(ellipse at 50% 0%,rgba(126,34,206,.22),transparent 42%),linear-gradient(180deg,#090719 0%,#100b25 48%,#070713 100%)!important;padding-bottom:76px}
+      #bg-ambient-layer{opacity:.5}
+      header{background:rgba(9,7,24,.96)!important;border-bottom:1px solid rgba(168,85,247,.35)!important;box-shadow:0 8px 28px rgba(0,0,0,.38)!important}
+      .header-inner{width:100%!important;padding:10px 13px!important;gap:8px!important;min-height:62px}
+      .brand-crown{width:38px!important;height:38px!important;border-radius:12px!important;background:linear-gradient(135deg,#9333ea,#6d28d9)!important;color:#fff!important;box-shadow:0 0 20px rgba(168,85,247,.35)!important}
+      .brand-name{font-size:1.28rem!important;letter-spacing:-.5px!important}
+      .brand-name span{color:#a855f7!important}
+      .brand-sub{display:none!important}
+      .header-right{margin-left:auto!important;gap:7px!important;flex-wrap:nowrap!important}
+      .header-right .wallet-top-btn,.header-right .cooperation-link,.header-right .sdx-account-wrap{display:none!important}
+      .sdx-notification-bell{width:42px!important;height:42px!important;border-radius:14px!important;background:rgba(91,33,182,.24)!important;border:1px solid rgba(192,132,252,.25)!important}
+      #sdx-mobile-menu-toggle{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(192,132,252,.25);border-radius:14px;background:rgba(91,33,182,.24);color:#fff;font-size:22px;cursor:pointer}
+      #top-nav{display:none!important;order:5!important;flex:0 0 100%!important;width:100%!important;overflow:visible!important;flex-wrap:wrap!important;gap:7px!important;padding:8px 0 2px!important;border-top:1px solid rgba(192,132,252,.16)}
+      #top-nav.sdx-mobile-menu-open{display:flex!important}
+      #top-nav .nav-pill{flex:1 1 calc(50% - 7px)!important;justify-content:flex-start!important;min-height:42px!important;padding:9px 11px!important;border-radius:12px!important;font-size:.72rem!important}
+      .main-shell{width:100%!important;margin:0 auto 1rem!important;padding:0 12px!important}
+      .center-col{gap:13px!important}
+      #view-MAIN .sdx-reference-hero{position:relative;display:flex!important;flex-direction:column!important;gap:13px!important;padding:12px 0 4px!important}
+      #view-MAIN .sdx-reference-copy{position:relative;overflow:hidden;width:100%;padding:20px 17px 17px!important;border:1px solid rgba(192,132,252,.38);border-radius:22px;background:radial-gradient(ellipse at 85% 10%,rgba(168,85,247,.36),transparent 43%),radial-gradient(ellipse at 10% 100%,rgba(91,33,182,.25),transparent 46%),linear-gradient(140deg,#21103e 0%,#100c29 55%,#080d20 100%);box-shadow:0 18px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08)}
+      #view-MAIN .sdx-reference-copy:after{content:"♛";position:absolute;right:-5px;top:22px;font-size:clamp(100px,31vw,150px);line-height:1;color:rgba(192,132,252,.13);text-shadow:0 0 34px rgba(168,85,247,.28);pointer-events:none;transform:rotate(10deg)}
+      #view-MAIN .sdx-reference-eyebrow{position:relative;z-index:1;margin-bottom:12px;padding:6px 9px;font-size:.58rem;border-color:rgba(216,180,254,.32);background:rgba(76,29,149,.28);color:#e9d5ff}
+      #view-MAIN .sdx-review-ticker{position:relative;z-index:1;margin-bottom:9px}
+      #view-MAIN .sdx-reference-copy h1{position:relative;z-index:1;max-width:330px;margin:0 0 10px!important;font-size:clamp(2rem,9.5vw,3rem)!important;line-height:1.02!important;letter-spacing:-1.3px!important}
+      #view-MAIN .sdx-reference-copy h1 span{background:linear-gradient(100deg,#d8b4fe,#a855f7 55%,#f0abfc);-webkit-background-clip:text;background-clip:text}
+      #view-MAIN .sdx-reference-copy p{position:relative;z-index:1;max-width:320px;font-size:.8rem!important;line-height:1.5!important;color:#d2c7e6!important;margin-bottom:13px!important}
+      #view-MAIN .sdx-reference-search{position:relative;z-index:1;display:none!important}
+      #view-MAIN .sdx-reference-stats{position:relative;z-index:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;margin-top:13px!important}
+      #view-MAIN .sdx-reference-stats div{padding:9px 7px!important;border:1px solid rgba(216,180,254,.16);border-radius:11px;background:rgba(7,8,24,.42)}
+      #view-MAIN .sdx-reference-stats strong{font-size:.86rem!important}
+      #view-MAIN .sdx-reference-stats span{font-size:.55rem!important;line-height:1.25}
+      #view-MAIN .sdx-reference-promo{width:100%;min-width:0}
+      #view-MAIN .sdx-reference-promo-kicker{font-size:.59rem;margin-bottom:5px}
+      #view-MAIN .sdx-reference-promo-note{font-size:.72rem;margin-bottom:8px}
+      #view-MAIN #ad-carousel-box{min-height:190px!important;padding:9px!important;border-radius:18px!important;background:radial-gradient(ellipse at 85% 0%,rgba(168,85,247,.32),transparent 48%),linear-gradient(145deg,#21103e,#11102c 65%,#090d20)!important}
+      #view-MAIN #ad-media-stage .promo-banner-feature,#view-MAIN #ad-media-stage .promo-banner-center{min-height:175px!important;border-radius:13px!important;padding:14px!important}
+      #view-MAIN #ad-media-stage .promo-big-title{font-size:1.12rem!important}
+      #view-MAIN #catalog-section{padding:13px!important;border-radius:19px!important}
+      #view-MAIN #catalog-section .section-top{align-items:center!important;gap:9px!important;margin-bottom:11px!important}
+      #view-MAIN #catalog-section .section-heading{font-size:1.18rem!important}
+      #view-MAIN #games-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+      #view-MAIN #games-grid .game-tile{overflow:hidden!important;border:1px solid rgba(168,85,247,.52)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(39,24,67,.96),rgba(10,13,29,.98))!important;box-shadow:0 8px 20px rgba(0,0,0,.24)!important}
+      #view-MAIN #games-grid .game-cover{width:100%!important;height:clamp(92px,29vw,132px)!important;object-fit:cover!important;padding:0!important;border:0!important;border-radius:0!important}
+      #view-MAIN #games-grid .game-tile-body{padding:8px 8px 9px!important}
+      #view-MAIN #games-grid .game-tile-name{font-size:.78rem!important;font-weight:850!important}
+      #view-MAIN #games-grid .game-tile-sub{font-size:.62rem!important;color:#bba9d4!important}
+      #sdx-mobile-bottom-nav{position:fixed;z-index:10020;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-top:1px solid rgba(168,85,247,.28);background:rgba(10,7,25,.96);backdrop-filter:blur(18px);box-shadow:0 -10px 30px rgba(0,0,0,.34)}
+      .sdx-mobile-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:51px;padding:4px 2px;border:1px solid transparent;border-radius:12px;background:transparent;color:#b9a9ce;cursor:pointer}
+      .sdx-mobile-nav-item span{font-size:21px;line-height:1.1;color:#c4b5fd}
+      .sdx-mobile-nav-item small{font-size:.58rem;font-weight:800;white-space:nowrap}
+      .sdx-mobile-nav-item.is-active{color:#fff;border-color:rgba(168,85,247,.42);background:linear-gradient(145deg,rgba(126,34,206,.36),rgba(76,29,149,.2));box-shadow:inset 0 0 18px rgba(168,85,247,.1)}
+      .sdx-mobile-nav-item.is-active span,.sdx-mobile-nav-item.is-active small{color:#d8b4fe}
+      #sdx-bot-launcher{bottom:84px!important}
+      #snow-layer{opacity:.55}
+    }
+    @media(max-width:390px){
+      #view-MAIN .sdx-reference-copy{padding:17px 14px 14px!important}
+      #view-MAIN .sdx-reference-copy h1{font-size:1.9rem!important}
+      #view-MAIN #games-grid{gap:7px!important}
+      #view-MAIN #games-grid .game-cover{height:100px!important}
+    }
+  </style>
 </body></html>`);
       win.document.close();
     }
