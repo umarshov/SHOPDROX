@@ -276,7 +276,21 @@
     host.innerHTML='<h3 class="text-white font-bold">Изменить баланс пользователя</h3><form id="sdx-wallet-admin-form" class="sdx-grid"><div><label>UID пользователя</label><input name="uid" required></div><div><label>Новый баланс TJS</label><input name="balance" type="number" min="0" step="0.01" required></div><button class="sdx-btn">Сохранить баланс</button></form><h3 class="text-white font-bold mt-5">Заявки на пополнение</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.amount)+' TJS</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="sdx-muted">'+esc(r.uid)+' • '+esc(r.method)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxApproveWallet('+arg(r.uid)+','+arg(r.id)+')">Подтвердить и зачислить</button><button class="sdx-btn bad" onclick="shopdroxRejectWallet('+arg(r.uid)+','+arg(r.id)+')">Отклонить</button></div></div>').join("")||'<p class="sdx-muted">Заявок пока нет.</p>');
     $("sdx-wallet-admin-form").onsubmit=async(e)=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget).entries());try{await ref("wallets/"+v.uid).set({balance:Number(v.balance),updatedAt:now()});await notify(v.uid,"Баланс обновлён","Администратор изменил баланс кошелька.");toast("Баланс сохранён.","success");}catch(err){toast("Не удалось изменить баланс.","error");}};
   }
-  window.shopdroxApproveWallet=async(uid,rid)=>{const req=coreData.walletRequests[uid]&&coreData.walletRequests[uid][rid];if(!req||req.status!=="pending")return;try{const w=(await ref("wallets/"+uid).once("value")).val()||{balance:0};await ref("wallets/"+uid).set({balance:Number(w.balance||0)+Number(req.amount),updatedAt:now()});await ref("walletRequests/"+uid+"/"+rid+"/status").set("approved");await notify(uid,"Баланс пополнен","На кошелёк зачислено "+req.amount+" TJS.");toast("Баланс зачислен.","success");}catch(e){toast("Не удалось зачислить баланс.","error");}};
+  window.shopdroxApproveWallet=async(uid,rid)=>{
+    const requestRef=ref("walletRequests/"+uid+"/"+rid);
+    try {
+      const requestSnap=await requestRef.once("value"), req=requestSnap.val();
+      if(!req || req.status!=="pending") return toast("Эта заявка уже обработана.","info");
+      const claim=await requestRef.child("status").transaction((status)=>status==="pending"?"processing":undefined);
+      if(!claim.committed) return toast("Заявка уже обрабатывается.","info");
+      const walletRef=ref("wallets/"+uid);
+      const credit=await walletRef.transaction((old)=>({balance:Number(old&&old.balance||0)+Number(req.amount),updatedAt:now()}));
+      if(!credit.committed){await requestRef.child("status").set("pending");return toast("Не удалось зачислить баланс.","error");}
+      await requestRef.child("status").set("approved");
+      await notify(uid,"Баланс пополнен","На кошелёк зачислено "+req.amount+" TJS.");
+      toast("Баланс зачислен.","success");
+    } catch(e) { toast("Не удалось обработать заявку. Проверьте Firebase Rules.","error"); }
+  };
   window.shopdroxRejectWallet=async(uid,rid)=>{await ref("walletRequests/"+uid+"/"+rid+"/status").set("rejected");await notify(uid,"Заявка отклонена","Администратор отклонил заявку на пополнение.");};
 
 
