@@ -242,9 +242,21 @@
   }
 
   function renderAdminPromos(host) {
-    host.innerHTML = '<h3 class="text-white font-bold mb-3">Рекламный слайд</h3><form id="sdx-promo-form" class="sdx-grid"><div><label>ID слайда</label><input name="id" required placeholder="promo1"></div><div><label>Бейдж</label><input name="badge"></div><div><label>Заголовок</label><input name="title" required></div><div><label>Текст</label><textarea name="desc" rows="3"></textarea></div><div><label>Текст кнопки</label><input name="cta" value="Подробнее"></div><div class="sdx-row"><button class="sdx-btn">Сохранить рекламу</button></div></form><div class="mt-4">' + Object.keys(coreData.promos).map((k) => { const p=coreData.promos[k]; return '<div class="sdx-item sdx-row"><div class="flex-1"><strong class="text-white">' + esc(p.title) + '</strong><div class="sdx-muted">' + esc(k) + '</div></div><button class="sdx-btn alt" onclick="shopdroxTogglePromo(' + arg(k) + ')">' + (p.enabled === false ? "Включить" : "Выключить") + '</button><button class="sdx-btn bad" onclick="shopdroxDeletePromo(' + arg(k) + ')">Удалить</button></div>'; }).join("") + '</div>';
-    $("sdx-promo-form").onsubmit = async (e) => { e.preventDefault(); const v=Object.fromEntries(new FormData(e.currentTarget).entries()); const key=v.id.toLowerCase().replace(/[^a-z0-9_-]/g,""); if(!key) return; try { await ref("promos/"+key).set({id:key,badge:v.badge,title:v.title,desc:v.desc,cta:v.cta,enabled:true}); toast("Реклама сохранена.","success"); } catch(err){toast("Не удалось сохранить рекламу.","error");} };
+    host.innerHTML = '<h3 class="text-white font-bold mb-3">Реклама и баннеры</h3><form id="sdx-promo-form" class="sdx-grid"><div><label>ID слайда</label><input name="id" required placeholder="promo1"></div><div><label>Бейдж</label><input name="badge"></div><div><label>Заголовок</label><input name="title" required></div><div><label>Текст</label><textarea name="desc" rows="3"></textarea></div><div><label>Текст кнопки</label><input name="cta" value="Подробнее"></div><div class="sdx-row"><button class="sdx-btn">Сохранить / обновить рекламу</button><button class="sdx-btn alt" type="reset">Очистить</button></div></form><div class="mt-4">' + Object.keys(coreData.promos).map((k) => { const p=coreData.promos[k]; return '<div class="sdx-item sdx-row"><div class="flex-1"><strong class="text-white">' + esc(p.title) + '</strong><div class="sdx-muted">' + esc(k) + ' • ' + (p.enabled === false ? "выключена" : "активна") + '</div></div><button class="sdx-btn" onclick="shopdroxEditPromo(' + arg(k) + ')">Изменить</button><button class="sdx-btn alt" onclick="shopdroxTogglePromo(' + arg(k) + ')">' + (p.enabled === false ? "Включить" : "Выключить") + '</button><button class="sdx-btn bad" onclick="shopdroxDeletePromo(' + arg(k) + ')">Удалить</button></div>'; }).join("") + '</div>';
+    $("sdx-promo-form").onsubmit = async (e) => { e.preventDefault(); const v=Object.fromEntries(new FormData(e.currentTarget).entries()); const key=v.id.toLowerCase().replace(/[^a-z0-9_-]/g,""); if(!key) return; try { await ref("promos/"+key).set({id:key,badge:v.badge,title:v.title,desc:v.desc,cta:v.cta,enabled:true}); toast("Реклама сохранена.","success"); renderAdmin(); } catch(err){toast("Не удалось сохранить рекламу.","error");} };
   }
+  window.shopdroxEditPromo = function(key) {
+    const p = coreData.promos[key];
+    const form = $("sdx-promo-form");
+    if (!p || !form) return;
+    form.elements.id.value = key;
+    form.elements.badge.value = p.badge || "";
+    form.elements.title.value = p.title || "";
+    form.elements.desc.value = p.desc || "";
+    form.elements.cta.value = p.cta || "Подробнее";
+    form.scrollIntoView({behavior:"smooth",block:"center"});
+    toast("Реклама загружена в форму. Измени поля и сохрани.","info");
+  };
   window.shopdroxTogglePromo = async (k) => { const p=coreData.promos[k]; if(p) await ref("promos/"+k+"/enabled").set(p.enabled === false); };
   window.shopdroxDeletePromo = async (k) => { if(confirm("Удалить слайд?")) await ref("promos/"+k).remove(); };
 
