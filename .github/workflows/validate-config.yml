@@ -1,3 +1,4 @@
+
 name: Validate ShopDrox configuration
 
 on:
@@ -12,6 +13,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -25,10 +27,14 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const readJson = (path) => JSON.parse(fs.readFileSync(path, 'utf8'));
+
+          const readJson = (path) =>
+            JSON.parse(fs.readFileSync(path, 'utf8'));
+
           const firebase = readJson('firebase.json');
           const rules = readJson('database.rules.json');
           const storage = fs.readFileSync('storage.rules', 'utf8');
+
           const admins = [
             'akhmedhalimov649@gmail.com',
             'davaeeee001@gmail.com',
@@ -38,48 +44,80 @@ jobs:
           if (!firebase.database || firebase.database.rules !== 'database.rules.json') {
             throw new Error('firebase.json must point to database.rules.json');
           }
+
           if (!firebase.storage || firebase.storage.rules !== 'storage.rules') {
             throw new Error('firebase.json must point to storage.rules');
           }
+
           const root = rules.rules;
+
           if (!root || root['.read'] !== false || root['.write'] !== false) {
             throw new Error('Root Realtime Database access must remain closed');
           }
+
           const community = root.publicCommunity || {};
+
           if (Object.prototype.hasOwnProperty.call(community, '.read')) {
             throw new Error('Do not grant read access on the entire publicCommunity tree');
           }
+
           for (const branch of [
-            'reviews', 'globalChat', 'galleryProfiles', 'galleryPosts',
-            'galleryLikes', 'galleryComments', 'accountListings', 'presence', 'catalog'
+            'reviews',
+            'globalChat',
+            'galleryProfiles',
+            'galleryPosts',
+            'galleryLikes',
+            'galleryComments',
+            'accountListings',
+            'presence',
+            'catalog'
           ]) {
             if (!community[branch] || community[branch]['.read'] !== true) {
               throw new Error('Expected public read rule missing for: ' + branch);
             }
           }
+
           for (const email of admins) {
             if (!storage.includes("request.auth.token.email == '" + email + "'")) {
               throw new Error('Storage Rules are missing administrator: ' + email);
             }
           }
-          const presenceWrite = community.presence && community.presence.$session && community.presence.$session['.write'];
-          if (typeof presenceWrite !== 'string' || presenceWrite.startsWith('!newData.exists()')) {
-            throw new Error('Presence rules must not allow unauthenticated deletion of arbitrary sessions');
+
+          const presenceWrite =
+            community.presence &&
+            community.presence.$session &&
+            community.presence.$session['.write'];
+
+          if (
+            typeof presenceWrite !== 'string' ||
+            presenceWrite.startsWith('!newData.exists()')
+          ) {
+            throw new Error(
+              'Presence rules must not allow unauthenticated deletion of arbitrary sessions'
+            );
           }
+
           if (!root.accountChats || !root.siteState) {
             throw new Error('Expected accountChats and siteState rules');
           }
 
-          const storageMatches = [...storage.matchAll(/request\.resource\.contentType\.matches\(([^)]+)\)/g)];
+          const storageMatches = [
+            ...storage.matchAll(
+              /request\.resource\.contentType\.matches\(([^)]+)\)/g
+            )
+          ];
 
-if (
-  storageMatches.length !== 5 ||
-  storageMatches.some(match =>
-    !match[1].startsWith("'") && !match[1].startsWith('"')
-  )
-) {
-  throw new Error('Expected five quoted Storage MIME type regex checks');
-}
+          if (
+            storageMatches.length !== 5 ||
+            storageMatches.some(match =>
+              !match[1].startsWith("'") && !match[1].startsWith('"')
+            )
+          ) {
+            throw new Error(
+              'Expected five quoted Storage MIME type regex checks'
+            );
+          }
+
           console.log('JSON and required Firebase rule checks passed.');
           NODE
 
@@ -87,19 +125,35 @@ if (
         run: |
           node <<'NODE'
           const fs = require('node:fs');
+
           const base = 'https://umarshov.github.io/SHOPDROX/';
           const robots = fs.readFileSync('robots.txt', 'utf8');
           const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
-          if (!robots.split(/\r?\n/).some(line => line.trim() === 'Sitemap: ' + base + 'sitemap.xml')) {
+
+          if (
+            !robots.split(/\r?\n/).some(
+              line => line.trim() === 'Sitemap: ' + base + 'sitemap.xml'
+            )
+          ) {
             throw new Error('robots.txt is missing the ShopDrox sitemap URL');
           }
+
           if (!sitemap.includes('<loc>' + base + '</loc>')) {
             throw new Error('sitemap.xml is missing the ShopDrox homepage URL');
           }
-          if (!/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/umarshov\.github\.io\/SHOPDROX\/["'])[^>]*>/i.test(html)) {
+
+          const canonicalFound = [
+            ...html.matchAll(/<link\b([^>]*)>/gi)
+          ].some(([, attrs]) =>
+            /\brel=["']canonical["']/i.test(attrs) &&
+            /\bhref=["']https:\/\/umarshov\.github\.io\/SHOPDROX\/["']/i.test(attrs)
+          );
+
+          if (!canonicalFound) {
             throw new Error('index.html is missing the ShopDrox canonical URL');
           }
+
           console.log('ShopDrox Pages canonical and sitemap paths are valid.');
           NODE
 
@@ -107,25 +161,54 @@ if (
         run: |
           node <<'NODE'
           const fs = require('node:fs');
+
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          const scripts = [
+            ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)
+          ];
+
           let checked = 0;
+
           for (const [, attrs, source] of scripts) {
-            if (/\bsrc\s*=|application\/(?:ld\+json|json)/i.test(attrs)) continue;
-            if (/\btype\s*=\s*["'](?!module["']|text\/javascript["']|application\/javascript["'])/i.test(attrs)) continue;
-            const module = /\btype\s*=\s*["']module["']/i.test(attrs);
-            const file = '/tmp/shopdrox-inline-' + checked + (module ? '.mjs' : '.js');
+            if (/\bsrc\s*=/i.test(attrs)) continue;
+
+            const typeMatch = attrs.match(/\btype\s*=\s*["']([^"']+)["']/i);
+            const scriptType = typeMatch
+              ? typeMatch[1].toLowerCase()
+              : '';
+
+            if (
+              scriptType &&
+              !['module', 'text/javascript', 'application/javascript'].includes(scriptType)
+            ) {
+              continue;
+            }
+
+            const isModule = scriptType === 'module';
+            const file =
+              '/tmp/shopdrox-inline-' +
+              checked +
+              (isModule ? '.mjs' : '.js');
+
             fs.writeFileSync(file, source);
             checked++;
           }
-          if (!checked) throw new Error('No inline JavaScript blocks were found');
+
+          if (!checked) {
+            throw new Error('No inline JavaScript blocks were found');
+          }
+
           console.log('Found ' + checked + ' inline JavaScript blocks.');
+
           const marketplace = fs.readFileSync('account-marketplace.js', 'utf8');
           fs.writeFileSync('/tmp/shopdrox-marketplace.mjs', marketplace);
           NODE
+
           node --check /tmp/shopdrox-marketplace.mjs
           node --check cloudflare/worker.js
+
           for file in /tmp/shopdrox-inline-*.js /tmp/shopdrox-inline-*.mjs; do
             [ -f "$file" ] && node --check "$file"
           done
+
           echo "Inline JavaScript syntax checks completed."
