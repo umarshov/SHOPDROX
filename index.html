@@ -3216,8 +3216,8 @@
         justify-content:flex-end !important; gap:6px !important;
         min-width:0 !important;
       }
-      .header-right .cooperation-link,
       .header-right #adm-header-btn { display:none !important; }
+      .header-right .cooperation-link { display:inline-flex !important; flex:0 0 auto !important; }
       .wallet-top-btn {
         min-height:36px !important; padding:6px 9px !important;
         border-radius:11px !important; font-size:.72rem !important;
@@ -3654,31 +3654,26 @@
 body{background-color:#080a12!important;background-image:linear-gradient(rgba(118,132,170,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(118,132,170,.075) 1px,transparent 1px),radial-gradient(ellipse at 76% 35%,rgba(111,44,191,.17),transparent 42%),linear-gradient(180deg,#080a12 0%,#0a0b15 60%,#080910 100%)!important;background-size:45px 45px,45px 45px,auto,auto;background-attachment:fixed}
 #bg-ambient-layer{opacity:.42}
 header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,163,184,.2)!important;box-shadow:0 8px 26px rgba(0,0,0,.32)!important}
-.header-inner{max-width:1220px!important;min-height:68px;padding:10px 0!important;flex-wrap:nowrap!important;gap:22px!important}
+.header-inner{max-width:none!important;width:100%!important;min-height:68px;padding:10px 24px!important;flex-wrap:nowrap!important;gap:18px!important}
 .brand-logo{gap:11px;flex-shrink:0}
 .brand-crown{width:42px!important;height:42px!important;border-radius:12px!important;background:linear-gradient(135deg,#172b58,#2563eb 55%,#9333ea)!important;border:1px solid rgba(147,197,253,.7);color:#dbeafe!important;box-shadow:0 0 18px rgba(99,102,241,.28)!important}
 .brand-name{font-size:1.42rem!important;letter-spacing:1px!important}.brand-name span{color:#fff!important}
 .brand-sub{display:inline-block;font-size:.55rem;letter-spacing:1.7px;color:#8ea5d6;text-transform:uppercase;margin-top:3px;font-weight:800}
-.top-nav{flex:1;justify-content:center;gap:17px!important;flex-wrap:nowrap!important}
+.top-nav{flex:1 1 auto;min-width:0;justify-content:flex-start!important;margin-left:10px!important;gap:13px!important;flex-wrap:nowrap!important}
 .nav-pill{background:transparent!important;border:1px solid transparent!important;color:#d7dbea!important;padding:.48rem .3rem!important;border-radius:8px!important;font-size:.82rem!important;font-weight:700!important}
 .nav-pill:hover,.nav-pill.active{background:rgba(79,70,229,.16)!important;border-color:rgba(129,140,248,.25)!important;color:#fff!important;box-shadow:none!important}
 .nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:none!important}
 .nav-pill[data-sec="MAIN"]{display:inline-flex!important;order:0}
-.nav-pill[data-sec="WALLET"]{order:1}
-.nav-pill[data-sec="REVIEWS"]{order:2}
-.top-nav .cooperation-link{display:inline-flex!important;order:3}
-.nav-pill[data-sec="ACCOUNTS"]{order:4}
-.nav-pill[data-sec="TOURNAMENTS"]{order:5}
-.nav-pill[data-sec="WALLET"]{color:#dbeafe!important;order:1}
+.nav-pill[data-sec="WALLET"]{order:1;color:#dbeafe!important}
 .nav-pill[data-sec="ACCOUNTS"]{order:2}
 .nav-pill[data-sec="TOURNAMENTS"]{order:3}
 .nav-pill[data-sec="REVIEWS"]{order:4}
 .sdx-reference-promo-kicker{display:inline-flex;align-self:flex-start;padding:.38rem .7rem;border:1px solid rgba(196,181,253,.28);border-radius:999px;background:rgba(15,23,42,.35);color:#c4b5fd;font-size:.68rem;font-weight:900;letter-spacing:.3px;margin:0 0 .6rem}
 .sdx-reference-promo-note{color:#e2e8f0;font-size:.84rem;line-height:1.45;margin:0 0 .8rem}
-.header-right{flex-shrink:0;gap:9px!important;flex-wrap:nowrap!important}
+.header-right{flex-shrink:0;margin-left:auto!important;gap:9px!important;flex-wrap:nowrap!important}
 .wallet-top-btn{background:rgba(255,255,255,.045)!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:13px!important;padding:.55rem .8rem!important}
 .google-chip{background:linear-gradient(110deg,#2563eb,#9333ea)!important;border:1px solid rgba(196,181,253,.45)!important;border-radius:13px!important;padding:.58rem .85rem!important;box-shadow:0 6px 22px rgba(79,70,229,.25)}
-.cooperation-link{display:none!important}
+.header-right .cooperation-link{display:inline-flex!important;flex:0 0 auto!important;white-space:nowrap!important}
 .main-shell{display:block!important;max-width:1220px!important;width:calc(100% - 40px)!important;margin:1.15rem auto 2.5rem!important;padding:0!important}
 .main-shell>.side-panel{display:none!important}.center-col{gap:1.35rem!important}
 .sdx-reference-hero{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(380px,.94fr);align-items:center;gap:clamp(28px,5vw,72px);padding:1.4rem 0 3.6rem}
