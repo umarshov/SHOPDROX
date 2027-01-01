@@ -4626,6 +4626,9 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex:none;fill:currentColor;"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686 2.97v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg>
             <span>Facebook</span>
           </button>
+          <button type="button" class="btn-ghost auth-provider-button" onclick="signInWithTwitterAccount()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 6px;box-sizing:border-box;background:#111827;border-color:#475569;color:#fff;font-size:.82rem;">
+            <span aria-hidden="true" style="font-weight:900;font-size:1.05rem;">𝕏</span><span>Twitter / X</span>
+          </button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-ghost" onclick="logoutGoogleProfile()">Выйти</button>
@@ -4830,7 +4833,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, get, onValue, remove, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, FacebookAuthProvider, TwitterAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
     const firebaseConfig = {
@@ -4977,6 +4980,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     const facebookProvider = new FacebookAuthProvider();
     facebookProvider.addScope('email');
     facebookProvider.setCustomParameters({ display: 'popup' });
+    const twitterProvider = new TwitterAuthProvider();
 
     window.__FIREBASE_AUTH__ = auth;
     // Refresh this tab once when the signed-in Firebase identity changes (Google or Telegram).
@@ -5181,11 +5185,14 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
         const res = await signInWithPopup(auth, provider);
         if (res && res.user && res.user.email && typeof window.__ON_FIREBASE_GOOGLE_USER__ === 'function') {
           window.__ON_FIREBASE_GOOGLE_USER__({
+            uid: res.user.uid,
             email: res.user.email,
             displayName: res.user.displayName || '',
             photoURL: res.user.photoURL || ''
           });
         }
+        const modal = document.getElementById('google-modal');
+        if (modal) modal.classList.remove('open');
       } catch (err) {
         const msg = formatAuthError(err);
         const st = document.getElementById('google-auth-status');
@@ -5215,6 +5222,34 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
         const message = formatAuthError(error);
         if (status) status.textContent = 'Ошибка входа через Facebook: ' + message + '. Проверьте настройки Facebook в Firebase Console.';
         console.error('Facebook Sign-In error:', error);
+      }
+    };
+
+    window.__FIREBASE_TWITTER_SIGNIN__ = async () => {
+      const status = document.getElementById('google-auth-status');
+      try {
+        if (status) status.textContent = 'Открываем вход через Twitter / X…';
+        const result = await signInWithPopup(auth, twitterProvider);
+        const user = result && result.user;
+        if (!user) throw new Error('Twitter / X не вернул данные аккаунта.');
+        state.googleUser = {
+          uid: String(user.uid),
+          provider: 'twitter',
+          email: String(user.email || ('twitter:' + user.uid)),
+          name: String(user.displayName || 'Пользователь Twitter / X'),
+          photoURL: String(user.photoURL || '')
+        };
+        saveState();
+        renderGoogleAuthUi();
+        syncAdminUiVisibility();
+        renderAll();
+        showSuccessfulLoginNotice('twitter', state.googleUser.name);
+        const modal = document.getElementById('google-modal');
+        if (modal) modal.classList.remove('open');
+      } catch (error) {
+        const message = formatAuthError(error);
+        if (status) status.textContent = 'Ошибка входа через Twitter / X: ' + message + '. Проверьте настройки Twitter в Firebase Console.';
+        console.error('Twitter Sign-In error:', error);
       }
     };
 
@@ -7657,19 +7692,56 @@ function switchWalletMode(mode) {
 
     async function saveProfileDashboardName() {
       const input = document.getElementById('sdx-profile-dashboard-name');
-      const communityInput = document.getElementById('sdx-profile-name-input');
       const status = document.getElementById('sdx-profile-dashboard-status');
-      if (!input || !communityInput) { if(status) status.textContent = 'Откройте раздел «Аватарки» и повторите.'; return; }
-      communityInput.value = String(input.value || '').trim();
-      await saveCommunityProfileName();
-      renderProfileDashboard();
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      const name = String(input && input.value || '').trim().slice(0, 48);
+      if (!authUser || !state.googleUser) { if (status) status.textContent = 'Сначала войдите в аккаунт.'; return; }
+      if (name.length < 2) { if (status) status.textContent = 'Никнейм должен содержать минимум 2 символа.'; return; }
+      if (typeof window.__FIREBASE_PUBLIC_SET__ !== 'function') { if (status) status.textContent = 'Firebase ещё загружается. Повторите попытку.'; return; }
+      const uid = String(authUser.uid || '');
+      const oldProfile = (publicCommunitySnapshot.galleryProfiles || {})[uid] || {};
+      const profile = { ownerUid: uid, name, avatar: String(oldProfile.avatar || ''), updatedAt: Date.now() };
+      try {
+        if (typeof window.__FIREBASE_UPDATE_PROFILE__ === 'function') await window.__FIREBASE_UPDATE_PROFILE__(name);
+        await window.__FIREBASE_PUBLIC_SET__('galleryProfiles/' + uid, profile);
+        state.googleUser.name = name;
+        saveState();
+        renderGoogleAuthUi();
+        renderAll();
+        if (status) status.textContent = 'Никнейм успешно сохранён.';
+        renderProfileDashboard();
+      } catch (error) {
+        console.error('ShopDrox profile name update failed:', error);
+        if (status) status.textContent = 'Не удалось сохранить никнейм. Проверьте правила Firebase.';
+      }
     }
 
     function handleProfileDashboardAvatar(event) {
-      handleCommunityAvatarUpload(event);
+      const input = event && event.target;
+      const file = input && input.files && input.files[0];
       const status = document.getElementById('sdx-profile-dashboard-status');
-      if (status) status.textContent = 'Сохраняем аватар…';
-      setTimeout(renderProfileDashboard, 900);
+      const authUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!file) return;
+      if (!authUser || !state.googleUser) { if (status) status.textContent = 'Сначала войдите в аккаунт.'; input.value = ''; return; }
+      if (status) status.textContent = 'Обрабатываем фотографию…';
+      resizeCommunityImage(file, 360, 0.82, 180 * 1024, async data => {
+        const uid = String(authUser.uid || '');
+        const oldProfile = (publicCommunitySnapshot.galleryProfiles || {})[uid] || {};
+        const profile = { ownerUid: uid, name: String(oldProfile.name || communityDisplayName()), avatar: data, updatedAt: Date.now() };
+        try {
+          await window.__FIREBASE_PUBLIC_SET__('galleryProfiles/' + uid, profile);
+          state.googleUser.photoURL = data;
+          saveState();
+          renderGoogleAuthUi();
+          renderAll();
+          if (status) status.textContent = 'Фотография профиля обновлена.';
+          renderProfileDashboard();
+        } catch (error) {
+          console.error('ShopDrox profile avatar failed:', error);
+          if (status) status.textContent = 'Не удалось сохранить фото. Проверьте правила Firebase.';
+        }
+      });
+      input.value = '';
     }
 
     function renderOrdersList() {
@@ -11619,6 +11691,16 @@ function switchWalletMode(mode) {
       if (st) st.textContent = 'Модуль входа через Facebook ещё загружается. Повторите через секунду.';
     }
 
+    function signInWithTwitterAccount() {
+      try { sessionStorage.setItem('sdx_login_pending', 'twitter'); } catch (_) {}
+      if (typeof window.__FIREBASE_TWITTER_SIGNIN__ === 'function') {
+        window.__FIREBASE_TWITTER_SIGNIN__();
+        return;
+      }
+      const st = document.getElementById('google-auth-status');
+      if (st) st.textContent = 'Модуль входа через Twitter / X ещё загружается. Повторите через секунду.';
+    }
+
     function showSuccessfulLoginNotice(provider, userName) {
       let pending = '';
       try {
@@ -11627,7 +11709,7 @@ function switchWalletMode(mode) {
       } catch (_) {}
       if (pending !== provider) return;
       const st = document.getElementById('google-auth-status');
-      const method = provider === 'telegram' ? 'Telegram' : provider === 'facebook' ? 'Facebook' : 'Google';
+      const method = provider === 'telegram' ? 'Telegram' : provider === 'facebook' ? 'Facebook' : provider === 'twitter' ? 'Twitter / X' : 'Google';
       const time = new Date().toLocaleString('ru-RU');
       if (st) st.textContent = 'Успешный вход через ' + method + (userName ? ' · ' + userName : '') + ' · ' + time;
     }
