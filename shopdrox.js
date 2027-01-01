@@ -87,6 +87,7 @@
         if (game) Object.assign(game, saved);
       });
       if (typeof renderGames === "function") renderGames(gamesData.filter((g) => g.enabled !== false));
+      if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "catalog") renderAdmin();
     });
     ref("promos").on("value", (s) => {
       coreData.promos = s.val() || {};
@@ -108,6 +109,8 @@
         items.push({ id:x.id, title:x.title, game:x.game, screenshots:Array.isArray(x.photos) ? x.photos : Object.values(x.photos || {}), level:x.category || "Игровой аккаунт", seller:x.sellerName, price:x.price, specs:[x.description || "Описание отсутствует"], sellerUid:x.sellerUid });
       }));
       accountsData.splice(0, accountsData.length, ...items);
+      ensureAccountFilters();
+      if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "accounts") renderAdmin();
       if (typeof renderAccounts === "function") renderAccounts(accountsData);
     });
     ref("reviews").on("value", (s) => {
@@ -115,13 +118,32 @@
       const rows = Object.values(coreData.reviews).filter((r) => r && r.status === "published").sort((a,b) => b.createdAt-a.createdAt);
       reviewsData.splice(0, reviewsData.length, ...rows.map((r) => ({ author:r.author, game:r.game, rating:r.rating, text:r.text, date:new Date(r.createdAt).toLocaleDateString("ru-RU") })));
       if (typeof renderReviews === "function") renderReviews();
+      if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "reviews") renderAdmin();
     });
     ref("communityChat").limitToLast(80).on("value", (s) => {
       coreData.communityChat = s.val() || {};
       communityMessages.splice(0, communityMessages.length, ...Object.values(coreData.communityChat).sort((a,b) => a.createdAt-b.createdAt).map((m) => ({ user:m.author, role:m.role || "Игрок", text:m.text, time:new Date(m.createdAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) })));
       if (typeof renderCommunityChat === "function") renderCommunityChat();
+      if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "chat") renderAdmin();
     });
     ref("tournaments").on("value", (s) => { coreData.tournaments = s.val() || {}; renderTournaments(); });
+  }
+
+
+  function ensureAccountFilters() {
+    const first=document.querySelector("[data-acc-cat]");
+    const wrap=first&&first.parentElement;
+    if(!wrap)return;
+    gamesData.forEach((g)=>{
+      const exists=Array.from(wrap.querySelectorAll("[data-acc-cat]")).some((b)=>b.dataset.accCat===g.name);
+      if(exists)return;
+      const button=document.createElement("button");
+      button.type="button";button.dataset.accCat=g.name;
+      button.className="acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white transition-all";
+      button.textContent=g.name;
+      button.addEventListener("click",()=>filterAccounts(g.name));
+      wrap.appendChild(button);
+    });
   }
 
   function renderTournaments() {
