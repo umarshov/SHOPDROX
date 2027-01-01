@@ -68,9 +68,9 @@
       }
     }
     if (isAdmin) {
-      ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; });
-      ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; });
-      ref("accountListings").on("value", (s) => { coreData.accountListings = s.val() || {}; });
+      ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "orders") renderAdmin(); });
+      ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "wallets") renderAdmin(); });
+      ref("accountListings").on("value", (s) => { coreData.accountListings = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "accounts") renderAdmin(); });
     }
   }
 
@@ -83,7 +83,7 @@
         if (!game && saved.name) { game = { id: gameId, name: saved.name, currency: saved.currency || "", category: saved.category || "mobile", badge: saved.badge || "", gradient: saved.gradient || "from-blue-500 to-purple-600", emoji: saved.emoji || "🎮", idLabel: saved.idLabel || "Введите ID игрока", packages: saved.packages || [{ amount:"Пакет", price:0 }] }; gamesData.push(game); }
         if (game) Object.assign(game, saved);
       });
-      if (typeof renderGames === "function") renderGames(gamesData);
+      if (typeof renderGames === "function") renderGames(gamesData.filter((g) => g.enabled !== false));
     });
     ref("promos").on("value", (s) => {
       coreData.promos = s.val() || {};
@@ -182,7 +182,7 @@
   };
   window.shopdroxDeleteProduct = async function (gameId) {
     if (!confirm("Удалить товар " + gameId + "?")) return;
-    try { await ref("catalog/" + gameId).remove(); toast("Товар удалён.", "success"); } catch(e) { toast("Не удалось удалить товар.", "error"); }
+    try { await ref("catalog/" + gameId + "/enabled").set(false); toast("Товар скрыт из каталога.", "success"); } catch(e) { toast("Не удалось удалить товар.", "error"); }
   };
 
   async function saveProduct(e) {
@@ -198,7 +198,7 @@
     try {
       if (file) coverUrl = await uploadFile(file, "product-covers/" + currentUser.uid + "/" + gameId + "-" + now());
       const existing = gamesData.find((g) => g.id === gameId) || {};
-      const payload = { id:gameId, name:v.name.trim().slice(0,80), currency:v.currency.trim().slice(0,80), category:v.category, emoji:v.emoji || "🎮", coverUrl:coverUrl || existing.coverUrl || "", gradient:existing.gradient || "from-blue-500 to-purple-600", badge:existing.badge || "", idLabel:existing.idLabel || "Введите ID игрока", packages:packages.map((p) => ({ amount:String(p.amount).slice(0,60), price:Number(p.price) })) };
+      const payload = { id:gameId, enabled:true, name:v.name.trim().slice(0,80), currency:v.currency.trim().slice(0,80), category:v.category, emoji:v.emoji || "🎮", coverUrl:coverUrl || existing.coverUrl || "", gradient:existing.gradient || "from-blue-500 to-purple-600", badge:existing.badge || "", idLabel:existing.idLabel || "Введите ID игрока", packages:packages.map((p) => ({ amount:String(p.amount).slice(0,60), price:Number(p.price) })) };
       await ref("catalog/" + gameId).set(payload);
       toast("Товар сохранён.", "success");
       renderAdmin();
@@ -373,6 +373,18 @@
       return '<div class="p-3 rounded-2xl bg-[#090b10]/80 border border-white/5 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold text-blue-300">' + esc(m.user) + '</span><span class="text-[10px] text-slate-500">' + esc(m.time) + '</span></div><p class="text-xs text-slate-300">' + esc(m.text) + '</p></div>';
     }).join("") || '<p class="text-xs text-slate-400 text-center py-8">Сообщений пока нет.</p>';
     box.scrollTop = box.scrollHeight;
+  };
+
+
+  window.renderPromoSlide = function() {
+    if (!promoSlides.length) return;
+    const slide = promoSlides[currentSlideIndex] || promoSlides[0];
+    const container = $("promo-slide-content"), glow = $("promo-glow"), dots = $("promo-dots");
+    if (!container || !glow || !dots) return;
+    glow.className = "absolute -top-16 -right-16 w-48 h-48 " + esc(slide.glow || "bg-purple-500/30") + " rounded-full blur-2xl transition-colors duration-500";
+    container.innerHTML = '<span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-blue-300">' + esc(slide.badge) + '</span><h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">' + esc(slide.title) + '</h3><p class="text-xs sm:text-sm text-slate-300">' + esc(slide.desc) + '</p><div class="pt-2"><button id="promo-cta-btn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-bold">' + esc(slide.cta) + '</button></div>';
+    $("promo-cta-btn").onclick = typeof slide.action === "function" ? slide.action : function(){ document.getElementById("donate-catalog").scrollIntoView({behavior:"smooth"}); };
+    dots.innerHTML = promoSlides.map(function(_, i){ return '<button onclick="goToPromoSlide(' + i + ')" class="h-2 rounded-full ' + (i === currentSlideIndex ? "w-7 bg-blue-500" : "w-2 bg-white/25") + '"></button>'; }).join("");
   };
 
   document.addEventListener("DOMContentLoaded", function () {
