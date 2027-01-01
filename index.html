@@ -4652,7 +4652,33 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     .sdx-auth-tiktok{background:linear-gradient(145deg,#25202d,#111018)!important;border:1px solid #51445e!important;color:#fff!important;box-shadow:0 5px 16px rgba(0,0,0,.22)}
     .sdx-auth-account-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
     @media(max-width:380px){.sdx-auth-provider-stack{gap:8px}.sdx-auth-provider-stack .auth-provider-button{min-height:52px;padding:9px 5px;font-size:.82rem;gap:7px}.sdx-auth-provider-stack .auth-provider-button svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram{height:52px;min-height:52px}.sdx-telegram-visual{font-size:.82rem;gap:7px}.sdx-telegram-visual svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram iframe{height:52px!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}}
-  </style>
+  
+    /* ShopDrox unified sign-in: all providers use the Telegram-style layout */
+    .sdx-auth-provider-stack{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:10px!important;margin-top:10px!important}
+    .sdx-auth-provider-stack .auth-provider-button,
+    .sdx-auth-provider-stack .sdx-auth-google,
+    .sdx-auth-provider-stack .sdx-auth-facebook,
+    .sdx-auth-provider-stack .sdx-auth-tiktok{
+      width:100%!important;min-height:58px!important;height:58px!important;
+      border-radius:14px!important;background:linear-gradient(145deg,#35b9ed,#168bc7)!important;
+      border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;
+      box-shadow:0 5px 16px rgba(34,158,217,.22)!important;
+      font-size:.94rem!important;font-weight:800!important;
+    }
+    .sdx-auth-provider-stack .auth-provider-button:hover{transform:translateY(-1px);filter:brightness(1.06)}
+    .sdx-auth-provider-stack .sdx-auth-google svg{background:#fff;border-radius:50%;padding:2px}
+    .sdx-auth-telegram .sdx-telegram-visual{display:none!important}
+    #google-modal-title,
+    #google-modal section,
+    #google-modal .consent-check-row{display:none!important}
+    #google-modal .sdx-auth-account-actions{display:flex;flex-direction:column;width:100%}
+    @media(max-width:380px){
+      .sdx-auth-provider-stack{gap:8px!important}
+      .sdx-auth-provider-stack .auth-provider-button{min-height:54px!important;height:54px!important;font-size:.88rem!important}
+      .sdx-auth-telegram{height:54px!important;min-height:54px!important}
+      .sdx-auth-telegram iframe{height:54px!important}
+    }
+</style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
   </div>
