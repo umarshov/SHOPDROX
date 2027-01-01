@@ -67,6 +67,9 @@
         box.appendChild(wrap);
       }
     }
+    if (user) {
+      ref("wallets/" + user.uid).on("value", (s) => { const w=s.val()||{balance:0}; const el=$("wallet-balance"); if(el) el.textContent=Number(w.balance||0).toFixed(2)+" TJS"; });
+    } else { const el=$("wallet-balance"); if(el) el.textContent="0.00 TJS"; }
     if (isAdmin) {
       ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "orders") renderAdmin(); });
       ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "wallets") renderAdmin(); });
@@ -309,7 +312,7 @@
   window.sendCommunityMessage=async function(e){
     e.preventDefault();if(!currentUser)return toast("Войдите в аккаунт, чтобы писать в чат.","error");
     const input=$("chat-input"),text=input.value.trim();if(!text)return;
-    const key=id();try{await ref("communityChat/"+key).set({id:key,ownerUid:currentUser.uid,author:(currentUser.displayName||"Игрок").slice(0,60),text:text.slice(0,500),createdAt:now(),role:isAdmin?"Админ":"Игрок"});input.value="";}catch(err){toast("Не удалось отправить сообщение.","error");}
+    const key=id();try{await ref("communityChat/"+key).set({id:key,ownerUid:currentUser.uid,author:(currentUser.displayName||"Игрок").slice(0,60),text:text.slice(0,500),createdAt:now(),});input.value="";}catch(err){toast("Не удалось отправить сообщение.","error");}
   };
 
   window.submitNewReview=async function(e){
@@ -387,8 +390,45 @@
     dots.innerHTML = promoSlides.map(function(_, i){ return '<button onclick="goToPromoSlide(' + i + ')" class="h-2 rounded-full ' + (i === currentSlideIndex ? "w-7 bg-blue-500" : "w-2 bg-white/25") + '"></button>'; }).join("");
   };
 
+
+  function ensureCommunityUI() {
+    const chat = $("community-chat-messages");
+    if (chat && !$("shopdrox-chat-form")) {
+      const form = document.createElement("form");
+      form.id = "shopdrox-chat-form";
+      form.className = "flex gap-2 mt-3";
+      form.innerHTML = '<input id="chat-input" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs" placeholder="Написать сообщение..." maxlength="500" required><button class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Отправить</button>';
+      form.onsubmit = window.sendCommunityMessage;
+      chat.parentElement.appendChild(form);
+    }
+    const reviews = $("reviews-list");
+    if (reviews && !$("shopdrox-review-button")) {
+      const button = document.createElement("button");
+      button.id = "shopdrox-review-button";
+      button.className = "sdx-btn mt-4";
+      button.textContent = "Оставить отзыв";
+      button.onclick = function(){ if(!currentUser) return toast("Войдите в аккаунт, чтобы оставить отзыв.","error"); openReviewModal(); };
+      reviews.parentElement.appendChild(button);
+    }
+    const wallet = $("wallet-modal");
+    if (wallet && !$("shopdrox-wallet-method")) {
+      const content = wallet.querySelector(".glass");
+      const p = content && content.querySelector("p");
+      if (p) {
+        const select = document.createElement("select");
+        select.id = "shopdrox-wallet-method";
+        select.className = "w-full my-3 px-3 py-2 rounded-xl bg-[#090b10] border border-white/10 text-white text-xs";
+        select.innerHTML = paymentMethods.map(function(pm){return '<option value="'+esc(pm.id)+'">'+esc(pm.name)+'</option>';}).join("");
+        select.value = selectedPaymentId;
+        select.onchange = function(){selectedPaymentId=select.value;};
+        p.after(select);
+      }
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     ensureOverlays();
+    ensureCommunityUI();
     listenPublicData();
     shopdroxAuth.onAuthStateChanged(onAuth);
   });
