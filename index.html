@@ -4805,6 +4805,40 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       #google-modal .sdx-auth-telegram,#google-modal .sdx-auth-telegram iframe{height:55px!important;min-height:55px!important}
     }
  
+    /* Telegram + Facebook side-by-side, matching Telegram's blue style */
+    #google-modal .sdx-auth-provider-stack{
+      display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+      align-items:stretch!important;column-gap:10px!important;row-gap:10px!important;
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-google,
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-tiktok,
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-account-actions{
+      grid-column:1/-1!important;
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-facebook{
+      width:100%!important;min-width:0!important;height:58px!important;min-height:58px!important;
+      padding:0 8px!important;gap:8px!important;border-radius:14px!important;
+      background:linear-gradient(145deg,#35b9ed,#168bc7)!important;
+      border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;
+      box-shadow:0 5px 16px rgba(34,158,217,.22)!important;
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-telegram{
+      width:100%!important;min-width:0!important;max-width:100%!important;
+      align-self:stretch!important;justify-self:stretch!important;overflow:hidden!important;
+      border-radius:14px!important;
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-telegram iframe{
+      width:100%!important;max-width:100%!important;min-width:0!important;
+      border:0!important;border-radius:14px!important;
+    }
+    #google-modal .sdx-auth-provider-stack>.sdx-auth-facebook svg{
+      background:transparent!important;border-radius:0!important;
+    }
+    @media(max-width:480px){
+      #google-modal .sdx-auth-provider-stack{column-gap:8px!important;row-gap:9px!important}
+      #google-modal .sdx-auth-provider-stack>.sdx-auth-facebook{height:55px!important;min-height:55px!important;font-size:.86rem!important}
+    }
+
 </style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
