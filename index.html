@@ -4613,33 +4613,37 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
         <input type="checkbox" id="google-newsletter-chk">
         <span>Согласен получать информационные сообщения (по умолчанию выключено; можно отключить в любой момент).</span>
       </label>
-      <div style="display:grid; gap:10px; margin-top:0.8rem;">
-        <button type="button" class="btn-red auth-provider-button" onclick="signInWithGoogleAccount()" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; box-sizing:border-box;">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" style="flex:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.91 46.98 24.55z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          Войти через Google
+      <div class="sdx-auth-provider-stack" style="display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin-top:0.85rem;width:100%;">
+        <button type="button" class="auth-provider-button sdx-auth-google" onclick="signInWithGoogleAccount()">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.91 46.98 24.55z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Войти через Google</span>
         </button>
-        <div class="auth-provider-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;width:100%;">
-          <div class="telegram-login-wrap" style="display:flex;align-items:center;justify-content:center;min-width:0;width:100%;overflow:hidden;">
-            <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="ShopDroxAuthBot" data-size="large" data-radius="6" data-userpic="false" data-onauth="onTelegramAuth(user)" data-request-access="write"></script>
-          </div>
-          <button type="button" class="btn-ghost auth-provider-button" onclick="signInWithFacebookAccount()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 6px;box-sizing:border-box;background:#1877f2;border-color:#1877f2;color:#fff;font-size:.82rem;">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex:none;fill:currentColor;"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686 2.97v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg>
-            <span>Facebook</span>
-          </button>
-          <button type="button" class="btn-ghost auth-provider-button" onclick="signInWithTwitterAccount()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 6px;box-sizing:border-box;background:#111827;border-color:#475569;color:#fff;font-size:.82rem;">
-            <span aria-hidden="true" style="font-weight:900;font-size:1.05rem;">𝕏</span><span>Twitter / X</span>
-          </button>
+        <div class="telegram-login-wrap sdx-auth-telegram">
+          <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="ShopDroxAuthBot" data-size="large" data-radius="10" data-userpic="false" data-onauth="onTelegramAuth(user)" data-request-access="write"></script>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="auth-provider-button sdx-auth-facebook" onclick="signInWithFacebookAccount()">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686 2.97v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg>
+          <span>Войти через Facebook</span>
+        </button>
+        <button type="button" class="auth-provider-button sdx-auth-twitter" onclick="signInWithTwitterAccount()">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-7.63L5.37 22H2.24l7.25-8.29L1.6 2h6.4l4.43 6.96L18.9 2Zm-1.1 18h1.73L7.08 3.89H5.22L17.8 20Z"/></svg>
+          <span>Войти через Twitter / X</span>
+        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-ghost" onclick="logoutGoogleProfile()">Выйти</button>
           <button type="button" class="btn-ghost" onclick="requestAccountDataDeletion()">Удалить мои данные</button>
         </div>
       </div>
 <style id="shopdrox-auth-provider-layout">
-    .auth-provider-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .auth-provider-row .telegram-login-wrap iframe{display:block;width:100%!important;max-width:100%!important;min-width:0!important}
-    .auth-provider-row .telegram-login-wrap{min-height:44px}
-    @media(max-width:380px){.auth-provider-row{gap:6px}.auth-provider-row .auth-provider-button{font-size:.74rem!important;gap:5px!important}}
+    .sdx-auth-provider-stack .auth-provider-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;min-height:54px;padding:12px 16px;box-sizing:border-box;border-radius:12px;font-size:.96rem;font-weight:700;letter-spacing:.01em;cursor:pointer;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+    .sdx-auth-provider-stack .auth-provider-button:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+    .sdx-auth-provider-stack .auth-provider-button svg{display:block;flex:0 0 22px}
+    .sdx-auth-google{background:#fff!important;color:#303134!important;border:1px solid #dadce0!important;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+    .sdx-auth-telegram{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;overflow:hidden;border-radius:12px;background:#229ED9}
+    .sdx-auth-telegram iframe{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:54px!important}
+    .sdx-auth-facebook{background:#1877f2!important;border:1px solid #1877f2!important;color:#fff!important}
+    .sdx-auth-twitter{background:#111827!important;border:1px solid #374151!important;color:#fff!important}
+    @media(max-width:380px){.sdx-auth-provider-stack{gap:9px!important}.sdx-auth-provider-stack .auth-provider-button{min-height:50px;padding:10px 12px;font-size:.9rem}}
   </style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
