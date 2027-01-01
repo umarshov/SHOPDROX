@@ -206,7 +206,32 @@
   }
 
   function renderAdminCatalog(host) {
-    host.innerHTML = '<h3 class="text-white font-bold mb-3">Добавить или изменить товар</h3><form id="sdx-product-form" class="sdx-grid"><div><label>ID (латиницей)</label><input name="id" required placeholder="pubg"></div><div><label>Название</label><input name="name" required></div><div><label>Валюта / описание</label><input name="currency"></div><div><label>Категория</label><select name="category"><option value="mobile">Мобильная</option><option value="pc">ПК</option><option value="services">Сервис</option></select></div><div><label>Эмодзи</label><input name="emoji" value="🎮"></div><div><label>Обложка (URL HTTPS)</label><input name="coverUrl" placeholder="https://..."></div><div><label>Загрузить обложку с устройства</label><input name="coverFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div><label>Пакеты JSON [{\"amount\":\"60 UC\",\"price\":10.5}]</label><textarea name="packages" rows="4" required>[{\"amount\":\"60 UC\",\"price\":10.5}]</textarea></div><div class="sdx-row"><button class="sdx-btn" type="submit">Сохранить товар</button><button class="sdx-btn alt" type="reset">Очистить</button></div></form><div class="mt-5"><h3 class="text-white font-bold">Текущие товары</h3>' + gamesData.map((g) => '<div class="sdx-item sdx-row"><strong class="text-white">' + esc(g.name) + '</strong><span class="sdx-muted">' + esc(g.id) + '</span><span class="sdx-muted">' + (g.packages && g.packages[0] ? esc(g.packages[0].price) + " TJS" : "") + '</span><button class="sdx-btn alt" onclick="shopdroxEditProduct(' + arg(g.id) + ')">Изменить</button><button class="sdx-btn bad" onclick="shopdroxDeleteProduct(' + arg(g.id) + ')">Удалить</button></div>').join("") + '</div>';
+    host.innerHTML = `
+      <h3 class="text-white font-bold mb-3">Игры, товары, обложки и цены</h3>
+      <p class="sdx-muted mb-3">Обложка игры задаётся отдельно. Для обложек пакетов выберите изображения в том же порядке, в котором пакеты перечислены в JSON.</p>
+      <form id="sdx-product-form" class="sdx-grid">
+        <div><label>ID игры (латиницей)</label><input name="id" required placeholder="pubg"></div>
+        <div><label>Название игры</label><input name="name" required></div>
+        <div><label>Валюта / описание</label><input name="currency"></div>
+        <div><label>Категория</label><select name="category"><option value="mobile">Мобильная</option><option value="pc">ПК</option><option value="services">Сервис</option></select></div>
+        <div><label>Эмодзи, если нет обложки</label><input name="emoji" value="🎮"></div>
+        <div><label>Ссылка на обложку игры (HTTPS)</label><input name="coverUrl" placeholder="https://..."></div>
+        <div><label>Загрузить обложку игры с устройства</label><input name="coverFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+        <div><label>Пакеты и цены (JSON; у каждого пакета можно указать coverUrl)</label><textarea name="packages" rows="7" required>[{"amount":"60 UC","price":10.5,"coverUrl":""}]</textarea></div>
+        <div><label>Обложки товаров с устройства (по порядку пакетов JSON)</label><input name="packageCoverFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple></div>
+        <div class="sdx-row"><button class="sdx-btn" type="submit">Сохранить изменения</button><button class="sdx-btn alt" type="reset">Очистить</button></div>
+      </form>
+      <div class="mt-5"><h3 class="text-white font-bold mb-2">Текущие игры и товары</h3>
+        ${gamesData.map((g) => {
+          const cover = safeImage(g.coverUrl);
+          return '<div class="sdx-item sdx-row">' +
+            (cover ? '<img src="' + esc(cover) + '" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:9px">' : '') +
+            '<strong class="text-white">' + esc(g.name) + '</strong><span class="sdx-muted">' + esc(g.id) + '</span>' +
+            '<span class="sdx-muted">' + (g.packages || []).length + ' пак. • от ' + (g.packages && g.packages[0] ? esc(g.packages[0].price) + ' TJS' : '—') + '</span>' +
+            '<button class="sdx-btn alt" onclick="shopdroxEditProduct(' + arg(g.id) + ')">Изменить</button>' +
+            '<button class="sdx-btn bad" onclick="shopdroxDeleteProduct(' + arg(g.id) + ')">Скрыть</button></div>';
+        }).join("")}
+      </div>`;
     $("sdx-product-form").onsubmit = saveProduct;
   }
 
@@ -214,31 +239,53 @@
     const g = gamesData.find((x) => x.id === gameId); if (!g) return;
     const f = $("sdx-product-form");
     ["id","name","currency","category","emoji","coverUrl"].forEach((k) => { if (f.elements[k]) f.elements[k].value = g[k] || ""; });
-    f.elements.packages.value = arg(g.packages || [], null, 2);
+    f.elements.packages.value = JSON.stringify(g.packages || [], null, 2);
   };
   window.shopdroxDeleteProduct = async function (gameId) {
-    if (!confirm("Удалить товар " + gameId + "?")) return;
-    try { await ref("catalog/" + gameId + "/enabled").set(false); toast("Товар скрыт из каталога.", "success"); } catch(e) { toast("Не удалось удалить товар.", "error"); }
+    if (!confirm("Скрыть игру " + gameId + " из каталога?")) return;
+    try { await ref("catalog/" + gameId + "/enabled").set(false); toast("Игра скрыта из каталога.", "success"); }
+    catch(e) { toast("Не удалось скрыть игру.", "error"); }
   };
 
   async function saveProduct(e) {
     e.preventDefault();
+    if (!isAdmin || !adminUser(currentUser)) return toast("Доступ запрещён.", "error");
     const f = e.currentTarget, v = Object.fromEntries(new FormData(f).entries());
     let packages;
-    try { packages = JSON.parse(v.packages); if (!Array.isArray(packages) || !packages.length || packages.some((p) => !p.amount || !Number.isFinite(Number(p.price)) || Number(p.price) < 0)) throw new Error(); }
-    catch (_) { return toast("Проверьте JSON пакетов и цены.", "error"); }
-    const gameId = String(v.id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
-    if (!gameId || !v.name.trim()) return toast("Заполните ID и название.", "error");
-    let coverUrl = safeImage(v.coverUrl);
-    const file = f.elements.coverFile.files[0];
     try {
-      if (file) coverUrl = await uploadFile(file, "product-covers/" + currentUser.uid + "/" + gameId + "-" + now());
+      packages = JSON.parse(v.packages);
+      if (!Array.isArray(packages) || !packages.length || packages.length > 100 ||
+          packages.some((p) => !p.amount || !Number.isFinite(Number(p.price)) || Number(p.price) < 0)) throw new Error();
+    } catch (_) { return toast("Проверьте JSON пакетов, названия и цены.", "error"); }
+
+    const gameId = String(v.id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!gameId || !v.name.trim()) return toast("Заполните ID и название игры.", "error");
+    let coverUrl = safeImage(v.coverUrl);
+    const gameFile = f.elements.coverFile.files[0];
+    const packageFiles = Array.from(f.elements.packageCoverFiles.files || []);
+    if (packageFiles.length > packages.length) return toast("Выбрано больше обложек, чем пакетов. Выберите файлы в нужном порядке.", "error");
+
+    try {
+      if (gameFile) coverUrl = await uploadFile(gameFile, "product-covers/" + currentUser.uid + "/" + gameId + "-game-" + now());
       const existing = gamesData.find((g) => g.id === gameId) || {};
-      const payload = { id:gameId, enabled:true, name:v.name.trim().slice(0,80), currency:v.currency.trim().slice(0,80), category:v.category, emoji:v.emoji || "🎮", coverUrl:coverUrl || existing.coverUrl || "", gradient:existing.gradient || "from-blue-500 to-purple-600", badge:existing.badge || "", idLabel:existing.idLabel || "Введите ID игрока", packages:packages.map((p) => ({ amount:String(p.amount).slice(0,60), price:Number(p.price) })) };
+      for (let i = 0; i < packages.length; i++) {
+        if (packageFiles[i]) {
+          packages[i].coverUrl = await uploadFile(packageFiles[i], "product-covers/" + currentUser.uid + "/" + gameId + "-package-" + (i + 1) + "-" + now());
+        } else {
+          packages[i].coverUrl = safeImage(packages[i].coverUrl) || safeImage((existing.packages || [])[i] && existing.packages[i].coverUrl) || "";
+        }
+      }
+      const payload = {
+        id:gameId, enabled:true, name:v.name.trim().slice(0,80), currency:v.currency.trim().slice(0,80),
+        category:v.category, emoji:v.emoji || "🎮", coverUrl:coverUrl || existing.coverUrl || "",
+        gradient:existing.gradient || "from-blue-500 to-purple-600", badge:existing.badge || "",
+        idLabel:existing.idLabel || "Введите ID игрока",
+        packages:packages.map((p) => ({ amount:String(p.amount).slice(0,60), price:Number(p.price), coverUrl:safeImage(p.coverUrl) }))
+      };
       await ref("catalog/" + gameId).set(payload);
-      toast("Товар сохранён.", "success");
+      toast("Игра, товары, цены и обложки сохранены.", "success");
       renderAdmin();
-    } catch (err) { toast("Ошибка сохранения товара. Проверьте Firebase Database и Storage.", "error"); }
+    } catch (err) { toast("Ошибка сохранения. Проверьте Firebase Database и Storage.", "error"); }
   }
 
   function renderAdminPromos(host) {
@@ -368,14 +415,125 @@
     $("shopdrox-user-content").innerHTML='<h3 class="text-white font-bold mt-4">Уведомления</h3>'+(items.map((n)=>'<div class="sdx-item"><strong class="text-white">'+esc(n.title)+'</strong><p class="text-xs text-slate-300">'+esc(n.text)+'</p><span class="sdx-muted">'+new Date(n.createdAt).toLocaleString("ru-RU")+'</span>'+(n.type==="account_message"?'<div class="mt-2"><button class="sdx-btn" onclick="shopdroxOpenChatFromNotification('+arg(n.listingId)+','+arg(n.sellerUid)+','+arg(n.buyerUid)+')">Открыть чат</button></div>':'')+'</div>').join("")||'<p class="sdx-muted mt-4">Новых уведомлений нет.</p>');
   };
 
+
+  // Отдельная страница товара вместо старого компактного модального окна.
+  function renderDetailPackages() {
+    const grid = $("detail-packages-grid");
+    if (!grid || !selectedGame) return;
+    grid.innerHTML = (selectedGame.packages || []).map((pkg, idx) => {
+      const cover = safeImage(pkg.coverUrl);
+      const active = idx === selectedPackageIndex;
+      return '<button type="button" onclick="selectPackage(' + idx + ')" class="text-left rounded-2xl overflow-hidden border transition-all ' +
+        (active ? 'border-blue-500 bg-blue-600/15 shadow-neon' : 'border-white/10 bg-[#090b10] hover:border-blue-400/50') + '">' +
+        (cover ? '<img src="' + esc(cover) + '" alt="' + esc(pkg.amount) + '" class="w-full aspect-[16/9] object-cover">' :
+          '<div class="w-full aspect-[16/9] flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-purple-600/20 text-3xl">🎁</div>') +
+        '<div class="p-3"><div class="font-bold text-xs sm:text-sm text-white">' + esc(pkg.amount) + '</div>' +
+        '<div class="text-xs text-blue-400 font-semibold mt-1">' + Number(pkg.price).toFixed(2) + ' TJS</div></div></button>';
+    }).join("") || '<p class="col-span-full text-sm text-slate-400">Товары пока не добавлены.</p>';
+  }
+
+  function renderDetailPaymentMethods() {
+    const grid = $("detail-payment-methods");
+    if (!grid) return;
+    grid.innerHTML = paymentMethods.map((pm) =>
+      '<button type="button" onclick="selectPaymentMethod(' + arg(pm.id) + ')" class="px-3 py-3 rounded-xl border text-left text-xs font-semibold transition-all ' +
+      (pm.id === selectedPaymentId ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#090b10] border-white/10 text-slate-300 hover:border-white/30') + '">' +
+      '<span class="flex items-center justify-between gap-2"><span>' + esc(pm.name) + '</span><span class="w-2 h-2 rounded-full ' +
+      (pm.id === selectedPaymentId ? 'bg-purple-400' : 'bg-slate-700') + '"></span></span></button>'
+    ).join("");
+  }
+
+  function renderDetailTotal() {
+    if (!selectedGame || !selectedGame.packages || !selectedGame.packages[selectedPackageIndex]) return;
+    let price = Number(selectedGame.packages[selectedPackageIndex].price) || 0;
+    if (tgDiscountActive) price *= 0.98;
+    const total = $("detail-total-price");
+    if (total) total.textContent = price.toFixed(2) + " TJS";
+    const discount = $("detail-discount-btn");
+    if (discount) {
+      discount.textContent = tgDiscountActive ? "✓ Активно (-2%)" : "Применить";
+      discount.className = tgDiscountActive ? "shrink-0 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold" : "shrink-0 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold";
+    }
+  }
+
+  window.openOrderModal = function(gameId) {
+    const game = gamesData.find((g) => g.id === gameId && g.enabled !== false);
+    if (!game) return;
+    selectedGame = game;
+    selectedPackageIndex = 0;
+    tgDiscountActive = false;
+    const title = $("detail-game-title"), currency = $("detail-game-currency"), coverBox = $("detail-game-cover");
+    if (title) title.textContent = game.name;
+    if (currency) currency.textContent = game.currency || "";
+    if (coverBox) {
+      const cover = safeImage(game.coverUrl);
+      coverBox.innerHTML = cover ? '<img src="' + esc(cover) + '" alt="' + esc(game.name) + '" class="w-full h-full object-cover">' : esc(game.emoji || "🎮");
+      coverBox.className = "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br " + esc(game.gradient || "from-blue-500 to-purple-600") + " flex items-center justify-center text-3xl shadow-neon";
+    }
+    const idLabel = $("detail-id-label");
+    if (idLabel) idLabel.textContent = game.idLabel || "Введите Player ID / логин";
+    if ($("detail-player-id")) $("detail-player-id").value = "";
+    if ($("detail-player-id-status")) $("detail-player-id-status").textContent = "Укажите данные, необходимые для пополнения.";
+    renderDetailPackages();
+    renderDetailPaymentMethods();
+    renderDetailTotal();
+    document.querySelectorAll("[data-page-section]").forEach((section) => section.classList.add("hidden"));
+    const page = $("game-detail-page");
+    if (page) page.classList.remove("hidden");
+    window.scrollTo({ top:0, behavior:"smooth" });
+  };
+
+  window.closeGameDetailPage = function() {
+    const page = $("game-detail-page");
+    if (page) page.classList.add("hidden");
+    if (typeof showPage === "function") showPage("home");
+    else document.querySelectorAll('[data-page-section="home"]').forEach((section) => section.classList.remove("hidden"));
+    window.scrollTo({ top:0, behavior:"smooth" });
+  };
+
+  window.selectPackage = function(index) {
+    if (!selectedGame || index < 0 || index >= selectedGame.packages.length) return;
+    selectedPackageIndex = index;
+    renderDetailPackages();
+    renderDetailTotal();
+    if (typeof renderModalPackages === "function") renderModalPackages();
+    if (typeof updateModalTotal === "function") updateModalTotal();
+  };
+
+  window.selectPaymentMethod = function(methodId) {
+    if (!paymentMethods.some((pm) => pm.id === methodId)) return;
+    selectedPaymentId = methodId;
+    renderDetailPaymentMethods();
+    if (typeof renderPaymentMethods === "function") renderPaymentMethods();
+  };
+
+  window.toggleTgDiscount = function() {
+    tgDiscountActive = !tgDiscountActive;
+    renderDetailTotal();
+    if (typeof updateModalTotal === "function") updateModalTotal();
+  };
+
+  window.verifyPlayerId = function() {
+    const input = $("detail-player-id"), status = $("detail-player-id-status");
+    const value = input ? input.value.trim() : "";
+    if (!status) return;
+    if (value.length < 3) {
+      status.textContent = "Введите корректный Player ID или логин.";
+      status.className = "text-[11px] text-amber-400 mt-2";
+      return;
+    }
+    status.textContent = "Формат ID принят. Фактическая проверка доступна после подключения API поставщика.";
+    status.className = "text-[11px] text-slate-300 mt-2";
+  };
+
   window.submitOrder=async function(){
     if(!currentUser)return toast("Для оформления заказа войдите в аккаунт.","error");
     if(!selectedGame)return;
-    const playerId=$("modal-player-id").value.trim(); if(!playerId)return toast("Укажите Player ID или логин.","error");
+    const playerId=($("detail-player-id")||$("modal-player-id")).value.trim(); if(!playerId)return toast("Укажите Player ID или логин.","error");
     const pkg=selectedGame.packages[selectedPackageIndex],pm=paymentMethods.find((p)=>p.id===selectedPaymentId);
     let amount=Number(pkg.price);if(tgDiscountActive)amount*=.98;
     const key=id(),order={id:key,ownerUid:currentUser.uid,type:"topup",title:selectedGame.name+" • "+pkg.amount,amount:Number(amount.toFixed(2)),currency:"TJS",status:"pending_payment",paymentMethod:pm?pm.name:"Не выбран",playerId:playerId.slice(0,120),productId:selectedGame.id,createdAt:now()};
-    try{await ref("orders/"+currentUser.uid+"/"+key).set(order);closeModal("order-modal");toast("Заявка создана. Оплата будет подтверждена администратором после проверки.","success");}
+    try{await ref("orders/"+currentUser.uid+"/"+key).set(order);closeModal("order-modal");if(typeof window.closeGameDetailPage==="function")window.closeGameDetailPage();toast("Заявка создана. Оплата будет подтверждена администратором после проверки.","success");}
     catch(e){toast("Не удалось создать заказ. Проверьте подключение Firebase.","error");}
   };
 
