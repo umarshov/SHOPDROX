@@ -6,7 +6,7 @@
   const storage = firebase.storage();
   let currentUser = null;
   let isAdmin = false;
-  let coreData = { catalog: {}, promos: {}, tournaments: {}, orders: {}, wallets: {}, walletRequests: {}, accountListings: {}, reviews: {}, communityChat: {}, profiles: {} };
+  let coreData = { catalog: {}, promos: {}, tournaments: {}, orders: {}, wallets: {}, walletRequests: {}, withdrawalRequests: {}, accountListings: {}, reviews: {}, communityChat: {}, profiles: {} };
   let activeAdminTab = "catalog";
   let activeChatRef = null;
 
@@ -79,6 +79,7 @@
       ref("promos").once("value").then((snap)=>{if(!snap.exists()){const initial={};promoSlides.forEach((p,i)=>{initial["slide-"+(i+1)]={id:"slide-"+(i+1),badge:p.badge,title:p.title,desc:p.desc,cta:p.cta,glow:p.glow,enabled:true};});return ref("promos").set(initial);}}).catch(()=>{});
       ref("orders").on("value", (s) => { coreData.orders = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "orders") renderAdmin(); });
       ref("walletRequests").on("value", (s) => { coreData.walletRequests = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "wallets") renderAdmin(); });
+      ref("withdrawalRequests").on("value", (s) => { coreData.withdrawalRequests = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "wallets") renderAdmin(); });
       ref("accountListings").on("value", (s) => { coreData.accountListings = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "accounts") renderAdmin(); });
       ref("profiles").on("value", (s) => { coreData.profiles = s.val() || {}; if ($("shopdrox-admin-overlay") && $("shopdrox-admin-overlay").style.display === "flex" && activeAdminTab === "users") renderAdmin(); });
     }
@@ -284,8 +285,14 @@
 
 
   function renderAdminWallets(host) {
-    const rows=[];Object.keys(coreData.walletRequests||{}).forEach((uid)=>Object.keys(coreData.walletRequests[uid]||{}).forEach((k)=>rows.push({...coreData.walletRequests[uid][k],uid})));
-    host.innerHTML='<h3 class="text-white font-bold">Изменить баланс пользователя</h3><form id="sdx-wallet-admin-form" class="sdx-grid"><div><label>UID пользователя</label><input name="uid" required></div><div><label>Новый баланс TJS</label><input name="balance" type="number" min="0" step="0.01" required></div><button class="sdx-btn">Сохранить баланс</button></form><h3 class="text-white font-bold mt-5">Заявки на пополнение</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.amount)+' TJS</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="sdx-muted">'+esc(r.uid)+' • '+esc(r.method)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxApproveWallet('+arg(r.uid)+','+arg(r.id)+')">Подтвердить и зачислить</button><button class="sdx-btn bad" onclick="shopdroxRejectWallet('+arg(r.uid)+','+arg(r.id)+')">Отклонить</button></div></div>').join("")||'<p class="sdx-muted">Заявок пока нет.</p>');
+    const deposits=[];
+    Object.keys(coreData.walletRequests||{}).forEach((uid)=>Object.keys(coreData.walletRequests[uid]||{}).forEach((k)=>deposits.push({...coreData.walletRequests[uid][k],uid})));
+    const withdrawals=[];
+    Object.keys(coreData.withdrawalRequests||{}).forEach((uid)=>Object.keys(coreData.withdrawalRequests[uid]||{}).forEach((k)=>withdrawals.push({...coreData.withdrawalRequests[uid][k],uid})));
+    host.innerHTML='<h3 class="text-white font-bold">Изменить баланс пользователя</h3><form id="sdx-wallet-admin-form" class="sdx-grid"><div><label>UID пользователя</label><input name="uid" required></div><div><label>Новый баланс TJS</label><input name="balance" type="number" min="0" step="0.01" required></div><button class="sdx-btn">Сохранить баланс</button></form>'+
+      '<h3 class="text-white font-bold mt-5">Заявки на пополнение</h3>'+(deposits.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.amount)+' TJS</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="sdx-muted">'+esc(r.uid)+' • '+esc(r.method)+'</p>'+(r.status==='pending'?'<div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxApproveWallet('+arg(r.uid)+','+arg(r.id)+')">Подтвердить и зачислить</button><button class="sdx-btn bad" onclick="shopdroxRejectWallet('+arg(r.uid)+','+arg(r.id)+')">Отклонить</button></div>':'')+'</div>').join('')||'<p class="sdx-muted">Заявок на пополнение пока нет.</p>')+
+      '<h3 class="text-white font-bold mt-5">Заявки на вывод</h3><p class="sdx-muted">Перед подтверждением проверьте заявку и выполните выплату вручную в выбранном сервисе. Баланс списывается только после отметки «Выплачено».</p>'+
+      (withdrawals.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.amount)+' TJS</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="sdx-muted">'+esc(r.uid)+' • '+esc(r.method)+'</p><p class="sdx-muted">'+esc(r.recipientName)+' • '+esc(r.phone)+'</p>'+(r.status==='pending'?'<div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxPayWithdrawal('+arg(r.uid)+','+arg(r.id)+')">Отметить выплаченным</button><button class="sdx-btn bad" onclick="shopdroxRejectWithdrawal('+arg(r.uid)+','+arg(r.id)+')">Отклонить</button></div>':'')+'</div>').join('')||'<p class="sdx-muted">Заявок на вывод пока нет.</p>');
     $("sdx-wallet-admin-form").onsubmit=async(e)=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget).entries());try{await ref("wallets/"+v.uid).set({balance:Number(v.balance),updatedAt:now()});await notify(v.uid,"Баланс обновлён","Администратор изменил баланс кошелька.");toast("Баланс сохранён.","success");}catch(err){toast("Не удалось изменить баланс.","error");}};
   }
   window.shopdroxApproveWallet=async(uid,rid)=>{
@@ -386,6 +393,74 @@
     catch(e){toast("Не удалось создать заявку на пополнение.","error");}
   };
 
+
+  // Wallet UI and manual request workflow. Payment provider APIs are intentionally not called here.
+  function installWalletRequestUi() {
+    const modal=$("wallet-modal");
+    if(!modal || $("sdx-wallet-request-ui")) return;
+    const panel=document.createElement("section");
+    panel.id="sdx-wallet-request-ui";
+    panel.className="mt-5 space-y-3";
+    panel.innerHTML='<div class="grid grid-cols-2 gap-2"><button type="button" id="sdx-deposit-tab" class="sdx-btn">＋ Пополнение</button><button type="button" id="sdx-withdraw-tab" class="sdx-btn alt">↗ Вывод</button></div>'+
+      '<div id="sdx-deposit-form" class="sdx-item"><label>Сумма пополнения (TJS)</label><input id="sdx-deposit-amount" type="number" min="1" max="10000" step="0.01" value="50"><label>Способ оплаты</label><select id="sdx-deposit-method"><option>Dushanbe City</option><option>Alif Mobi</option><option>Corti Milli</option><option>Eskhata Online</option><option>Amonatbonk</option><option>Visa / MasterCard</option></select><p class="sdx-muted">Заявка сохраняется как ожидающая проверки. Баланс не пополняется до подтверждения оплаты администратором.</p><button type="button" class="sdx-btn" id="sdx-submit-deposit">Создать заявку на пополнение</button></div>'+
+      '<div id="sdx-withdraw-form" class="sdx-item" style="display:none"><label>Сумма вывода (TJS)</label><input id="sdx-withdraw-amount" type="number" min="1" max="10000" step="0.01" placeholder="Например, 50"><label>Способ вывода</label><select id="sdx-withdraw-method"><option>Alif</option><option>Dushanbe City</option></select><label>Имя и фамилия получателя</label><input id="sdx-withdraw-name" maxlength="100" autocomplete="name" placeholder="Имя Фамилия"><label>Номер телефона кошелька</label><input id="sdx-withdraw-phone" maxlength="24" autocomplete="tel" placeholder="+992 ..."><label class="sdx-row"><input id="sdx-withdraw-consent" type="checkbox" style="width:auto"> Подтверждаю правильность данных</label><p class="sdx-muted">Заявка отправляется администратору на проверку. Это не автоматическая выплата. Не вводите PIN, CVV, пароль или SMS-код.</p><button type="button" class="sdx-btn" id="sdx-submit-withdraw">Отправить заявку на вывод</button></div>'+
+      '<div id="sdx-wallet-history" class="sdx-muted"></div>';
+    const body=modal.querySelector(".glass");
+    if(body) body.appendChild(panel); else modal.appendChild(panel);
+    $("sdx-deposit-tab").onclick=()=>{$("sdx-deposit-form").style.display="block";$("sdx-withdraw-form").style.display="none";$("sdx-deposit-tab").className="sdx-btn";$("sdx-withdraw-tab").className="sdx-btn alt";};
+    $("sdx-withdraw-tab").onclick=()=>{$("sdx-deposit-form").style.display="none";$("sdx-withdraw-form").style.display="block";$("sdx-deposit-tab").className="sdx-btn alt";$("sdx-withdraw-tab").className="sdx-btn";renderOwnWithdrawalHistory();};
+    $("sdx-submit-deposit").onclick=async()=>{
+      if(!currentUser)return toast("Войдите в аккаунт, чтобы пополнить кошелёк.","error");
+      const amount=Number($("sdx-deposit-amount").value),method=$("sdx-deposit-method").value;
+      if(!Number.isFinite(amount)||amount<1||amount>10000)return toast("Введите сумму от 1 до 10000 TJS.","error");
+      const key=id();
+      try{await ref("walletRequests/"+currentUser.uid+"/"+key).set({id:key,ownerUid:currentUser.uid,amount,method,status:"pending",createdAt:now()});toast("Заявка на пополнение отправлена администратору.","success");renderOwnWithdrawalHistory();}
+      catch(e){toast("Не удалось создать заявку. Проверьте Firebase Rules.","error");}
+    };
+    $("sdx-submit-withdraw").onclick=async()=>{
+      if(!currentUser)return toast("Войдите в аккаунт, чтобы отправить заявку.","error");
+      const amount=Number($("sdx-withdraw-amount").value),method=$("sdx-withdraw-method").value,name=$("sdx-withdraw-name").value.trim(),phone=$("sdx-withdraw-phone").value.trim();
+      if(!Number.isFinite(amount)||amount<1||amount>10000)return toast("Введите сумму от 1 до 10000 TJS.","error");
+      if(!name||name.length>100||!/^\+?[0-9 ()-]{7,24}$/.test(phone))return toast("Проверьте имя и номер телефона.","error");
+      if(!$("sdx-withdraw-consent").checked)return toast("Подтвердите правильность данных.","error");
+      const walletSnap=await ref("wallets/"+currentUser.uid).once("value"),balance=Number((walletSnap.val()||{}).balance||0);
+      if(amount>balance)return toast("Недостаточно средств на балансе.","error");
+      const key=id();
+      try{await ref("withdrawalRequests/"+currentUser.uid+"/"+key).set({id:key,ownerUid:currentUser.uid,amount,method,recipientName:name,phone,status:"pending",createdAt:now()});toast("Заявка на вывод отправлена на проверку. Средства пока не списаны.","success");renderOwnWithdrawalHistory();}
+      catch(e){toast("Не удалось отправить заявку. Проверьте Firebase Rules.","error");}
+    };
+  }
+  function renderOwnWithdrawalHistory(){
+    const host=$("sdx-wallet-history");if(!host||!currentUser)return;
+    ref("withdrawalRequests/"+currentUser.uid).once("value").then(s=>{
+      const rows=Object.values(s.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      host.innerHTML='<strong class="text-white">История заявок на вывод</strong>'+(rows.map(r=>'<div class="sdx-item">'+esc(r.amount)+' TJS • '+esc(r.method)+'<div class="sdx-muted">Статус: '+esc(r.status)+'</div></div>').join('')||'<p class="sdx-muted">Заявок пока нет.</p>');
+    }).catch(()=>{host.textContent="Не удалось загрузить историю заявок.";});
+  }
+  window.shopdroxPayWithdrawal=async(uid,rid)=>{
+    const requestRef=ref("withdrawalRequests/"+uid+"/"+rid);
+    try{
+      const snap=await requestRef.once("value"),req=snap.val();
+      if(!req||req.status!=="pending")return toast("Заявка уже обработана.","info");
+      const claim=await requestRef.child("status").transaction(v=>v==="pending"?"processing":undefined);
+      if(!claim.committed)return toast("Заявка уже обрабатывается.","info");
+      const walletRef=ref("wallets/"+uid);
+      const debit=await walletRef.transaction(old=>{
+        const balance=Number(old&&old.balance||0);
+        if(balance<Number(req.amount))return;
+        return {balance:balance-Number(req.amount),updatedAt:now()};
+      });
+      if(!debit.committed){await requestRef.child("status").set("pending");return toast("Недостаточно средств или не удалось списать баланс.","error");}
+      await requestRef.update({status:"paid",processedAt:now()});
+      await notify(uid,"Заявка на вывод обработана","Заявка на "+req.amount+" TJS отмечена как выплаченная.");
+      toast("Заявка отмечена выплаченной, баланс списан.","success");renderAdmin();
+    }catch(e){toast("Не удалось обработать выплату. Проверьте Firebase Rules.","error");}
+  };
+  window.shopdroxRejectWithdrawal=async(uid,rid)=>{
+    try{const r=ref("withdrawalRequests/"+uid+"/"+rid);const snap=await r.once("value");if(!snap.exists()||snap.val().status!=="pending")return toast("Заявка уже обработана.","info");await r.child("status").set("rejected");await notify(uid,"Заявка на вывод отклонена","Администратор отклонил заявку. Баланс не изменён.");toast("Заявка отклонена.","success");renderAdmin();}
+    catch(e){toast("Не удалось отклонить заявку.","error");}
+  };
+  document.addEventListener("DOMContentLoaded",installWalletRequestUi);
   window.sendCommunityMessage=async function(e){
     e.preventDefault();if(!currentUser)return toast("Войдите в аккаунт, чтобы писать в чат.","error");
     const input=$("chat-input"),text=input.value.trim();if(!text)return;
