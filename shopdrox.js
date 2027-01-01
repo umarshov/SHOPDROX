@@ -358,6 +358,7 @@
     e.preventDefault(); if(!currentUser)return;
     const f=e.currentTarget,v=Object.fromEntries(new FormData(f).entries()),files=Array.from(f.elements.photos.files||[]);
     if(!files.length)return toast("Добавьте хотя бы одно фото.","error");
+    if(files.some((file)=>!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024))return toast("Можно загрузить только JPG, PNG или WEBP до 8 МБ на фото.","error");
     try{
       const key=id(),photos=[];
       for(let i=0;i<Math.min(files.length,8);i++)photos.push(await uploadFile(files[i],"marketplace-listings/"+currentUser.uid+"/"+key+"-"+i));
