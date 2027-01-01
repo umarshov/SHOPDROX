@@ -1093,6 +1093,46 @@
             ".validate": false
           }
         }
+      },
+      "withdrawalRequests": {
+        "$uid": {
+          ".read": "auth !== null && (auth.uid === $uid || auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+          "$requestId": {
+            ".write": "auth !== null && ((auth.uid === $uid && !data.exists() && newData.exists() && newData.child('ownerUid').val() === $uid && newData.child('status').val() === 'pending') || auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+            ".validate": "newData.hasChildren(['id','ownerUid','amount','method','recipientName','phone','status','createdAt']) && newData.child('id').val() === $requestId && newData.child('ownerUid').val() === $uid",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $requestId"
+            },
+            "ownerUid": {
+              ".validate": "newData.isString() && newData.val() === $uid"
+            },
+            "amount": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000"
+            },
+            "method": {
+              ".validate": "newData.isString() && (newData.val() === 'Alif' || newData.val() === 'Dushanbe City')"
+            },
+            "recipientName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().length >= 7 && newData.val().length <= 24"
+            },
+            "status": {
+              ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'processing' || newData.val() === 'paid' || newData.val() === 'rejected')"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "processedAt": {
+              ".validate": "!newData.exists() || (auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com' && newData.isNumber())"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'"
       }
     }
   }
