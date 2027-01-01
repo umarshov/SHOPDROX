@@ -12095,5 +12095,146 @@ function switchWalletMode(mode) {
     }
     @media(prefers-reduced-motion:reduce){.sub-view,.nav-pill,.tab-btn,.market-card,.account-card,.review-card,.tourney-card{animation:none!important;transition:none!important}}
   </style>
+
+<style id="shopdrox-mobile-psshop-v4">
+/* Full phone redesign inspired by the supplied PS Shop reference. Desktop is untouched. */
+@media (max-width:767px){
+  :root{--m-blue:#2457ef;--m-blue2:#3987ff;--m-ink:#101b35;--m-muted:#62718d;--m-line:rgba(56,105,220,.16);--m-card:rgba(255,255,255,.91)}
+  html{background:#eaf3ff!important}
+  body{
+    color:var(--m-ink)!important;
+    background:radial-gradient(ellipse at 12% 20%,rgba(115,169,255,.30),transparent 36%),radial-gradient(ellipse at 90% 46%,rgba(182,211,255,.48),transparent 38%),linear-gradient(180deg,#3674ff 0,#eaf2ff 31%,#f5f7ff 68%,#dff4ff 100%)!important;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;
+  }
+  #bg-ambient-layer{opacity:.25!important;filter:saturate(.65)}
+  #snow-layer{opacity:.22!important;pointer-events:none}
+  header{
+    position:relative!important;z-index:90!important;
+    background:linear-gradient(115deg,#2450e9,#398dff)!important;
+    border:0!important;border-bottom:1px solid rgba(255,255,255,.35)!important;
+    box-shadow:0 8px 26px rgba(26,75,190,.2)!important;
+  }
+  .header-inner{min-height:68px!important;padding:9px 14px!important;gap:9px!important}
+  .brand-logo{flex:1 1 auto!important;min-width:0!important}
+  .brand-crown{width:39px!important;height:39px!important;border-radius:14px!important;background:linear-gradient(145deg,#e5f4ff,#b8dcff)!important;color:#2457ef!important;box-shadow:0 4px 12px rgba(12,46,135,.18)!important}
+  .brand-name{font-size:1.22rem!important;letter-spacing:-.5px!important;color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .brand-name span{color:#fff!important}
+  .sdx-mobile-menu-toggle,.sdx-notification-bell{
+    width:39px!important;height:39px!important;flex:0 0 39px!important;border-radius:13px!important;
+    color:#fff!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.35)!important
+  }
+  .header-right{gap:6px!important}
+  .header-right .wallet-top-btn,.header-right .cooperation-link{display:none!important}
+  .top-nav{
+    display:none!important;position:absolute!important;top:calc(100% + 7px)!important;left:10px!important;right:10px!important;
+    z-index:150!important;padding:10px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+    border:1px solid rgba(48,100,220,.2)!important;border-radius:18px!important;background:rgba(248,251,255,.98)!important;
+    box-shadow:0 18px 44px rgba(21,49,112,.2)!important;backdrop-filter:blur(18px)
+  }
+  .top-nav.sdx-mobile-open{display:grid!important}
+  .top-nav .nav-pill{min-width:0!important;min-height:39px!important;padding:8px 7px!important;border-radius:11px!important;
+    background:#f0f5ff!important;border:1px solid #dce8ff!important;color:#244a9e!important;font-size:.72rem!important;line-height:1.2!important}
+  .top-nav .nav-pill.active{background:linear-gradient(135deg,#2b5cf0,#438eff)!important;color:white!important;border-color:transparent!important}
+  .main-shell{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:10px 12px 20px!important}
+  .main-shell>.side-panel{display:none!important}
+  .center-col{width:100%!important;min-width:0!important;max-width:100%!important}
+  .sub-view{min-width:0!important}
+  .promo-strip-wrap{
+    margin:0 0 12px!important;padding:7px!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:22px!important;
+    background:rgba(255,255,255,.28)!important;box-shadow:0 10px 28px rgba(31,82,190,.12)!important;overflow:hidden!important
+  }
+  .promo-garland{height:20px!important;margin:-7px -7px 7px!important;opacity:.95!important}
+  .promo-cards-viewport{border-radius:17px!important;overflow:hidden!important}
+  .promo-cards-row{gap:8px!important}
+  .promo-banner-card{
+    min-height:clamp(178px,48vw,220px)!important;padding:14px!important;border:1px solid rgba(255,255,255,.7)!important;
+    border-radius:18px!important;box-shadow:0 8px 22px rgba(17,48,118,.16)!important;background-color:#2859cb!important
+  }
+  .promo-banner-card:before{opacity:.28!important}
+  .promo-big-title{font-size:clamp(1.35rem,6vw,1.85rem)!important;line-height:1.02!important;text-shadow:0 2px 8px rgba(0,0,0,.2)!important}
+  .promo-sub-title{font-size:.82rem!important;line-height:1.28!important}
+  .promo-banner-card button,.promo-banner-card .btn-red,.promo-banner-card .btn-green{
+    min-height:38px!important;padding:8px 14px!important;border-radius:999px!important;background:linear-gradient(135deg,#ff9a24,#ff6a17)!important;color:#fff!important
+  }
+  .promo-footer-strip{padding:7px 5px 2px!important;color:#244a91!important;font-size:.7rem!important}
+  .ad-dots{gap:6px!important}
+  #catalog-section{
+    margin-top:10px!important;padding:14px 12px 15px!important;border-radius:21px!important;
+    border:1px solid rgba(255,255,255,.88)!important;background:rgba(255,255,255,.72)!important;
+    box-shadow:0 10px 28px rgba(39,83,164,.09)!important;backdrop-filter:blur(12px)
+  }
+  .section-box,.global-chat-box,.ref-screen-wrap,.sdx-community-section,.sdx-accounts-market{
+    color:var(--m-ink)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:20px!important;
+    background:rgba(255,255,255,.82)!important;box-shadow:0 9px 28px rgba(42,79,145,.09)!important
+  }
+  .section-heading{color:#14213b!important;font-size:1.22rem!important;font-weight:950!important;text-shadow:none!important}
+  .section-box .section-heading:after{background:linear-gradient(90deg,#2e62f2,#79b5ff)!important}
+  .section-top{align-items:center!important;gap:9px!important;margin-bottom:11px!important}
+  #game-search{width:100%!important;min-height:38px!important;border:1px solid #dce7fa!important;border-radius:12px!important;background:#f5f8ff!important;color:#1b2b4a!important;font-size:.78rem!important}
+  #main-game-category-tabs{display:flex!important;overflow-x:auto!important;white-space:nowrap!important;scrollbar-width:none!important;margin:0 0 10px!important}
+  #main-game-category-tabs::-webkit-scrollbar{display:none}
+  .tabs-bar,.tab-list,.category-tabs,.acc-game-category-tabs{border:0!important;background:transparent!important;padding:0!important;gap:6px!important}
+  .tab-btn{flex:0 0 auto!important;border:1px solid #dce7fb!important;border-radius:999px!important;background:#f1f5ff!important;color:#3c527b!important;padding:7px 11px!important;font-size:.69rem!important}
+  .tab-btn.active{background:linear-gradient(135deg,#2d5ff0,#4b91ff)!important;color:#fff!important;border-color:transparent!important}
+  .games-strip,#games-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+  .games-strip>* ,#games-grid>*{
+    min-width:0!important;overflow:hidden!important;border-radius:17px!important;border:1px solid #dce8fa!important;
+    background:rgba(255,255,255,.96)!important;box-shadow:0 5px 15px rgba(34,75,150,.1)!important
+  }
+  .games-strip img,#games-grid img{width:100%!important;aspect-ratio:1/1!important;max-height:none!important;object-fit:cover!important;border-radius:14px!important}
+  .games-strip>*:active,#games-grid>*:active{transform:scale(.97)}
+  .games-strip>* .game-name,#games-grid>* .game-name{color:#172642!important;font-weight:800!important;font-size:.68rem!important;line-height:1.2!important}
+  .main-bottom-note{color:#53627e!important}
+  .sdx-mobile-bottom-nav{
+    position:fixed!important;left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:999!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;
+    padding:7px 5px!important;border:1px solid rgba(255,255,255,.92)!important;border-radius:25px!important;
+    background:rgba(247,250,255,.88)!important;box-shadow:0 9px 32px rgba(28,65,140,.22)!important;backdrop-filter:blur(20px)
+  }
+  .sdx-mobile-bottom-nav button{
+    min-width:0!important;min-height:49px!important;padding:5px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+    border:0!important;border-radius:18px!important;background:transparent!important;color:#53617a!important;font-size:.59rem!important;font-weight:750!important;line-height:1.1!important
+  }
+  .sdx-mobile-bottom-nav button span:first-child{font-size:1.2rem!important;line-height:1.15!important}
+  .sdx-mobile-bottom-nav button.active{color:#245de9!important;background:#e5efff!important;text-shadow:none!important}
+  .sdx-mobile-bottom-nav button:active{transform:scale(.96)}
+  /* Every other section follows the same clean, blue-white mobile system. */
+  .sub-view:not(#view-MAIN){padding:0!important}
+  .sub-view:not(#view-MAIN) .section-box,.sub-view:not(#view-MAIN) .global-chat-box,
+  .sub-view:not(#view-MAIN) .ref-screen-wrap,.sub-view:not(#view-MAIN) .sdx-community-section,
+  .sub-view:not(#view-MAIN) .sdx-accounts-market{padding:13px!important;margin-bottom:12px!important}
+  .sub-view:not(#view-MAIN) .section-heading,.sub-view:not(#view-MAIN) h2,.sub-view:not(#view-MAIN) h3{color:#172642!important}
+  .sub-view:not(#view-MAIN) p,.sub-view:not(#view-MAIN) small{color:#60708c}
+  .admin-panel-box,.admin-catalog-game,.admin-catalog-item,.wallet-card,.review-card,.tourney-card,.account-card,.market-card,.referral-card,.sdx-community-compose,.sdx-community-profile,.sdx-community-post,.sdx-community-card,.gallery-post-card{
+    border:1px solid #dce7f7!important;border-radius:16px!important;background:#fff!important;color:#172642!important;box-shadow:0 5px 18px rgba(37,73,139,.08)!important
+  }
+  input:not([type=checkbox]):not([type=radio]),select,textarea,.input-dark{
+    min-height:39px!important;border:1px solid #d7e3f6!important;border-radius:11px!important;background:#f6f9ff!important;color:#172642!important
+  }
+  input::placeholder,textarea::placeholder{color:#8997af!important}
+  .btn-red,.btn-green,.btn-ghost,.tab-btn.active{
+    border-radius:11px!important
+  }
+  .btn-red{background:linear-gradient(135deg,#2c5ef0,#438eff)!important;color:white!important}
+  .btn-green{background:linear-gradient(135deg,#12a879,#20c997)!important;color:white!important}
+  .btn-ghost{background:#edf3ff!important;color:#3159a5!important;border:1px solid #d7e4fa!important}
+  .sdx-notification-panel{max-width:calc(100vw - 18px)!important;right:0!important;background:#fff!important;color:#172642!important;border:1px solid #dce7f7!important;box-shadow:0 14px 36px rgba(23,54,112,.2)!important}
+  .sdx-notification-panel *{color:inherit}
+  .modal-card,.modal-content,.dialog-box,.tourney-detail-card,.acc-detail-page{
+    max-width:calc(100vw - 20px)!important;border:1px solid #d9e5f7!important;border-radius:20px!important;background:#fff!important;color:#172642!important
+  }
+  .section-box table{display:block!important;max-width:100%!important;overflow-x:auto!important}
+}
+@media(max-width:420px){
+  .main-shell{padding-left:9px!important;padding-right:9px!important}
+  .header-inner{padding-left:10px!important;padding-right:10px!important}
+  .games-strip,#games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+  .promo-banner-card{min-height:166px!important}
+  .sdx-mobile-bottom-nav{left:8px!important;right:8px!important}
+}
+@media(min-width:768px){#shopdrox-mobile-psshop-v4{display:none}}
+@media(prefers-reduced-motion:reduce){.games-strip>*,#games-grid>*,.sdx-mobile-bottom-nav button{transition:none!important}}
+</style>
+
 </body>
 </html>
