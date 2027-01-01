@@ -1,1362 +1,1742 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark scroll-smooth">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ShopDrox — Игровой магазин доната, валюты и аккаунтов</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --bg: #0b0d13;
-    --bg-elevated: #12151f;
-    --bg-card: #161a26;
-    --bg-card-hover: #1c2130;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text: #f3f5f9;
-    --text-muted: #9aa3b2;
-    --accent: #3b82f6;
-    --accent-2: #6366f1;
-    --accent-glow: rgba(59, 130, 246, 0.35);
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --radius-xl: 26px;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html, body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: 1.5;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12), transparent 35%),
-      radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.10), transparent 38%),
-      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 40%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  button, input, select, textarea {
-    font-family: inherit;
-    color: inherit;
-  }
-
-  .container {
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 20px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Header */
-  header.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: rgba(11, 13, 19, 0.85);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .topbar-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    height: 72px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 900;
-    font-size: 20px;
-    letter-spacing: -0.02em;
-    cursor: pointer;
-  }
-
-  .brand-badge {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid;
-    place-items: center;
-    font-weight: 900;
-    color: #fff;
-    box-shadow: 0 8px 24px var(--accent-glow);
-  }
-
-  .nav-pills {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--bg-elevated);
-    padding: 5px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-  }
-
-  .nav-pill {
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-
-  .nav-pill:hover {
-    color: var(--text);
-  }
-
-  .nav-pill.active {
-    background: var(--bg-card-hover);
-    color: #fff;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 600;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-
-  .btn:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--border-strong);
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 6px 20px var(--accent-glow);
-  }
-
-  .btn-primary:hover {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
-  }
-
-  .btn-success {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: rgba(16, 185, 129, 0.35);
-    color: #34d399;
-  }
-
-  .user-chip {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 12px 5px 6px;
-    border-radius: 999px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    cursor: pointer;
-  }
-
-  .user-chip img {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #232838;
-  }
-
-  .user-chip-meta {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-  }
-
-  .user-chip-name {
-    font-size: 13px;
-    font-weight: 700;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .user-chip-provider {
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-
-  /* Hero */
-  .hero {
-    padding: 28px 0 18px;
-  }
-
-  .hero-banner {
-    background: linear-gradient(135deg, #151b2b 0%, #111522 55%, #192138 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    padding: 28px 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-banner::after {
-    content: "";
-    position: absolute;
-    right: -40px;
-    top: -40px;
-    width: 240px;
-    height: 240px;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 70%);
-    pointer-events: none;
-  }
-
-  .hero-title {
-    font-size: clamp(22px, 3vw, 32px);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
-  }
-
-  .hero-sub {
-    color: var(--text-muted);
-    font-size: 14px;
-    max-width: 600px;
-  }
-
-  .hero-stats {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .stat-pill {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 16px;
-    min-width: 130px;
-  }
-
-  .stat-pill strong {
-    display: block;
-    font-size: 18px;
-    font-weight: 800;
-  }
-
-  .stat-pill span {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  /* Search & Filter */
-  .toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin: 18px 0 22px;
-    flex-wrap: wrap;
-  }
-
-  .search-box {
-    flex: 1;
-    min-width: 240px;
-    position: relative;
-  }
-
-  .search-box input {
-    width: 100%;
-    padding: 12px 16px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
-    font-size: 14px;
-    outline: none;
-  }
-
-  .search-box input:focus {
-    border-color: var(--accent);
-  }
-
-  /* Games Grid */
-  .section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-
-  .section-head h2 {
-    font-size: 20px;
-    font-weight: 800;
-  }
-
-  .games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: 16px;
-    margin-bottom: 36px;
-  }
-
-  .game-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .game-card:hover {
-    background: var(--bg-card-hover);
-    border-color: rgba(59, 130, 246, 0.45);
-    transform: translateY(-3px);
-  }
-
-  .game-cover {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #1f2638, #141926);
-    display: grid;
-    place-items: center;
-    font-size: 32px;
-    font-weight: 900;
-    color: #fff;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .game-badge {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    color: #34d399;
-  }
-
-  .game-title {
-    font-size: 15px;
-    font-weight: 700;
-  }
-
-  .game-meta {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  /* Marketplace / Accounts */
-  .accounts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 18px;
-    margin-bottom: 36px;
-  }
-
-  .account-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .account-price {
-    font-size: 18px;
-    font-weight: 800;
-    color: #34d399;
-  }
-
-  /* Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 7, 11, 0.78);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 100;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-card {
-    width: 100%;
-    max-width: 440px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-xl);
-    padding: 24px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-    position: relative;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-
-  .modal-close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    cursor: pointer;
-    font-size: 16px;
-  }
-
-  .modal-title {
-    font-size: 20px;
-    font-weight: 800;
-    margin-bottom: 6px;
-  }
-
-  .modal-sub {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 18px;
-  }
-
-  /* Auth Buttons Stack */
-  .auth-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .auth-btn {
-    width: 100%;
-    padding: 13px 16px;
-    border-radius: 14px;
-    font-size: 14px;
-    font-weight: 700;
-    border: 1px solid var(--border-strong);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-
-  .auth-btn-google {
-    background: #ffffff;
-    color: #111827;
-  }
-
-  .auth-btn-google:hover {
-    background: #f3f4f6;
-  }
-
-  .auth-btn-facebook {
-    background: #1877f2;
-    color: #ffffff;
-    border-color: #1877f2;
-  }
-
-  .auth-btn-facebook:hover {
-    filter: brightness(1.07);
-  }
-
-  .telegram-widget-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    padding: 10px;
-    border-radius: 14px;
-    background: rgba(42, 171, 238, 0.08);
-    border: 1px dashed rgba(42, 171, 238, 0.4);
-  }
-
-  .auth-status {
-    margin-top: 12px;
-    font-size: 13px;
-    text-align: center;
-    color: var(--text-muted);
-  }
-
-  .auth-status.error {
-    color: #f87171;
-  }
-
-  .auth-status.success {
-    color: #34d399;
-  }
-
-  /* Form controls */
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-
-  .field label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .field input, .field select {
-    padding: 11px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    font-size: 14px;
-    outline: none;
-  }
-
-  .packages-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .pkg-item {
-    padding: 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .pkg-item.selected {
-    border-color: var(--accent);
-    background: rgba(59, 130, 246, 0.14);
-  }
-
-  /* Footer */
-  footer.site-footer {
-    border-top: 1px solid var(--border);
-    padding: 28px 0 40px;
-    color: var(--text-muted);
-    font-size: 13px;
-    margin-top: 40px;
-  }
-
-  .footer-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    padding: 12px 18px;
-    border-radius: 14px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5);
-    z-index: 200;
-    display: none;
-  }
-
-  .toast.show {
-    display: block;
-  }
-
-  @media (max-width: 760px) {
-    .nav-pills {
-      display: none;
-    }
-  }
-</style>
-</head>
-<body>
-
-<header class="topbar">
-  <div class="container topbar-inner">
-    <div class="brand" onclick="switchTab('catalog')">
-      <div class="brand-badge">SD</div>
-      <span>ShopDrox</span>
-    </div>
-
-    <nav class="nav-pills">
-      <button class="nav-pill active" data-tab="catalog" onclick="switchTab('catalog')">Пополнение игр</button>
-      <button class="nav-pill" data-tab="accounts" onclick="switchTab('accounts')">Маркет аккаунтов</button>
-      <button class="nav-pill" data-tab="orders" onclick="switchTab('orders')">Мои заказы</button>
-    </nav>
-
-    <div class="header-actions">
-      <button id="walletBtn" class="btn btn-success" onclick="openWalletModal()">
-        Кошелёк: <span id="headerBalance">0.00</span> TJS
-      </button>
-
-      <button id="loginOpenBtn" class="btn btn-primary" onclick="openAuthModal()">
-        Войти
-      </button>
-
-      <div id="userChip" class="user-chip" style="display:none;" onclick="openProfileModal()">
-        <img id="userAvatar" src="" alt="Avatar" />
-        <div class="user-chip-meta">
-          <span id="userName" class="user-chip-name">Игрок</span>
-          <span id="userProviderBadge" class="user-chip-provider">Аккаунт</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</header>
-
-<main class="container">
-  <section class="hero">
-    <div class="hero-banner">
-      <div>
-        <h1 class="hero-title">Мгновенный игровой донат без задержек</h1>
-        <p class="hero-sub">
-          Пополняйте любимые игры по ID за 1–3 минуты. Авторизуйтесь через Google, Telegram или Facebook, чтобы сохранять баланс, историю покупок и персональную скидку.
-        </p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-pill">
-          <strong>14+ игр</strong>
-          <span>Пополнение по ID</span>
-        </div>
-        <div class="stat-pill">
-          <strong>1–3 мин</strong>
-          <span>Средняя доставка</span>
-        </div>
-        <div class="stat-pill">
-          <strong id="discountStat">0%</strong>
-          <span>Ваша скидка</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB: CATALOG -->
-  <section id="tab-catalog">
-    <div class="toolbar">
-      <div class="search-box">
-        <input id="gameSearchInput" type="text" placeholder="Поиск игры (PUBG Mobile, Free Fire, Steam, Brawl Stars...)" oninput="renderGames()" />
-      </div>
-    </div>
-
-    <div class="section-head">
-      <h2>Популярные игры и сервисы</h2>
-    </div>
-    <div id="gamesGrid" class="games-grid"></div>
-  </section>
-
-  <!-- TAB: ACCOUNTS -->
-  <section id="tab-accounts" style="display:none;">
-    <div class="section-head">
-      <h2>Маркет проверенных аккаунтов</h2>
-    </div>
-    <div id="accountsGrid" class="accounts-grid"></div>
-  </section>
-
-  <!-- TAB: ORDERS -->
-  <section id="tab-orders" style="display:none;">
-    <div class="section-head">
-      <h2>История ваших заказов</h2>
-    </div>
-    <div id="ordersList" class="accounts-grid"></div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <div>© 2027 ShopDrox — Магазин игрового доната и цифровых товаров</div>
-    <div>Поддержка 24/7 • Безопасный вход через Google, Telegram и Facebook</div>
-  </div>
-</footer>
-
-<!-- AUTH MODAL -->
-<div id="authModal" class="modal-backdrop">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
-    <h3 class="modal-title">Вход в ShopDrox</h3>
-    <p class="modal-sub">Выберите удобный способ — ваш профиль, баланс и заказы сохранятся автоматически.</p>
-
-    <div class="auth-stack">
-      <!-- Google Sign-In -->
-      <button type="button" class="auth-btn auth-btn-google" onclick="loginWithGoogle()">
-        <svg width="18" height="18" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        Войти через Google
-      </button>
-
-      <!-- Facebook Sign-In -->
-      <button type="button" class="auth-btn auth-btn-facebook" onclick="loginWithFacebook()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
-        </svg>
-        Войти через Facebook
-      </button>
-
-      <!-- Telegram Login Widget -->
-      <div class="telegram-widget-box">
-        <div id="telegramLoginContainer"></div>
-      </div>
-    </div>
-
-    <div id="authStatus" class="auth-status"></div>
-  </div>
-</div>
-
-<!-- PROFILE MODAL -->
-<div id="profileModal" class="modal-backdrop">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeModal('profileModal')">✕</button>
-    <h3 class="modal-title">Профиль пользователя</h3>
-    <p id="profileDetails" class="modal-sub">Загрузка данных...</p>
-    <div class="auth-stack">
-      <button class="btn" onclick="closeModal('profileModal'); openWalletModal();">Пополнить кошелёк</button>
-      <button class="btn" style="color:#f87171;border-color:rgba(239,68,68,0.35);" onclick="logoutUser()">Выйти из аккаунта</button>
-    </div>
-  </div>
-</div>
-
-<!-- TOPUP MODAL -->
-<div id="topupModal" class="modal-backdrop">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeModal('topupModal')">✕</button>
-    <h3 id="topupGameTitle" class="modal-title">Пополнение игры</h3>
-    <p class="modal-sub">Выберите пакет и укажите ваш игровой ID</p>
-
-    <div id="packagesGrid" class="packages-grid"></div>
-
-    <div class="field">
-      <label id="playerIdLabel">Ваш игровой ID</label>
-      <input id="playerIdInput" type="text" placeholder="Например: 5123456789" />
-    </div>
-
-    <button class="btn btn-primary" style="width:100%;" onclick="submitGameOrder()">Оплатить с баланса</button>
-  </div>
-</div>
-
-<!-- WALLET MODAL -->
-<div id="walletModal" class="modal-backdrop">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeModal('walletModal')">✕</button>
-    <h3 class="modal-title">Пополнение кошелька</h3>
-    <p class="modal-sub">Выберите способ оплаты и сумму от 1 до 10 000 TJS</p>
-
-    <div class="field">
-      <label>Способ оплаты</label>
-      <select id="walletMethod">
-        <option value="Dushanbe City">Dushanbe City</option>
-        <option value="Alif Mobi">Alif Mobi</option>
-        <option value="Corti Milli">Корти Милли</option>
-        <option value="Eskhata">Eskhata Online</option>
-        <option value="Amonatbonk">Amonatbonk</option>
-        <option value="Visa/MasterCard">Visa / MasterCard</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>Сумма пополнения (TJS)</label>
-      <input id="walletAmountInput" type="number" min="1" max="10000" value="50" />
-    </div>
-
-    <button class="btn btn-primary" style="width:100%;" onclick="submitWalletTopup()">Пополнить баланс</button>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    setPersistence,
-    browserLocalPersistence,
-    onAuthStateChanged,
-    GoogleAuthProvider,
-    FacebookAuthProvider,
-    signInWithPopup,
-    signInWithCustomToken,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getDatabase,
-    ref,
-    get,
-    set,
-    update,
-    push
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-  // ЗАМЕНИ НА СВОЙ firebaseConfig ИЗ КОНСОЛИ FIREBASE
-  const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "shopdrox.firebaseapp.com",
-    databaseURL: "https://shopdrox-default-rtdb.firebaseio.com",
-    projectId: "shopdrox",
-    storageBucket: "shopdrox.appspot.com",
-    messagingSenderId: "000000000000",
-    appId: "1:000000000000:web:000000000000"
-  };
-
-  const TELEGRAM_BOT_USERNAME = "ShopDroxAuthBot";
-  const TELEGRAM_WORKER_URL = "https://shopdrox-telegram-auth.akhmedhalimov649.workers.dev";
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
-
-  // Гарантируем сохранение сессии в браузере после перезагрузки
-  await setPersistence(auth, browserLocalPersistence);
-
-  const GAMES = [
-    { id: "pubg", name: "PUBG Mobile", tag: "UC по ID", badge: "Хит", icon: "🎯", packages: [{ label: "60 UC", price: 11 }, { label: "325 UC", price: 54 }, { label: "660 UC", price: 108 }, { label: "1800 UC", price: 270 }] },
-    { id: "freefire", name: "Free Fire", tag: "Алмазы по ID", badge: "Быстро", icon: "🔥", packages: [{ label: "100 Алмазов", price: 11 }, { label: "310 Алмазов", price: 32 }, { label: "520 Алмазов", price: 53 }, { label: "1060 Алмазов", price: 105 }] },
-    { id: "coc", name: "Clash of Clans", tag: "Гемы по тегу", badge: "24/7", icon: "⚔️", packages: [{ label: "80 Гемов", price: 12 }, { label: "500 Гемов", price: 58 }, { label: "1200 Гемов", price: 115 }, { label: "Gold Pass", price: 79 }] },
-    { id: "roblox", name: "Roblox", tag: "Robux", badge: "Топ", icon: "🧱", packages: [{ label: "400 Robux", price: 55 }, { label: "800 Robux", price: 108 }, { label: "1700 Robux", price: 215 }, { label: "4500 Robux", price: 530 }] },
-    { id: "standoff2", name: "Standoff 2", tag: "Голда по ID", badge: "Хит", icon: "🔫", packages: [{ label: "100 Gold", price: 14 }, { label: "500 Gold", price: 65 }, { label: "1000 Gold", price: 125 }, { label: "3000 Gold", price: 360 }] },
-    { id: "steam", name: "Пополнение Steam", tag: "По логину", badge: "Мгновенно", icon: "🎮", packages: [{ label: "50 TJS", price: 53 }, { label: "100 TJS", price: 106 }, { label: "250 TJS", price: 265 }, { label: "500 TJS", price: 525 }] },
-    { id: "tgstars", name: "Telegram Stars", tag: "По @username", badge: "Без входа", icon: "⭐", packages: [{ label: "50 Stars", price: 11 }, { label: "100 Stars", price: 21 }, { label: "500 Stars", price: 102 }, { label: "1000 Stars", price: 200 }] },
-    { id: "mlbb", name: "Mobile Legends", tag: "Алмазы + Zone", badge: "24/7", icon: "🛡️", packages: [{ label: "86 Алмазов", price: 16 }, { label: "172 Алмазов", price: 31 }, { label: "257 Алмазов", price: 46 }, { label: "706 Алмазов", price: 122 }] },
-    { id: "brawlstars", name: "Brawl Stars", tag: "Гемы / Brawl Pass", badge: "Хит", icon: "💀", packages: [{ label: "30 Гемов", price: 24 }, { label: "80 Гемов", price: 58 }, { label: "170 Гемов", price: 115 }, { label: "Brawl Pass", price: 82 }] },
-    { id: "clashroyale", name: "Clash Royale", tag: "Гемы / Pass", badge: "24/7", icon: "👑", packages: [{ label: "80 Гемов", price: 12 }, { label: "500 Гемов", price: 58 }, { label: "1200 Гемов", price: 115 }, { label: "Diamond Pass", price: 135 }] },
-    { id: "arenabreakout", name: "Arena Breakout", tag: "Облигации", badge: "Быстро", icon: "🎖️", packages: [{ label: "60 Bonds", price: 11 }, { label: "310 Bonds", price: 54 }, { label: "630 Bonds", price: 108 }, { label: "1580 Bonds", price: 265 }] },
-    { id: "bloodstrike", name: "Blood Strike", tag: "Gold по ID", badge: "Новинка", icon: "🩸", packages: [{ label: "100 Gold", price: 11 }, { label: "300 Gold", price: 32 }, { label: "500 Gold", price: 53 }, { label: "1000 Gold", price: 104 }] },
-    { id: "supersus", name: "Super Sus", tag: "Золотые звёзды", badge: "24/7", icon: "🚀", packages: [{ label: "100 Golden Star", price: 12 }, { label: "310 Golden Star", price: 34 }, { label: "520 Golden Star", price: 56 }, { label: "1060 Golden Star", price: 110 }] },
-    { id: "genshin", name: "Genshin Impact", tag: "Кристаллы Сотворения", badge: "По UID", icon: "✨", packages: [{ label: "60 Кристаллов", price: 11 }, { label: "300 Кристаллов", price: 54 }, { label: "980 Кристаллов", price: 165 }, { label: "Благословение Луны", price: 54 }] }
-  ];
-
-  const ACCOUNTS = [
-    { id: "acc-1", game: "Free Fire", title: "Аккаунт 68 ур. • Эво-пушки + редкие наборы", price: 320, desc: "Полная перепривязка, без банов, проверка админом." },
-    { id: "acc-2", game: "PUBG Mobile", title: "Ледник 4 ур. • Завоеватель прошлых сезонов", price: 540, desc: "Чистая привязка, быстрая передача через гаранта ShopDrox." },
-    { id: "acc-3", game: "Standoff 2", title: "Инвентарь с ножом Butterfly + перчатки", price: 410, desc: "Гарантия безопасности сделки и поддержка 24/7." }
-  ];
-
-  let currentUser = null;
-  let userProfile = {
-    balance: 0,
-    discount: 0,
-    firstTopupRewarded: false,
-    provider: "guest",
-    displayName: "Гость",
-    email: "",
-    photoURL: ""
-  };
-  let selectedGame = null;
-  let selectedPackageIdx = 0;
-
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
-  }
-
-  function setAuthStatus(msg, type = "") {
-    const el = document.getElementById("authStatus");
-    if (!el) return;
-    el.textContent = msg;
-    el.className = "auth-status " + type;
-  }
-
-  function defaultAvatar(name) {
-    const letter = (name || "U").trim().charAt(0).toUpperCase();
-    return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='100%' height='100%' fill='%233b82f6'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Inter,sans-serif' font-size='28' font-weight='800' fill='white'>${encodeURIComponent(letter)}</text></svg>`;
-  }
-
-  function detectProviderLabel(user, savedProvider) {
-    if (savedProvider === "telegram" || user?.uid?.startsWith("telegram:")) return "Telegram";
-    const pid = user?.providerData?.[0]?.providerId || "";
-    if (pid.includes("google") || savedProvider === "google") return "Google";
-    if (pid.includes("facebook") || savedProvider === "facebook") return "Facebook";
-    return "Аккаунт";
-  }
-
-  // Сохранение и синхронизация профиля в Firebase Realtime Database
-  async function syncUserProfile(user, extraMeta = {}) {
-    if (!user) return;
-    const userRef = ref(db, `users/${user.uid}`);
-    const snap = await get(userRef);
-    const existing = snap.exists() ? snap.val() : {};
-
-    const providerName =
-      extraMeta.provider ||
-      existing.provider ||
-      (user.uid.startsWith("telegram:")
-        ? "telegram"
-        : user.providerData?.[0]?.providerId?.includes("facebook")
-        ? "facebook"
-        : "google");
-
-    const displayName =
-      extraMeta.displayName ||
-      user.displayName ||
-      existing.displayName ||
-      "Пользователь";
-
-    const photoURL =
-      extraMeta.photoURL ||
-      user.photoURL ||
-      existing.photoURL ||
-      defaultAvatar(displayName);
-
-    const payload = {
-      uid: user.uid,
-      displayName,
-      email: user.email || existing.email || "",
-      username: extraMeta.username || existing.username || "",
-      photoURL,
-      provider: providerName,
-      balance: typeof existing.balance === "number" ? existing.balance : 0,
-      discount: typeof existing.discount === "number" ? existing.discount : 0,
-      firstTopupRewarded: Boolean(existing.firstTopupRewarded),
-      lastLoginAt: Date.now()
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHOPDROX — Игровой донат, аккаунты и киберспортивные турниры</title>
+  <!-- Подключение шрифтов Inter и Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#090b10',
+            bgCard: '#10141f',
+            neonBlue: '#3b82f6',
+            neonPurple: '#8b5cf6',
+            neonCyan: '#06b6d4',
+          },
+          boxShadow: {
+            neon: '0 0 25px rgba(59, 130, 246, 0.35)',
+            neonPurple: '0 0 30px rgba(139, 92, 246, 0.35)',
+          },
+        },
+      },
     };
+  </script>
+  <style>
+    /* Базовые стили и кастомный скроллбар */
+    body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090b10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
 
-    await update(userRef, payload);
+    /* Эффект матового стекла (Glassmorphism) */
+    .glass {
+      background: rgba(16, 20, 31, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-hover {
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-hover:hover {
+      border-color: rgba(99, 102, 241, 0.55);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px -8px rgba(59, 130, 246, 0.28);
+    }
 
-    // Запись в историю входов
-    await push(ref(db, `loginHistory/${user.uid}`), {
-      provider: providerName,
-      at: Date.now(),
-      userAgent: navigator.userAgent.slice(0, 140)
+    /* Неоновая сетка на фоне */
+    .cyber-grid {
+      background-image: linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* Анимация пульсации */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white cyber-grid">
+
+  <!-- Фоновые неоновые свечения -->
+  <div class="fixed top-0 left-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-[130px] pointer-events-none -z-10"></div>
+  <div class="fixed bottom-10 right-1/4 w-[28rem] h-[28rem] bg-purple-600/15 rounded-full blur-[150px] pointer-events-none -z-10"></div>
+
+  <!-- =========================================================
+       1. ШАПКА САЙТА (NAVBAR)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Логотип SHOPDROX -->
+      <a href="#" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 p-[1px] shadow-neon group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-[#090b10] rounded-xl flex items-center justify-center">
+            <!-- Неоновый SVG-значок молнии/куба -->
+            <svg class="w-6 h-6 text-blue-400 group-hover:text-purple-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="font-display font-black text-xl sm:text-2xl tracking-wider bg-gradient-to-r from-white via-blue-200 to-purple-300 bg-clip-text text-transparent">
+            SHOPDROX
+          </span>
+          <span class="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-blue-400 font-semibold -mt-1">
+            Game Store & Cyber Arena
+          </span>
+        </div>
+      </a>
+
+      <!-- Десктопная навигация -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#donate-catalog" class="hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Донат
+        </a>
+        <a href="#accounts-market" class="hover:text-white transition-colors">Аккаунты</a>
+        <a href="#tournaments-section" class="hover:text-white transition-colors flex items-center gap-1.5">
+          Турниры
+          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">48 мест</span>
+        </a>
+        <a href="#reviews-section" class="hover:text-white transition-colors">Отзывы</a>
+      </nav>
+
+      <!-- Правая панель: Баланс кошелька (TJS) и Вход через Google -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Кнопка кошелька TJS -->
+        <button onclick="openWalletModal()" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-xs sm:text-sm font-semibold group">
+          <svg class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4Z" />
+          </svg>
+          <span id="wallet-balance" class="text-white font-bold">145.00 TJS</span>
+          <span class="w-5 h-5 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold">+</span>
+        </button>
+
+        <!-- Кнопка входа через Google / Профиль -->
+        <div id="auth-container">
+          <button onclick="toggleGoogleAuth()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-neon transition-all active:scale-95">
+            <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span class="hidden sm:inline">Войти через Google</span>
+            <span class="sm:hidden">Войти</span>
+          </button>
+        </div>
+
+        <!-- Мобильное меню (гамбургер) -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white" aria-label="Меню">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Выпадающее мобильное меню -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-[#090b10]/95 px-4 py-4 space-y-2">
+      <a href="#donate-catalog" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Донат и валюта</a>
+      <a href="#accounts-market" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Маркетплейс аккаунтов</a>
+      <a href="#tournaments-section" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Турниры (48 слотов)</a>
+      <a href="#reviews-section" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Отзывы и лидерборд</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-20 space-y-16 sm:space-y-24">
+
+    <!-- =========================================================
+         2. ГЛАВНЫЙ БАННЕР (HERO SECTION) + СЛАЙДЕР АКЦИЙ
+    ========================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Левая колонка: Заголовок и быстрый поиск -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Автоматическая доставка за 15–45 секунд • Оплата в TJS
+        </div>
+
+        <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] tracking-tight text-white">
+          Моментальный <span class="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">игровой донат</span> и проверенные аккаунты
+        </h1>
+
+        <p class="text-slate-400 text-sm sm:text-base max-w-2xl leading-relaxed">
+          Пополняйте UC, алмазы, робуксы, Steam и Telegram Stars без паролей по Player ID. Участвуйте в турнирах SHOPDROX и покупайте аккаунты с гарантией сделки.
+        </p>
+
+        <!-- Быстрый поиск по играм -->
+        <div class="relative max-w-xl">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <input
+            id="hero-search-input"
+            type="text"
+            oninput="handleQuickSearch(this.value)"
+            placeholder="Найти игру или сервис (PUBG, Free Fire, Steam, Stars...)"
+            class="w-full pl-12 pr-28 py-4 rounded-2xl glass text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+          />
+          <a href="#donate-catalog" class="absolute right-2 top-2 bottom-2 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center transition-all">
+            Найти
+          </a>
+        </div>
+
+        <!-- Мини-метрики доверия -->
+        <div class="grid grid-cols-3 gap-4 pt-2 max-w-lg">
+          <div class="glass rounded-2xl p-3.5">
+            <div class="font-display font-extrabold text-lg sm:text-2xl text-white">48 500+</div>
+            <div class="text-xs text-slate-400">Успешных заказов</div>
+          </div>
+          <div class="glass rounded-2xl p-3.5">
+            <div class="font-display font-extrabold text-lg sm:text-2xl text-blue-400">~25 сек</div>
+            <div class="text-xs text-slate-400">Средняя выдача</div>
+          </div>
+          <div class="glass rounded-2xl p-3.5">
+            <div class="font-display font-extrabold text-lg sm:text-2xl text-purple-400">4.98 ★</div>
+            <div class="text-xs text-slate-400">Рейтинг игроков</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая колонка: Ротируемый слайдер рекламных акций -->
+      <div class="lg:col-span-5">
+        <div class="relative rounded-3xl p-[1px] bg-gradient-to-br from-blue-500/60 via-purple-500/40 to-transparent shadow-neonPurple">
+          <div class="glass rounded-3xl p-6 sm:p-8 relative overflow-hidden min-h-[320px] flex flex-col justify-between">
+            <!-- Декоративное свечение внутри баннера -->
+            <div id="promo-glow" class="absolute -top-16 -right-16 w-48 h-48 bg-blue-500/25 rounded-full blur-2xl transition-colors duration-500"></div>
+
+            <!-- Контент активного слайда -->
+            <div id="promo-slide-content" class="space-y-4 relative z-10 transition-opacity duration-300">
+              <!-- Заполняется скриптом -->
+            </div>
+
+            <!-- Управление слайдером -->
+            <div class="flex items-center justify-between pt-6 relative z-10 border-t border-white/10 mt-6">
+              <div class="flex items-center gap-2" id="promo-dots">
+                <!-- Точки переключателя -->
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="prevPromoSlide()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors" aria-label="Назад">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button onclick="nextPromoSlide()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors" aria-label="Вперёд">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. КАТАЛОГ ИГР (ДОНАТ И ПОПОЛНЕНИЕ)
+    ========================================================== -->
+    <section id="donate-catalog" class="space-y-6 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Мгновенное пополнение</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Каталог игр и сервисов</h2>
+        </div>
+
+        <!-- Фильтры по категориям -->
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button onclick="filterGames('all')" data-cat="all" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-neon transition-all">
+            Все игры (14)
+          </button>
+          <button onclick="filterGames('mobile')" data-cat="mobile" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition-all">
+            Мобильные
+          </button>
+          <button onclick="filterGames('pc')" data-cat="pc" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition-all">
+            ПК и Стриминг
+          </button>
+          <button onclick="filterGames('services')" data-cat="services" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition-all">
+            Сервисы и Stars
+          </button>
+        </div>
+      </div>
+
+      <!-- Сетка карточек игр (14 позиций) -->
+      <div id="games-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-3.5 sm:gap-4">
+        <!-- Карточки рендерятся из JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. МАРКЕТПЛЕЙС АККАУНТОВ
+    ========================================================== -->
+    <section id="accounts-market" class="space-y-6 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-purple-400">Безопасная сделка • Гарант SHOPDROX</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Маркетплейс аккаунтов</h2>
+        </div>
+
+        <!-- Фильтры аккаунтов -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterAccounts('all')" class="acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white transition-all" data-acc-cat="all">Все лоты</button>
+          <button onclick="filterAccounts('PUBG Mobile')" class="acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white transition-all" data-acc-cat="PUBG Mobile">PUBG Mobile</button>
+          <button onclick="filterAccounts('Standoff 2')" class="acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white transition-all" data-acc-cat="Standoff 2">Standoff 2</button>
+          <button onclick="filterAccounts('Brawl Stars')" class="acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white transition-all" data-acc-cat="Brawl Stars">Brawl Stars</button>
+          <button onclick="filterAccounts('Genshin Impact')" class="acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white transition-all" data-acc-cat="Genshin Impact">Genshin Impact</button>
+        </div>
+      </div>
+
+      <!-- Сетка лотов аккаунтов -->
+      <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Карточки аккаунтов рендерятся из JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. ЖИВОЙ БЛОК АКТИВНОСТИ, ТУРНИР (48 СЛОТОВ) И СООБЩЕСТВО
+    ========================================================== -->
+    <section id="tournaments-section" class="space-y-8 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Блок предстоящего турнира на 48 участников (7 колонок) -->
+        <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 border border-purple-500/30 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute -right-12 -bottom-12 w-60 h-60 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-bold uppercase tracking-wider">
+                🏆 SHOPDROX CUP • SOLO / DUO
+              </span>
+              <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Регистрация открыта
+              </span>
+            </div>
+
+            <h3 class="font-display font-black text-2xl sm:text-3xl text-white">
+              Киберспортивный турнир PUBG Mobile — Призовой фонд <span class="text-blue-400">2 500 TJS</span>
+            </h3>
+
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Сразись с лучшими игроками Таджикистана и СНГ! Прямая трансляция в YouTube и Telegram, честное судейство и мгновенная выплата призовых на кошелёк или карту.
+            </p>
+
+            <!-- Прогресс-бар заполнения 48 слотов -->
+            <div class="bg-[#090b10]/80 rounded-2xl p-4 border border-white/10 space-y-2.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+                <span class="text-slate-300">Заполнено мест участниками:</span>
+                <span id="tournament-slots-text" class="text-blue-400 font-bold">39 / 48 слотов</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden p-0.5">
+                <div id="tournament-progress-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 transition-all duration-500" style="width: 81.25%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Взнос: Бесплатно (по промокоду)</span>
+                <span>Старт: Воскресенье, 20:00 (Dushanbe)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-6 flex flex-wrap items-center gap-3">
+            <button id="join-tournament-btn" onclick="registerTournament()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold shadow-neon transition-all active:scale-95">
+              Занять слот в турнире
+            </button>
+            <button onclick="showToast('Правила турнира скопированы и открыты в Telegram-боте @shopdrox_cup', 'info')" class="px-5 py-3.5 rounded-2xl glass hover:bg-white/10 text-slate-200 text-sm font-semibold transition-all">
+              Регламент турнира
+            </button>
+          </div>
+        </div>
+
+        <!-- Топ донатеров / Лидерборд (5 колонок) -->
+        <div class="lg:col-span-5 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Зал славы месяца</span>
+                <h3 class="font-display font-extrabold text-xl text-white">Топ донатеров</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold">TOP 5</span>
+            </div>
+
+            <div class="space-y-3" id="leaderboard-list">
+              <!-- Лидерборд заполняется из JS -->
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+            <span>Обновляется в реальном времени</span>
+            <span class="text-blue-400 font-semibold">Кешбэк до 5% лидерам</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Мини-чат сообщества и Проверенные отзывы -->
+      <div id="reviews-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-24">
+        <!-- Интерактивный мини-чат пользователей (5 колонок) -->
+        <div class="lg:col-span-5 glass rounded-3xl p-5 sm:p-6 flex flex-col h-[430px]">
+          <div class="flex items-center justify-between pb-4 border-b border-white/10">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white">Лайв-чат игроков</h3>
+            </div>
+            <span class="text-xs text-slate-400">128 онлайн</span>
+          </div>
+
+          <!-- Сообщения чата -->
+          <div id="community-chat-messages" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1">
+            <!-- Сообщения добавляются из JS -->
+          </div>
+
+          <!-- Форма отправки сообщения -->
+          <form onsubmit="sendCommunityMessage(event)" class="pt-3 border-t border-white/10 flex gap-2">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="140"
+              placeholder="Написать в общий чат..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors">
+              Отправить
+            </button>
+          </form>
+        </div>
+
+        <!-- Проверенные отзывы покупателей (7 колонок) -->
+        <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">100% реальные покупки</span>
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Проверенные отзывы</h3>
+              </div>
+              <button onclick="openReviewModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-blue-300 transition-colors">
+                + Оставить отзыв
+              </button>
+            </div>
+
+            <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Отзывы рендерятся из JS -->
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span>Все отзывы проходят верификацию по номеру чека TJS</span>
+            <span class="text-emerald-400 font-semibold">✓ Официальный партнёр игровых сервисов</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       6. ПОДВАЛ САЙТА (FOOTER)
+  ========================================================== -->
+  <footer class="border-t border-white/10 bg-[#07090d] pt-12 pb-24 sm:pb-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        <!-- Бренд -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-display font-black text-white">S</div>
+            <span class="font-display font-black text-xl tracking-wider text-white">SHOPDROX</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Современная платформа моментального пополнения игр, безопасного маркетплейса аккаунтов и регулярных киберспортивных турниров.
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded-md bg-white/5 text-[11px] text-slate-300 border border-white/10">Dushanbe City</span>
+            <span class="px-2.5 py-1 rounded-md bg-white/5 text-[11px] text-slate-300 border border-white/10">Alif Mobi</span>
+            <span class="px-2.5 py-1 rounded-md bg-white/5 text-[11px] text-slate-300 border border-white/10">Corti Milli</span>
+          </div>
+        </div>
+
+        <!-- Навигация -->
+        <div>
+          <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider mb-4">Разделы</h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><a href="#donate-catalog" class="hover:text-blue-400 transition-colors">Каталог игрового доната</a></li>
+            <li><a href="#accounts-market" class="hover:text-blue-400 transition-colors">Маркетплейс аккаунтов</a></li>
+            <li><a href="#tournaments-section" class="hover:text-blue-400 transition-colors">Турниры SHOPDROX Cup</a></li>
+            <li><a href="#reviews-section" class="hover:text-blue-400 transition-colors">Отзывы покупателей</a></li>
+          </ul>
+        </div>
+
+        <!-- Документы -->
+        <div>
+          <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider mb-4">Правовая информация</h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><button onclick="openLegalModal('offer')" class="hover:text-blue-400 transition-colors text-left">Публичная оферта</button></li>
+            <li><button onclick="openLegalModal('refund')" class="hover:text-blue-400 transition-colors text-left">Условия возврата средств</button></li>
+            <li><button onclick="openLegalModal('privacy')" class="hover:text-blue-400 transition-colors text-left">Политика защиты данных</button></li>
+            <li><button onclick="openLegalModal('garant')" class="hover:text-blue-400 transition-colors text-left">Правила гарант-сделок</button></li>
+          </ul>
+        </div>
+
+        <!-- Соцсети и поддержка -->
+        <div>
+          <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider mb-4">Сообщество и 24/7 Чат</h4>
+          <div class="flex items-center gap-3 mb-4">
+            <!-- Telegram -->
+            <a href="https://t.me" target="_blank" rel="noopener" class="w-10 h-10 rounded-xl glass hover:border-blue-500 flex items-center justify-center text-slate-300 hover:text-blue-400 transition-all" aria-label="Telegram">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            </a>
+            <!-- VK -->
+            <a href="https://vk.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-xl glass hover:border-blue-500 flex items-center justify-center text-slate-300 hover:text-blue-400 transition-all" aria-label="VK">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4.03 8.57 4.03 8.096c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.677.863 2.49 2.303 4.675 2.896 4.675.22 0 .322-.102.322-.66V9.721c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.744c.373 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.254-1.406 2.151-3.574 2.151-3.574.119-.254.322-.491.763-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.49-.085.744-.576.744z"/></svg>
+            </a>
+            <!-- YouTube -->
+            <a href="https://youtube.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-xl glass hover:border-purple-500 flex items-center justify-center text-slate-300 hover:text-purple-400 transition-all" aria-label="YouTube">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+          </div>
+          <p class="text-xs text-slate-400">Поддержка отвечает в среднем за 2 минуты.</p>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2027 SHOPDROX. Все права защищены. Все товарные знаки принадлежат их правообладателям.</p>
+        <p>Валюта расчётов: Таджикский сомони (TJS)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       КОМПАКТНЫЙ БАННЕР COOKIE
+  ========================================================== -->
+  <div id="cookie-banner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 glass rounded-2xl p-4 border border-blue-500/30 shadow-2xl flex items-center justify-between gap-4">
+    <p class="text-xs text-slate-300 leading-relaxed">
+      Мы используем файлы <span class="text-blue-400 font-semibold">cookie</span> для сохранения вашей корзины, скидок и быстрого входа в аккаунт.
+    </p>
+    <button onclick="acceptCookies()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition-colors">
+      Принять
+    </button>
+  </div>
+
+  <!-- =========================================================
+       МОДАЛЬНОЕ ОКНО: ОФОРМЛЕНИЕ ДОНАТА И ОПЛАТА В TJS
+  ========================================================== -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-white/15 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeModal('order-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+
+      <div class="flex items-center gap-3.5 mb-6">
+        <div id="modal-game-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-neon"></div>
+        <div>
+          <span class="text-xs text-blue-400 font-semibold uppercase tracking-wider">Мгновенное пополнение</span>
+          <h3 id="modal-game-title" class="font-display font-extrabold text-xl sm:text-2xl text-white">PUBG Mobile</h3>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Шаг 1: Ввод Player ID -->
+        <div>
+          <label id="modal-id-label" class="block text-xs font-semibold text-slate-300 mb-2">1. Введите ваш Player ID / Никнейм</label>
+          <div class="flex gap-2">
+            <input id="modal-player-id" type="text" placeholder="Например: 5184920341" class="flex-1 px-4 py-3 rounded-xl bg-[#090b10] border border-white/10 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <button type="button" onclick="verifyPlayerId()" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-blue-400 transition-colors">
+              Проверить ID
+            </button>
+          </div>
+          <p id="player-id-status" class="text-[11px] text-slate-400 mt-1.5">Доставка происходит автоматически по указанному ID.</p>
+        </div>
+
+        <!-- Шаг 2: Выбор пакета валюты -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2">2. Выберите пакет валюты</label>
+          <div id="modal-packages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Пакеты рендерятся динамически -->
+          </div>
+        </div>
+
+        <!-- Шаг 3: Выбор способа оплаты в TJS -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2">3. Способ оплаты (TJS)</label>
+          <div id="payment-methods-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Платежные системы рендерятся из JS -->
+          </div>
+        </div>
+
+        <!-- Промокод / Скидка за Telegram -->
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25">
+          <div class="text-xs">
+            <span class="font-bold text-blue-300">Скидка 2% за подписку на Telegram</span>
+            <p class="text-slate-400 text-[11px]">Активируйте бонус в один клик</p>
+          </div>
+          <button id="tg-discount-btn" type="button" onclick="toggleTgDiscount()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">
+            Применить -2%
+          </button>
+        </div>
+
+        <!-- Итоговая сумма и кнопка оплаты -->
+        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-4">
+          <div>
+            <span class="text-xs text-slate-400 block">Итого к оплате:</span>
+            <span id="modal-total-price" class="font-display font-black text-2xl text-white">0.00 TJS</span>
+          </div>
+          <button type="button" onclick="submitOrder()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold shadow-neon transition-all active:scale-95">
+            Оплатить сейчас
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       МОДАЛЬНОЕ ОКНО: СКРИНШОТЫ И ПРИВАТНЫЙ ЧАТ ПО АККАУНТУ
+  ========================================================== -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-white/15 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeModal('account-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+
+      <div id="account-modal-body" class="space-y-5">
+        <!-- Контент аккаунта и чат с продавцом/админом -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       МОДАЛЬНОЕ ОКНО: ПОПОЛНЕНИЕ КОШЕЛЬКА TJS
+  ========================================================== -->
+  <div id="wallet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/15 shadow-2xl relative">
+      <button onclick="closeModal('wallet-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      <h3 class="font-display font-extrabold text-xl text-white mb-1">Кошелёк SHOPDROX</h3>
+      <p class="text-xs text-slate-400 mb-5">Пополняйте баланс без комиссии для мгновенных покупок в 1 клик.</p>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <button onclick="topUpWallet(50)" class="py-3 rounded-xl glass hover:border-blue-500 text-sm font-bold text-white transition-all">+50 TJS</button>
+        <button onclick="topUpWallet(150)" class="py-3 rounded-xl glass hover:border-blue-500 text-sm font-bold text-white transition-all">+150 TJS</button>
+        <button onclick="topUpWallet(500)" class="py-3 rounded-xl glass hover:border-purple-500 text-sm font-bold text-purple-300 transition-all">+500 TJS</button>
+      </div>
+      <p class="text-[11px] text-slate-400 text-center">Доступны Dushanbe City, Alif Mobi, Corti Milli, Eskhata, Amonatbonk, Visa/MC.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ ОТЗЫВА / ПРАВОВАЯ ИНФО
+  ========================================================== -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-white/15 shadow-2xl relative">
+      <button onclick="closeModal('info-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      <div id="info-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Уведомления (Toast) -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2.5 pointer-events-none"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT: ДАННЫЕ, РЕНДЕРИНГ И ИНТЕРАКТИВНАЯ ЛОГИКА
+  ========================================================== -->
+  <script>
+    // 1. Данные рекламных слайдов (Hero Slider)
+    const promoSlides = [
+      {
+        badge: '🔥 АКЦИЯ СООБЩЕСТВА',
+        title: 'Скидка 2% на любой донат за подписку на Telegram',
+        desc: 'Подпишитесь на официальный канал @shopdrox, забирайте ежедневные промокоды на UC и алмазы и экономьте на каждом заказе.',
+        cta: 'Активировать скидку 2%',
+        action: () => {
+          tgDiscountActive = true;
+          showToast('Скидка 2% за Telegram-канал активирована для всех заказов!', 'success');
+        },
+        glow: 'bg-blue-500/30',
+      },
+      {
+        badge: '🏆 КИБЕРСПОРТ • 48 УЧАСТНИКОВ',
+        title: 'Регистрация на турнир SHOPDROX CUP уже открыта!',
+        desc: 'Осталось всего 9 свободных слотов из 48! Призовой фонд 2 500 TJS, честные лобби и прямой эфир с комментаторами.',
+        cta: 'Перейти к регистрации',
+        action: () => {
+          document.getElementById('tournaments-section').scrollIntoView({ behavior: 'smooth' });
+        },
+        glow: 'bg-purple-500/30',
+      },
+      {
+        badge: '⚡ МОМЕНТАЛЬНЫЙ STEAM & STARS',
+        title: 'Пополнение Steam и Telegram Stars без комиссии 0%',
+        desc: 'Пополняйте баланс Steam по логину и покупайте Telegram Stars за сомони (TJS) через Alif Mobi и Dushanbe City за 20 секунд.',
+        cta: 'Выбрать игру или сервис',
+        action: () => {
+          document.getElementById('donate-catalog').scrollIntoView({ behavior: 'smooth' });
+        },
+        glow: 'bg-cyan-500/30',
+      },
+    ];
+
+    let currentSlideIndex = 0;
+
+    // 2. Каталог 14 игр и сервисов
+    const gamesData = [
+      {
+        id: 'pubg',
+        name: 'PUBG Mobile',
+        currency: 'UC (Unknown Cash)',
+        category: 'mobile',
+        badge: 'ХИТ',
+        gradient: 'from-amber-500 to-orange-600',
+        emoji: '🪖',
+        idLabel: '1. Введите PUBG Mobile Player ID (9–11 цифр)',
+        packages: [
+          { amount: '60 UC', price: 10.5 },
+          { amount: '325 UC', price: 52.0 },
+          { amount: '660 UC', price: 102.0 },
+          { amount: '1800 UC', price: 255.0 },
+          { amount: '3850 UC', price: 510.0 },
+          { amount: '8100 UC', price: 1010.0 },
+        ],
+      },
+      {
+        id: 'freefire',
+        name: 'Free Fire',
+        currency: 'Алмазы (Diamonds)',
+        category: 'mobile',
+        badge: 'ТОП',
+        gradient: 'from-orange-500 to-red-600',
+        emoji: '🔥',
+        idLabel: '1. Введите Free Fire Player ID',
+        packages: [
+          { amount: '100 Алмазов', price: 11.0 },
+          { amount: '310 Алмазов', price: 32.5 },
+          { amount: '520 Алмазов', price: 53.0 },
+          { amount: '1060 Алмазов', price: 105.0 },
+          { amount: '2180 Алмазов', price: 210.0 },
+          { amount: 'Ваучер на месяц', price: 89.0 },
+        ],
+      },
+      {
+        id: 'coc',
+        name: 'Clash of Clans',
+        currency: 'Гемы и Gold Pass',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-yellow-500 to-amber-700',
+        emoji: '⚔️',
+        idLabel: '1. Введите Supercell ID (Email) или тег #',
+        packages: [
+          { amount: '80 Гемов', price: 11.5 },
+          { amount: '500 Гемов', price: 55.0 },
+          { amount: 'Gold Pass (Пропуск)', price: 76.0 },
+          { amount: '1200 Гемов', price: 110.0 },
+          { amount: '2500 Гемов', price: 218.0 },
+        ],
+      },
+      {
+        id: 'roblox',
+        name: 'Roblox',
+        currency: 'Robux (R$)',
+        category: 'pc',
+        badge: 'ПОПУЛЯРНОЕ',
+        gradient: 'from-slate-600 to-zinc-800',
+        emoji: '🧊',
+        idLabel: '1. Введите ваш логин Roblox (Username)',
+        packages: [
+          { amount: '400 Robux', price: 54.0 },
+          { amount: '800 Robux', price: 106.0 },
+          { amount: '1700 Robux', price: 212.0 },
+          { amount: '4500 Robux', price: 525.0 },
+        ],
+      },
+      {
+        id: 'standoff2',
+        name: 'Standoff 2',
+        currency: 'Голда (Gold)',
+        category: 'mobile',
+        badge: 'ХИТ',
+        gradient: 'from-yellow-600 to-stone-800',
+        emoji: '🎯',
+        idLabel: '1. Введите ваш ID игрока Standoff 2',
+        packages: [
+          { amount: '100 Gold', price: 13.0 },
+          { amount: '500 Gold', price: 58.0 },
+          { amount: '1000 Gold', price: 112.0 },
+          { amount: '3000 Gold', price: 320.0 },
+          { amount: 'Gold Pass', price: 95.0 },
+        ],
+      },
+      {
+        id: 'steam',
+        name: 'Пополнение Steam',
+        currency: 'Баланс СНГ / TJS / USD',
+        category: 'pc',
+        badge: '0% КОМИССИЯ',
+        gradient: 'from-blue-600 to-indigo-900',
+        emoji: '🎮',
+        idLabel: '1. Введите логин аккаунта Steam (не никнейм)',
+        packages: [
+          { amount: '50 TJS на баланс', price: 50.0 },
+          { amount: '100 TJS на баланс', price: 100.0 },
+          { amount: '250 TJS на баланс', price: 250.0 },
+          { amount: '500 TJS на баланс', price: 500.0 },
+          { amount: '1000 TJS на баланс', price: 1000.0 },
+        ],
+      },
+      {
+        id: 'tgstars',
+        name: 'Telegram Stars',
+        currency: 'Звёзды и Premium',
+        category: 'services',
+        badge: 'NEW',
+        gradient: 'from-sky-400 to-blue-600',
+        emoji: '⭐',
+        idLabel: '1. Введите ваш @username в Telegram',
+        packages: [
+          { amount: '100 Stars', price: 21.0 },
+          { amount: '250 Stars', price: 51.0 },
+          { amount: '500 Stars', price: 99.0 },
+          { amount: '1000 Stars', price: 195.0 },
+          { amount: 'TG Premium 3 мес.', price: 135.0 },
+        ],
+      },
+      {
+        id: 'mlbb',
+        name: 'Mobile Legends',
+        currency: 'Алмазы + Zone ID',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-indigo-500 to-purple-700',
+        emoji: '🛡️',
+        idLabel: '1. Введите User ID и (Zone ID) через пробел',
+        packages: [
+          { amount: '86 Алмазов', price: 16.0 },
+          { amount: '172 Алмаза', price: 31.5 },
+          { amount: '257 Алмазов', price: 47.0 },
+          { amount: 'Алмазный пропуск', price: 22.0 },
+          { amount: '706 Алмазов', price: 124.0 },
+        ],
+      },
+      {
+        id: 'brawlstars',
+        name: 'Brawl Stars',
+        currency: 'Гемы и Brawl Pass',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-amber-400 to-red-500',
+        emoji: '💀',
+        idLabel: '1. Введите тег игрока # (например #9YQ82L)',
+        packages: [
+          { amount: '30 Гемов', price: 22.0 },
+          { amount: '80 Гемов', price: 54.0 },
+          { amount: 'Brawl Pass', price: 78.0 },
+          { amount: 'Brawl Pass Plus', price: 112.0 },
+          { amount: '170 Гемов', price: 108.0 },
+        ],
+      },
+      {
+        id: 'clashroyale',
+        name: 'Clash Royale',
+        currency: 'Гемы и Diamond Pass',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-blue-500 to-cyan-600',
+        emoji: '👑',
+        idLabel: '1. Введите тег игрока Clash Royale #',
+        packages: [
+          { amount: '80 Гемов', price: 11.5 },
+          { amount: '500 Гемов', price: 55.0 },
+          { amount: 'Diamond Pass', price: 129.0 },
+          { amount: '1200 Гемов', price: 110.0 },
+        ],
+      },
+      {
+        id: 'arenabreakout',
+        name: 'Arena Breakout',
+        currency: 'Облигации (Bonds)',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-emerald-600 to-teal-900',
+        emoji: '🎖️',
+        idLabel: '1. Введите Player ID Arena Breakout',
+        packages: [
+          { amount: '60 Облигаций', price: 11.0 },
+          { amount: '310 Облигаций', price: 53.0 },
+          { amount: '630 Облигаций', price: 104.0 },
+          { amount: 'Боевой пропуск', price: 55.0 },
+        ],
+      },
+      {
+        id: 'bloodstrike',
+        name: 'Blood Strike',
+        currency: 'Золото (Gold)',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-red-600 to-rose-900',
+        emoji: '🩸',
+        idLabel: '1. Введите User ID Blood Strike',
+        packages: [
+          { amount: '100 Gold', price: 10.5 },
+          { amount: '320 Gold', price: 32.0 },
+          { amount: '560 Gold', price: 54.0 },
+          { amount: 'Strike Pass', price: 48.0 },
+        ],
+      },
+      {
+        id: 'supersus',
+        name: 'Super Sus',
+        currency: 'Золотые звёзды',
+        category: 'mobile',
+        badge: '',
+        gradient: 'from-violet-500 to-fuchsia-700',
+        emoji: '🚀',
+        idLabel: '1. Введите Space ID игрока Super Sus',
+        packages: [
+          { amount: '100 Звёзд', price: 12.0 },
+          { amount: '310 Звёзд', price: 35.0 },
+          { amount: '520 Звёзд', price: 57.0 },
+          { amount: 'Super VIP', price: 45.0 },
+        ],
+      },
+      {
+        id: 'genshin',
+        name: 'Genshin Impact',
+        currency: 'Кристаллы Сотворения',
+        category: 'pc',
+        badge: 'ПО UID',
+        gradient: 'from-cyan-500 to-purple-600',
+        emoji: '✨',
+        idLabel: '1. Введите ваш UID (9 цифр) и сервер',
+        packages: [
+          { amount: 'Благословение Луны', price: 52.0 },
+          { amount: '300 Кристаллов', price: 52.0 },
+          { amount: '980 Кристаллов', price: 158.0 },
+          { amount: '1980 Кристаллов', price: 315.0 },
+          { amount: '6480 Кристаллов', price: 990.0 },
+        ],
+      },
+    ];
+
+    // 3. Способы оплаты (Таджикистан и международные карты в TJS)
+    const paymentMethods = [
+      { id: 'dc', name: 'Dushanbe City', color: 'text-emerald-400' },
+      { id: 'alif', name: 'Alif Mobi', color: 'text-green-400' },
+      { id: 'corti', name: 'Corti Milli', color: 'text-blue-400' },
+      { id: 'eskhata', name: 'Eskhata Online', color: 'text-sky-400' },
+      { id: 'amonat', name: 'Amonatbonk', color: 'text-amber-400' },
+      { id: 'card', name: 'Visa / MasterCard', color: 'text-purple-400' },
+    ];
+
+    // 4. Аккаунты на маркетплейсе
+    const accountsData = [
+      {
+        id: 'acc-101',
+        game: 'PUBG Mobile',
+        title: 'Ледник M416 (Ур. 5) + 42 мифика + Фулл привязка чистая',
+        price: 680,
+        level: '74 LVL • Ас-Доминатор',
+        seller: 'ProSeller_TJ',
+        verified: true,
+        screenshots: [
+          'https://placehold.co/600x340/10141f/3b82f6?text=PUBG+Inventory+%E2%80%A2+M416+Glacier+Lv.5',
+          'https://placehold.co/600x340/10141f/8b5cf6?text=PUBG+Mythic+Outfits+%26+Vehicles',
+        ],
+        specs: ['M416 Ледник (5 ур.)', '42 мифических костюма', 'Смена почты и номера сразу'],
+      },
+      {
+        id: 'acc-102',
+        game: 'Standoff 2',
+        title: 'Karambit Gold + M9 Bayonet Dragon Glass + 1400 Gold на счету',
+        price: 420,
+        level: 'Veteran 2024 • Ranger',
+        seller: 'DroxVerified',
+        verified: true,
+        screenshots: [
+          'https://placehold.co/600x340/10141f/f59e0b?text=Standoff+2+%E2%80%A2+Karambit+%26+M9+Bayonet',
+          'https://placehold.co/600x340/10141f/3b82f6?text=Standoff+2+Stats+%26+Medals',
+        ],
+        specs: ['2 ножа + перчатки', '1 400 Gold на балансе', 'Полная перепривязка Google/VK'],
+      },
+      {
+        id: 'acc-103',
+        game: 'Brawl Stars',
+        title: '78 из 82 бойцов • 48 500 кубков • Легендарные скины',
+        price: 290,
+        level: '48 500 🏆 • Мифик II',
+        seller: 'CyberTrader',
+        verified: true,
+        screenshots: [
+          'https://placehold.co/600x340/10141f/ec4899?text=Brawl+Stars+%E2%80%A2+48,500+Trophies',
+          'https://placehold.co/600x340/10141f/8b5cf6?text=78+Brawlers+%26+Hypercharges',
+        ],
+        specs: ['24 гиперзаряда', 'Перепривязка на вашу почту Supercell ID', 'Гарантия от восстановления'],
+      },
+      {
+        id: 'acc-104',
+        game: 'Genshin Impact',
+        title: 'Европа AR 58 • Нёвиллет C1 + Фурина + Арлекино + Сигны',
+        price: 540,
+        level: 'AR 58 • Бездна 36★',
+        seller: 'AetherStore',
+        verified: true,
+        screenshots: [
+          'https://placehold.co/600x340/10141f/06b6d4?text=Genshin+EU+AR58+%E2%80%A2+Neuvillette+%26+Furina',
+          'https://placehold.co/600x340/10141f/3b82f6?text=5-Star+Weapons+Inventory',
+        ],
+        specs: ['14 легендарных персонажей', 'Без утери и привязок соцсетей', 'Чеки первых покупок в комплекте'],
+      },
+      {
+        id: 'acc-105',
+        game: 'PUBG Mobile',
+        title: 'X-Костюм Фараон + 18 улучшаемых пушек + 600 UC бонус',
+        price: 950,
+        level: '79 LVL • Завоеватель',
+        seller: 'RoyalGuarant',
+        verified: true,
+        screenshots: [
+          'https://placehold.co/600x340/10141f/8b5cf6?text=PUBG+X-Suit+Pharaoh+%26+Conqueror',
+          'https://placehold.co/600x340/10141f/10b981?text=18+Upgradable+Weapons',
+        ],
+        specs: ['Титул Завоеватель', 'Проверка администрацией SHOPDROX', 'Мгновенная передача данных'],
+      },
+      {
+        id: 'acc-106',
+        game: 'Standoff 2',
+        title: 'Бюджетный стартовый аккаунт: Butterfly Legacy + 350 Gold',
+        price: 175,
+        level: 'Gold 3 • 650 часов',
+        seller: 'DushanbePlay',
+        verified: true,
+        screenshots: [
+          'https://placehold.co/600x340/10141f/3b82f6?text=Standoff+2+%E2%80%A2+Butterfly+Legacy',
+        ],
+        specs: ['Бабочка Legacy', 'Идеально для основы', 'Быстрая сделка через админа'],
+      },
+    ];
+
+    // 5. Лидерборд донатеров
+    const leaderboardData = [
+      { rank: 1, name: 'Faridun_KING', game: 'PUBG Mobile', amount: '4 820 TJS', badge: '👑' },
+      { rank: 2, name: 'Somon_X', game: 'Steam & PUBG', amount: '3 490 TJS', badge: '🥈' },
+      { rank: 3, name: 'NekruzPro', game: 'Standoff 2', amount: '2 710 TJS', badge: '🥉' },
+      { rank: 4, name: 'Alisher_77', game: 'Genshin Impact', amount: '1 980 TJS', badge: '⚡' },
+      { rank: 5, name: 'ZarinaPlay', game: 'Telegram Stars', amount: '1 540 TJS', badge: '💎' },
+    ];
+
+    // 6. Начальные сообщения лайв-чата и отзывы
+    let communityMessages = [
+      { user: 'Timur_TJ', text: 'Только что взял 660 UC через Alif Mobi, пришли за 20 секунд!', time: '12:18', role: 'VIP' },
+      { user: 'Daler99', text: 'Кто идёт на воскресный турнир на 48 мест? Осталось мало слотов!', time: '12:20', role: 'Игрок' },
+      { user: 'Moder_Shopdrox', text: 'Всем удачи! Промокод на 2% работает после подписки на наш ТГ.', time: '12:22', role: 'Админ' },
+    ];
+
+    let reviewsData = [
+      {
+        author: 'Хусрав Р.',
+        game: 'PUBG Mobile • 1800 UC',
+        rating: 5,
+        text: 'Оплатил через Dushanbe City, UC зачислились моментально по ID. Самый удобный сайт в Таджикистане!',
+        date: 'Сегодня, 11:45',
+      },
+      {
+        author: 'Мадина С.',
+        game: 'Telegram Stars • 500 Stars',
+        rating: 5,
+        text: 'Покупала звёзды в подарок подруге, всё пришло без задержек и по лучшему курсу в сомони.',
+        date: 'Сегодня, 10:12',
+      },
+      {
+        author: 'Бехруз М.',
+        game: 'Аккаунт Standoff 2',
+        rating: 5,
+        text: 'Купил аккаунт с керамбитом через гаранта SHOPDROX. Админ помог с перепривязкой, всё честно.',
+        date: 'Вчера, 21:30',
+      },
+      {
+        author: 'Амирхон Т.',
+        game: 'Пополнение Steam • 250 TJS',
+        rating: 5,
+        text: 'Закинул на Steam через Corti Milli, деньги упали на счёт за полминуты. Рекомендую!',
+        date: 'Вчера, 18:05',
+      },
+    ];
+
+    // Глобальное состояние приложения
+    let walletBalance = 145.0;
+    let isLoggedIn = false;
+    let selectedGame = null;
+    let selectedPackageIndex = 0;
+    let selectedPaymentId = 'dc';
+    let tgDiscountActive = false;
+    let tournamentSlots = 39;
+    let tournamentJoined = false;
+
+    // =========================================================
+    // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPromoSlide();
+      renderGames(gamesData);
+      renderAccounts(accountsData);
+      renderLeaderboard();
+      renderCommunityChat();
+      renderReviews();
+
+      // Автопереключение слайдов каждые 6 секунд
+      setInterval(() => {
+        nextPromoSlide();
+      }, 6000);
     });
 
-    localStorage.setItem("shopdrox_last_provider", providerName);
-    userProfile = payload;
-    updateHeaderUI();
-  }
+    // =========================================================
+    // СЛАЙДЕР АКЦИЙ
+    // =========================================================
+    function renderPromoSlide() {
+      const slide = promoSlides[currentSlideIndex];
+      const container = document.getElementById('promo-slide-content');
+      const glow = document.getElementById('promo-glow');
+      const dots = document.getElementById('promo-dots');
 
-  function updateHeaderUI() {
-    const loginBtn = document.getElementById("loginOpenBtn");
-    const userChip = document.getElementById("userChip");
-    const balanceEl = document.getElementById("headerBalance");
-    const discountEl = document.getElementById("discountStat");
+      glow.className = `absolute -top-16 -right-16 w-48 h-48 ${slide.glow} rounded-full blur-2xl transition-colors duration-500`;
 
-    balanceEl.textContent = Number(userProfile.balance || 0).toFixed(2);
-    discountEl.textContent = `${userProfile.discount || 0}%`;
-
-    if (currentUser) {
-      loginBtn.style.display = "none";
-      userChip.style.display = "flex";
-      document.getElementById("userName").textContent = userProfile.displayName || "Игрок";
-      document.getElementById("userProviderBadge").textContent = detectProviderLabel(currentUser, userProfile.provider);
-      document.getElementById("userAvatar").src = userProfile.photoURL || defaultAvatar(userProfile.displayName);
-      document.getElementById("profileDetails").innerHTML = `
-        <strong>Имя:</strong> ${userProfile.displayName}<br/>
-        <strong>Способ входа:</strong> ${detectProviderLabel(currentUser, userProfile.provider)}<br/>
-        <strong>Баланс:</strong> ${Number(userProfile.balance || 0).toFixed(2)} TJS<br/>
-        <strong>Персональная скидка:</strong> ${userProfile.discount || 0}%
+      container.innerHTML = `
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-blue-300">
+          ${slide.badge}
+        </span>
+        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white leading-snug">
+          ${slide.title}
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          ${slide.desc}
+        </p>
+        <div class="pt-2">
+          <button id="promo-cta-btn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-bold shadow-neon transition-all active:scale-95">
+            ${slide.cta}
+          </button>
+        </div>
       `;
-    } else {
-      loginBtn.style.display = "inline-flex";
-      userChip.style.display = "none";
-    }
-  }
 
-  // Восстановление сессии при загрузке/обновлении страницы
-  onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
-    if (user) {
-      try {
-        const snap = await get(ref(db, `users/${user.uid}`));
-        if (snap.exists()) {
-          userProfile = snap.val();
+      document.getElementById('promo-cta-btn').onclick = slide.action;
+
+      dots.innerHTML = promoSlides
+        .map(
+          (_, idx) => `
+          <button onclick="goToPromoSlide(${idx})" class="h-2 rounded-full transition-all ${
+            idx === currentSlideIndex ? 'w-7 bg-blue-500' : 'w-2 bg-white/25 hover:bg-white/50'
+          }" aria-label="Слайд ${idx + 1}"></button>
+        `
+        )
+        .join('');
+    }
+
+    function nextPromoSlide() {
+      currentSlideIndex = (currentSlideIndex + 1) % promoSlides.length;
+      renderPromoSlide();
+    }
+
+    function prevPromoSlide() {
+      currentSlideIndex = (currentSlideIndex - 1 + promoSlides.length) % promoSlides.length;
+      renderPromoSlide();
+    }
+
+    function goToPromoSlide(idx) {
+      currentSlideIndex = idx;
+      renderPromoSlide();
+    }
+
+    // =========================================================
+    // КАТАЛОГ ИГР И ПОИСК
+    // =========================================================
+    function renderGames(list) {
+      const grid = document.getElementById('games-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-8 text-center text-slate-400 text-sm">По вашему запросу ничего не найдено. Попробуйте ввести другое название игры.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map(
+          (game) => `
+        <div onclick="openOrderModal('${game.id}')" class="glass glass-hover rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between group relative overflow-hidden">
+          ${
+            game.badge
+              ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-blue-600/90 text-[9px] font-extrabold tracking-wider text-white z-10">${game.badge}</span>`
+              : ''
+          }
+          <div>
+            <div class="w-full aspect-square rounded-xl bg-gradient-to-br ${game.gradient} flex items-center justify-center text-4xl sm:text-5xl mb-3 shadow-lg group-hover:scale-105 transition-transform">
+              ${game.emoji}
+            </div>
+            <h3 class="font-display font-bold text-xs sm:text-sm text-white group-hover:text-blue-400 transition-colors line-clamp-1">
+              ${game.name}
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${game.currency}</p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">от <strong class="text-white">${game.packages[0].price} TJS</strong></span>
+            <span class="text-blue-400 font-semibold group-hover:translate-x-0.5 transition-transform">Купить →</span>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function filterGames(category) {
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        if (btn.dataset.cat === category) {
+          btn.className = 'cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-neon transition-all';
         } else {
-          await syncUserProfile(user);
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition-all';
         }
-        updateHeaderUI();
-        renderOrders();
-      } catch (err) {
-        console.error("Ошибка загрузки профиля:", err);
-      }
-    } else {
-      userProfile = {
-        balance: 0,
-        discount: 0,
-        firstTopupRewarded: false,
-        provider: "guest",
-        displayName: "Гость",
-        email: "",
-        photoURL: ""
-      };
-      updateHeaderUI();
-      renderOrders();
-    }
-  });
-
-  // 1. ВХОД ЧЕРЕЗ GOOGLE
-  window.loginWithGoogle = async function () {
-    setAuthStatus("Открываем окно Google...", "");
-    try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      const result = await signInWithPopup(auth, provider);
-      await syncUserProfile(result.user, { provider: "google" });
-      setAuthStatus("Успешный вход через Google!", "success");
-      closeModal("authModal");
-      showToast("Вы вошли через Google");
-    } catch (error) {
-      console.error("Google Auth Error:", error);
-      setAuthStatus("Ошибка входа через Google: " + (error.message || error.code), "error");
-    }
-  };
-
-  // 2. ВХОД ЧЕРЕЗ FACEBOOK
-  window.loginWithFacebook = async function () {
-    setAuthStatus("Открываем окно Facebook...", "");
-    try {
-      const provider = new FacebookAuthProvider();
-      provider.addScope("email");
-      provider.addScope("public_profile");
-      const result = await signInWithPopup(auth, provider);
-      await syncUserProfile(result.user, { provider: "facebook" });
-      setAuthStatus("Успешный вход через Facebook!", "success");
-      closeModal("authModal");
-      showToast("Вы вошли через Facebook");
-    } catch (error) {
-      console.error("Facebook Auth Error:", error);
-      setAuthStatus("Ошибка входа через Facebook: " + (error.message || error.code), "error");
-    }
-  };
-
-  // 3. ВХОД ЧЕРЕЗ TELEGRAM (Widget + Cloudflare Worker + Firebase Custom Token)
-  function initTelegramWidget() {
-    const container = document.getElementById("telegramLoginContainer");
-    if (!container || container.dataset.loaded === "1") return;
-    container.innerHTML = "";
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = "https://telegram.org/js/telegram-widget.js?22";
-    script.setAttribute("data-telegram-login", TELEGRAM_BOT_USERNAME);
-    script.setAttribute("data-size", "large");
-    script.setAttribute("data-radius", "12");
-    script.setAttribute("data-onauth", "onTelegramAuth(user)");
-    script.setAttribute("data-request-access", "write");
-    container.appendChild(script);
-    container.dataset.loaded = "1";
-  }
-
-  window.onTelegramAuth = async function (tgUser) {
-    setAuthStatus("Проверяем авторизацию Telegram...", "");
-    try {
-      const resp = await fetch(TELEGRAM_WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(tgUser)
       });
 
-      const data = await resp.json();
-      if (!resp.ok || !data.token) {
-        throw new Error(data.error || "Не удалось получить токен Telegram");
+      const filtered = category === 'all' ? gamesData : gamesData.filter((g) => g.category === category);
+      renderGames(filtered);
+    }
+
+    function handleQuickSearch(query) {
+      const q = query.trim().toLowerCase();
+      const filtered = gamesData.filter(
+        (g) => g.name.toLowerCase().includes(q) || g.currency.toLowerCase().includes(q)
+      );
+      renderGames(filtered);
+    }
+
+    // =========================================================
+    // МОДАЛЬНОЕ ОКНО ОФОРМЛЕНИЯ ДОНАТА
+    // =========================================================
+    function openOrderModal(gameId) {
+      selectedGame = gamesData.find((g) => g.id === gameId);
+      if (!selectedGame) return;
+
+      selectedPackageIndex = 0;
+      document.getElementById('modal-game-title').textContent = selectedGame.name;
+      document.getElementById('modal-id-label').textContent = selectedGame.idLabel;
+      document.getElementById('modal-player-id').value = '';
+      document.getElementById('player-id-status').textContent = 'Доставка происходит автоматически по указанному ID.';
+      document.getElementById('player-id-status').className = 'text-[11px] text-slate-400 mt-1.5';
+
+      const iconEl = document.getElementById('modal-game-icon');
+      iconEl.className = `w-12 h-12 rounded-2xl bg-gradient-to-br ${selectedGame.gradient} flex items-center justify-center text-2xl shadow-neon`;
+      iconEl.textContent = selectedGame.emoji;
+
+      renderModalPackages();
+      renderPaymentMethods();
+      updateModalTotal();
+
+      const modal = document.getElementById('order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderModalPackages() {
+      const grid = document.getElementById('modal-packages-grid');
+      grid.innerHTML = selectedGame.packages
+        .map(
+          (pkg, idx) => `
+        <button type="button" onclick="selectPackage(${idx})" class="p-3 rounded-xl border text-left transition-all ${
+            idx === selectedPackageIndex
+              ? 'bg-blue-600/20 border-blue-500 shadow-neon'
+              : 'bg-[#090b10] border-white/10 hover:border-white/30'
+          }">
+          <div class="font-bold text-xs sm:text-sm text-white">${pkg.amount}</div>
+          <div class="text-xs text-blue-400 font-semibold mt-1">${pkg.price.toFixed(2)} TJS</div>
+        </button>
+      `
+        )
+        .join('');
+    }
+
+    function selectPackage(idx) {
+      selectedPackageIndex = idx;
+      renderModalPackages();
+      updateModalTotal();
+    }
+
+    function renderPaymentMethods() {
+      const grid = document.getElementById('payment-methods-grid');
+      grid.innerHTML = paymentMethods
+        .map(
+          (pm) => `
+        <button type="button" onclick="selectPaymentMethod('${pm.id}')" class="px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all flex items-center justify-between ${
+            pm.id === selectedPaymentId
+              ? 'bg-purple-600/20 border-purple-500 text-white'
+              : 'bg-[#090b10] border-white/10 text-slate-300 hover:border-white/30'
+          }">
+          <span>${pm.name}</span>
+          <span class="w-2 h-2 rounded-full ${pm.id === selectedPaymentId ? 'bg-purple-400' : 'bg-slate-700'}"></span>
+        </button>
+      `
+        )
+        .join('');
+    }
+
+    function selectPaymentMethod(pmId) {
+      selectedPaymentId = pmId;
+      renderPaymentMethods();
+    }
+
+    function toggleTgDiscount() {
+      tgDiscountActive = !tgDiscountActive;
+      const btn = document.getElementById('tg-discount-btn');
+      btn.textContent = tgDiscountActive ? '✓ Активно (-2%)' : 'Применить -2%';
+      btn.className = tgDiscountActive
+        ? 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition-colors'
+        : 'px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors';
+      updateModalTotal();
+    }
+
+    function updateModalTotal() {
+      if (!selectedGame) return;
+      let price = selectedGame.packages[selectedPackageIndex].price;
+      if (tgDiscountActive) {
+        price = price * 0.98;
       }
+      document.getElementById('modal-total-price').textContent = `${price.toFixed(2)} TJS`;
+    }
 
-      const cred = await signInWithCustomToken(auth, data.token);
-      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || "Telegram User";
+    function verifyPlayerId() {
+      const val = document.getElementById('modal-player-id').value.trim();
+      const status = document.getElementById('player-id-status');
+      if (val.length < 3) {
+        status.textContent = '⚠ Пожалуйста, введите корректный Player ID или логин.';
+        status.className = 'text-[11px] text-amber-400 mt-1.5';
+        return;
+      }
+      status.textContent = `✓ Игрок найден: ${val} (Регион: Global / CIS — готов к зачислению)`;
+      status.className = 'text-[11px] text-emerald-400 mt-1.5 font-medium';
+    }
 
-      await syncUserProfile(cred.user, {
-        provider: "telegram",
-        displayName: fullName,
-        username: tgUser.username || "",
-        photoURL: tgUser.photo_url || ""
+    function submitOrder() {
+      const playerId = document.getElementById('modal-player-id').value.trim();
+      if (!playerId) {
+        showToast('Укажите ваш Player ID или логин перед оплатой!', 'error');
+        return;
+      }
+      const pkg = selectedGame.packages[selectedPackageIndex];
+      const pm = paymentMethods.find((p) => p.id === selectedPaymentId);
+      closeModal('order-modal');
+      showToast(
+        `Заказ оформлен! ${pkg.amount} для ${selectedGame.name} (ID: ${playerId}) отправлены через ${pm.name}.`,
+        'success'
+      );
+    }
+
+    // =========================================================
+    // МАРКЕТПЛЕЙС АККАУНТОВ И ЧАТ С ПРОДАВЦОМ
+    // =========================================================
+    function renderAccounts(list) {
+      const grid = document.getElementById('accounts-grid');
+      grid.innerHTML = list
+        .map(
+          (acc) => `
+        <div class="glass glass-hover rounded-3xl overflow-hidden flex flex-col justify-between">
+          <div>
+            <!-- Превью скриншота -->
+            <div class="relative h-44 bg-slate-900 overflow-hidden group">
+              <img src="${acc.screenshots[0]}" alt="${acc.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#10141f] via-transparent to-transparent"></div>
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-xl bg-black/70 backdrop-blur-md text-xs font-bold text-white border border-white/10">
+                ${acc.game}
+              </span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-xl bg-emerald-500/20 backdrop-blur-md text-[11px] font-bold text-emerald-300 border border-emerald-500/40">
+                ✓ Проверен
+              </span>
+              <button onclick="openAccountModal('${acc.id}')" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-semibold text-white transition-colors">
+                📷 Скриншоты (${acc.screenshots.length})
+              </button>
+            </div>
+
+            <div class="p-5 space-y-3">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>${acc.level}</span>
+                <span>Продавец: <strong class="text-blue-400">${acc.seller}</strong></span>
+              </div>
+              <h3 class="font-display font-bold text-base text-white leading-snug">
+                ${acc.title}
+              </h3>
+              <ul class="space-y-1">
+                ${acc.specs
+                  .map(
+                    (s) => `<li class="text-xs text-slate-300 flex items-center gap-1.5"><span class="text-purple-400">•</span> ${s}</li>`
+                  )
+                  .join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-slate-400 block">Цена лота</span>
+              <span class="font-display font-black text-xl text-white">${acc.price} TJS</span>
+            </div>
+            <button onclick="openAccountModal('${acc.id}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs font-bold shadow-neon transition-all">
+              Чат и покупка
+            </button>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function filterAccounts(gameFilter) {
+      document.querySelectorAll('.acc-filter-btn').forEach((btn) => {
+        if (btn.dataset.accCat === gameFilter) {
+          btn.className = 'acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white transition-all';
+        } else {
+          btn.className = 'acc-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass text-slate-300 hover:text-white transition-all';
+        }
       });
 
-      setAuthStatus("Успешный вход через Telegram!", "success");
-      closeModal("authModal");
-      showToast(`Добро пожаловать, ${fullName}!`);
-    } catch (error) {
-      console.error("Telegram Auth Error:", error);
-      setAuthStatus("Ошибка входа через Telegram: " + error.message, "error");
-    }
-  };
-
-  window.logoutUser = async function () {
-    await signOut(auth);
-    closeModal("profileModal");
-    showToast("Вы вышли из аккаунта");
-  };
-
-  // Бонус 5% скидки после первого пополнения
-  async function grantFivePercentDiscountAfterFirstTopup() {
-    if (!currentUser || userProfile.firstTopupRewarded) return;
-    const nextDiscount = Math.max(Number(userProfile.discount || 0), 5);
-    await update(ref(db, `users/${currentUser.uid}`), {
-      discount: nextDiscount,
-      firstTopupRewarded: true
-    });
-    userProfile.discount = nextDiscount;
-    userProfile.firstTopupRewarded = true;
-    updateHeaderUI();
-    showToast("Вам начислена постоянная скидка 5% за первое пополнение!");
-  }
-
-  window.submitWalletTopup = async function () {
-    if (!currentUser) {
-      closeModal("walletModal");
-      openAuthModal();
-      showToast("Сначала войдите в аккаунт");
-      return;
-    }
-    const amount = Number(document.getElementById("walletAmountInput").value);
-    const method = document.getElementById("walletMethod").value;
-    if (!amount || amount < 1 || amount > 10000) {
-      showToast("Введите сумму от 1 до 10 000 TJS");
-      return;
+      const list = gameFilter === 'all' ? accountsData : accountsData.filter((a) => a.game === gameFilter);
+      renderAccounts(list);
     }
 
-    const newBalance = Number(userProfile.balance || 0) + amount;
-    await update(ref(db, `users/${currentUser.uid}`), { balance: newBalance });
-    userProfile.balance = newBalance;
+    function openAccountModal(accId) {
+      const acc = accountsData.find((a) => a.id === accId);
+      if (!acc) return;
 
-    await push(ref(db, `orders/${currentUser.uid}`), {
-      type: "wallet_topup",
-      title: `Пополнение кошелька (${method})`,
-      amount,
-      status: "Выполнено",
-      createdAt: Date.now()
-    });
+      const body = document.getElementById('account-modal-body');
+      body.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold">${acc.game}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ Гарант SHOPDROX</span>
+          </div>
+          <h3 class="font-display font-extrabold text-xl text-white">${acc.title}</h3>
+        </div>
 
-    await grantFivePercentDiscountAfterFirstTopup();
-    updateHeaderUI();
-    renderOrders();
-    closeModal("walletModal");
-    showToast(`Баланс пополнен на ${amount} TJS`);
-  };
+        <!-- Галерея скриншотов -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${acc.screenshots
+            .map(
+              (src) => `<img src="${src}" alt="Скриншот аккаунта" class="w-full h-40 object-cover rounded-2xl border border-white/10" />`
+            )
+            .join('')}
+        </div>
 
-  window.openTopupModal = function (gameId) {
-    selectedGame = GAMES.find((g) => g.id === gameId);
-    if (!selectedGame) return;
-    selectedPackageIdx = 0;
-    document.getElementById("topupGameTitle").textContent = selectedGame.name;
-    document.getElementById("playerIdInput").value = "";
-    renderPackages();
-    document.getElementById("topupModal").classList.add("open");
-  };
+        <!-- Приватный чат с продавцом и гарантом -->
+        <div class="bg-[#090b10] rounded-2xl p-4 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white">💬 Приватный чат с ${acc.seller} и Админом</span>
+            <span class="text-emerald-400">● В сети</span>
+          </div>
+          <div id="private-seller-chat" class="space-y-2 max-h-36 overflow-y-auto text-xs">
+            <div class="p-2.5 rounded-xl bg-white/5 text-slate-300">
+              <strong class="text-purple-400">Гарант SHOPDROX:</strong> Аккаунт прошёл проверку на отсутствие сторонних привязок. Деньги замораживаются до полной передачи данных.
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-500/10 text-slate-200">
+              <strong class="text-blue-400">${acc.seller}:</strong> Привет! Готов передать аккаунт сразу после оплаты, отвечу на любые вопросы.
+            </div>
+          </div>
+          <form onsubmit="sendPrivateSellerMsg(event, '${acc.seller}')" class="flex gap-2">
+            <input id="private-msg-input" type="text" placeholder="Задать вопрос продавцу..." class="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-blue-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Отправить</button>
+          </form>
+        </div>
 
-  function renderPackages() {
-    const grid = document.getElementById("packagesGrid");
-    const discount = Number(userProfile.discount || 0);
-    grid.innerHTML = selectedGame.packages
-      .map((pkg, idx) => {
-        const finalPrice = (pkg.price * (1 - discount / 100)).toFixed(2);
-        return `
-          <button type="button" class="pkg-item ${idx === selectedPackageIdx ? "selected" : ""}" onclick="selectPackage(${idx})">
-            <div style="font-weight:700;font-size:14px;">${pkg.label}</div>
-            <div style="color:#34d399;font-weight:800;font-size:13px;margin-top:4px;">${finalPrice} TJS</div>
+        <div class="flex items-center justify-between pt-2">
+          <div>
+            <span class="text-xs text-slate-400 block">Безопасная оплата:</span>
+            <span class="font-display font-black text-2xl text-white">${acc.price} TJS</span>
+          </div>
+          <button onclick="buyAccount('${acc.title}', ${acc.price})" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-blue-600 hover:opacity-95 text-white text-sm font-bold shadow-neon transition-all">
+            Купить через гаранта
+          </button>
+        </div>
+      `;
+
+      const modal = document.getElementById('account-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function sendPrivateSellerMsg(e, sellerName) {
+      e.preventDefault();
+      const input = document.getElementById('private-msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = document.getElementById('private-seller-chat');
+      chat.innerHTML += `
+        <div class="p-2.5 rounded-xl bg-emerald-500/10 text-slate-100 text-right">
+          <strong class="text-emerald-400">Вы:</strong> ${escapeHtml(text)}
+        </div>
+      `;
+      input.value = '';
+      chat.scrollTop = chat.scrollHeight;
+
+      setTimeout(() => {
+        chat.innerHTML += `
+          <div class="p-2.5 rounded-xl bg-blue-500/10 text-slate-200">
+            <strong class="text-blue-400">${sellerName}:</strong> Да, всё актуально! Можем проводить сделку прямо сейчас.
+          </div>
+        `;
+        chat.scrollTop = chat.scrollHeight;
+      }, 900);
+    }
+
+    function buyAccount(title, price) {
+      closeModal('account-modal');
+      showToast(`Сделка на ${price} TJS открыта! Гарант SHOPDROX подключился к передаче аккаунта.`, 'success');
+    }
+
+    // =========================================================
+    // ТУРНИР (48 СЛОТОВ), ЛИДЕРБОРД, ЧАТ И ОТЗЫВЫ
+    // =========================================================
+    function registerTournament() {
+      if (tournamentJoined) {
+        showToast('Вы уже зарегистрированы в турнире SHOPDROX CUP!', 'info');
+        return;
+      }
+      if (tournamentSlots < 48) {
+        tournamentSlots++;
+        tournamentJoined = true;
+        const pct = ((tournamentSlots / 48) * 100).toFixed(2);
+        document.getElementById('tournament-slots-text').textContent = `${tournamentSlots} / 48 слотов`;
+        document.getElementById('tournament-progress-bar').style.width = `${pct}%`;
+
+        const btn = document.getElementById('join-tournament-btn');
+        btn.textContent = '✓ Вы в списке участников (Слот #' + tournamentSlots + ')';
+        btn.className = 'px-6 py-3.5 rounded-2xl bg-emerald-600 text-white text-sm font-bold shadow-lg';
+
+        showToast(`Поздравляем! Вы заняли слот #${tournamentSlots} в турнире на 48 участников.`, 'success');
+      }
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboard-list');
+      container.innerHTML = leaderboardData
+        .map(
+          (item) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-[#090b10]/70 border border-white/5 hover:border-blue-500/30 transition-colors">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center text-base font-bold">
+              ${item.badge}
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.game}</div>
+            </div>
+          </div>
+          <div class="font-display font-extrabold text-xs sm:text-sm text-blue-400">${item.amount}</div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function renderCommunityChat() {
+      const box = document.getElementById('community-chat-messages');
+      box.innerHTML = communityMessages
+        .map(
+          (m) => `
+        <div class="p-3 rounded-2xl bg-[#090b10]/80 border border-white/5 space-y-1">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold ${m.role === 'Админ' ? 'text-purple-400' : 'text-blue-400'}">${m.user}</span>
+              <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-white/10 text-slate-300">${m.role}</span>
+            </div>
+            <span class="text-[10px] text-slate-500">${m.time}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(m.text)}</p>
+        </div>
+      `
+        )
+        .join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendCommunityMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      communityMessages.push({
+        user: isLoggedIn ? 'Вы (Google)' : 'Гость_TJ',
+        text,
+        time,
+        role: 'Игрок',
+      });
+      input.value = '';
+      renderCommunityChat();
+    }
+
+    function renderReviews() {
+      const grid = document.getElementById('reviews-list');
+      grid.innerHTML = reviewsData
+        .map(
+          (r) => `
+        <div class="p-4 rounded-2xl bg-[#090b10]/75 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">${r.author}</span>
+            <span class="text-amber-400 text-xs">${'★'.repeat(r.rating)}</span>
+          </div>
+          <div class="text-[11px] font-semibold text-blue-400">${r.game}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(r.text)}</p>
+          <div class="text-[10px] text-slate-500 pt-1">${r.date} • Чек подтверждён</div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function openReviewModal() {
+      const content = document.getElementById('info-modal-content');
+      content.innerHTML = `
+        <h3 class="font-display font-extrabold text-xl text-white mb-2">Оставить отзыв о SHOPDROX</h3>
+        <p class="text-xs text-slate-400 mb-4">Поделитесь впечатлениями о скорости пополнения или покупке аккаунта.</p>
+        <form onsubmit="submitNewReview(event)" class="space-y-3">
+          <input id="rev-name" type="text" required placeholder="Ваше имя (например: Саид Р.)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs text-white" />
+          <input id="rev-game" type="text" required placeholder="Игра / покупка (например: PUBG Mobile 660 UC)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs text-white" />
+          <textarea id="rev-text" required rows="3" placeholder="Ваш отзыв..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs text-white"></textarea>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-bold">Опубликовать отзыв</button>
+        </form>
+      `;
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function submitNewReview(e) {
+      e.preventDefault();
+      const author = document.getElementById('rev-name').value.trim();
+      const game = document.getElementById('rev-game').value.trim();
+      const text = document.getElementById('rev-text').value.trim();
+
+      reviewsData.unshift({
+        author,
+        game,
+        rating: 5,
+        text,
+        date: 'Только что',
+      });
+      renderReviews();
+      closeModal('info-modal');
+      showToast('Спасибо! Ваш отзыв опубликован.', 'success');
+    }
+
+    // =========================================================
+    // КОШЕЛЕК TJS, GOOGLE АВТОРИЗАЦИЯ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // =========================================================
+    function openWalletModal() {
+      const modal = document.getElementById('wallet-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function topUpWallet(amount) {
+      walletBalance += amount;
+      document.getElementById('wallet-balance').textContent = `${walletBalance.toFixed(2)} TJS`;
+      closeModal('wallet-modal');
+      showToast(`Баланс кошелька успешно пополнен на +${amount} TJS!`, 'success');
+    }
+
+    function toggleGoogleAuth() {
+      isLoggedIn = !isLoggedIn;
+      const container = document.getElementById('auth-container');
+      if (isLoggedIn) {
+        container.innerHTML = `
+          <button onclick="toggleGoogleAuth()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-blue-500/40 text-xs font-semibold text-white transition-all" title="Нажмите для выхода">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-[11px]">G</span>
+            <span class="hidden sm:inline">player@gmail.com</span>
           </button>
         `;
-      })
-      .join("");
-  }
-
-  window.selectPackage = function (idx) {
-    selectedPackageIdx = idx;
-    renderPackages();
-  };
-
-  window.submitGameOrder = async function () {
-    if (!currentUser) {
-      closeModal("topupModal");
-      openAuthModal();
-      showToast("Войдите, чтобы оформить заказ");
-      return;
-    }
-    const playerId = document.getElementById("playerIdInput").value.trim();
-    if (!playerId) {
-      showToast("Укажите ваш игровой ID");
-      return;
-    }
-    const pkg = selectedGame.packages[selectedPackageIdx];
-    const discount = Number(userProfile.discount || 0);
-    const finalPrice = Number((pkg.price * (1 - discount / 100)).toFixed(2));
-
-    if (Number(userProfile.balance || 0) < finalPrice) {
-      showToast("Недостаточно средств на балансе");
-      closeModal("topupModal");
-      openWalletModal();
-      return;
+        showToast('Вы успешно вошли через Google аккаунт!', 'success');
+      } else {
+        container.innerHTML = `
+          <button onclick="toggleGoogleAuth()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-neon transition-all active:scale-95">
+            <span>Войти через Google</span>
+          </button>
+        `;
+        showToast('Вы вышли из аккаунта.', 'info');
+      }
     }
 
-    const newBalance = Number((Number(userProfile.balance) - finalPrice).toFixed(2));
-    await update(ref(db, `users/${currentUser.uid}`), { balance: newBalance });
-    userProfile.balance = newBalance;
+    function openLegalModal(type) {
+      const titles = {
+        offer: 'Публичная оферта SHOPDROX',
+        refund: 'Условия возврата средств (TJS)',
+        privacy: 'Политика защиты персональных данных',
+        garant: 'Правила безопасных сделок (Гарант)',
+      };
+      const texts = {
+        offer: 'Сервис SHOPDROX предоставляет услуги автоматического пополнения внутриигровой валюты по идентификатору пользователя (Player ID) и услуги гаранта при обмене игровыми ценностями.',
+        refund: 'Возврат средств в TJS производится в полном объёме, если пополнение не было доставлено по технической вине сервиса. В случае ошибочного ввода Player ID пользователем возврат невозможен после отправки валюты на сервер игры.',
+        privacy: 'Мы не запрашиваем пароли от ваших игровых аккаунтов для пополнения валюты. Все платежи через Dushanbe City, Alif Mobi и Corti Milli защищены банковским шифрованием.',
+        garant: 'При покупке аккаунта средства покупателя резервируются на счёте SHOPDROX до момента проверки данных и полной перепривязки аккаунта на покупателя.',
+      };
 
-    await push(ref(db, `orders/${currentUser.uid}`), {
-      type: "game_topup",
-      title: `${selectedGame.name} — ${pkg.label}`,
-      playerId,
-      amount: finalPrice,
-      status: "В обработке (1–3 мин)",
-      createdAt: Date.now()
-    });
-
-    updateHeaderUI();
-    renderOrders();
-    closeModal("topupModal");
-    showToast(`Заказ на ${pkg.label} оформлен!`);
-  };
-
-  // UI Navigation & Renders
-  window.switchTab = function (tab) {
-    ["catalog", "accounts", "orders"].forEach((t) => {
-      document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none";
-    });
-    document.querySelectorAll(".nav-pill").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === tab);
-    });
-  };
-
-  window.openAuthModal = function () {
-    setAuthStatus("");
-    initTelegramWidget();
-    document.getElementById("authModal").classList.add("open");
-  };
-
-  window.openProfileModal = function () {
-    document.getElementById("profileModal").classList.add("open");
-  };
-
-  window.openWalletModal = function () {
-    document.getElementById("walletModal").classList.add("open");
-  };
-
-  window.closeModal = function (id) {
-    document.getElementById(id).classList.remove("open");
-  };
-
-  window.renderGames = function () {
-    const query = (document.getElementById("gameSearchInput")?.value || "").toLowerCase().trim();
-    const list = GAMES.filter((g) => g.name.toLowerCase().includes(query) || g.tag.toLowerCase().includes(query));
-    document.getElementById("gamesGrid").innerHTML = list
-      .map(
-        (g) => `
-        <div class="game-card" onclick="openTopupModal('${g.id}')">
-          <div class="game-cover">
-            <span class="game-badge">${g.badge}</span>
-            <span>${g.icon}</span>
-          </div>
-          <div class="game-title">${g.name}</div>
-          <div class="game-meta">${g.tag}</div>
-        </div>
-      `
-      )
-      .join("");
-  };
-
-  function renderAccounts() {
-    document.getElementById("accountsGrid").innerHTML = ACCOUNTS.map(
-      (acc) => `
-      <div class="account-card">
-        <div class="game-meta">${acc.game}</div>
-        <div class="game-title">${acc.title}</div>
-        <div class="game-meta">${acc.desc}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;">
-          <span class="account-price">${acc.price} TJS</span>
-          <button class="btn btn-primary" onclick="showToast('Запрос на покупку отправлен админу')">Купить</button>
-        </div>
-      </div>
-    `
-    ).join("");
-  }
-
-  async function renderOrders() {
-    const box = document.getElementById("ordersList");
-    if (!currentUser) {
-      box.innerHTML = `<div class="account-card"><div class="game-meta">Войдите в аккаунт, чтобы видеть историю своих заказов.</div></div>`;
-      return;
+      const content = document.getElementById('info-modal-content');
+      content.innerHTML = `
+        <h3 class="font-display font-extrabold text-lg text-white mb-3">${titles[type]}</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${texts[type]}</p>
+      `;
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
-    const snap = await get(ref(db, `orders/${currentUser.uid}`));
-    if (!snap.exists()) {
-      box.innerHTML = `<div class="account-card"><div class="game-meta">У вас пока нет заказов.</div></div>`;
-      return;
-    }
-    const items = Object.values(snap.val()).reverse();
-    box.innerHTML = items
-      .map(
-        (o) => `
-        <div class="account-card">
-          <div class="game-title">${o.title}</div>
-          ${o.playerId ? `<div class="game-meta">ID: ${o.playerId}</div>` : ""}
-          <div class="game-meta">Статус: ${o.status}</div>
-          <div class="account-price">${o.amount} TJS</div>
-        </div>
-      `
-      )
-      .join("");
-  }
 
-  renderGames();
-  renderAccounts();
-  renderOrders();
-</script>
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function acceptCookies() {
+      document.getElementById('cookie-banner').style.display = 'none';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderColor =
+        type === 'success' ? 'border-emerald-500/50' : type === 'error' ? 'border-rose-500/50' : 'border-blue-500/50';
+
+      toast.className = `pointer-events-auto glass ${borderColor} rounded-2xl px-4 py-3 text-xs sm:text-sm text-white shadow-2xl max-w-sm transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
 </body>
 </html>
