@@ -101,7 +101,7 @@
   <header class="sticky top-0 z-40 glass border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
       <!-- Логотип SHOPDROX -->
-      <a href="#" class="flex items-center gap-3 group shrink-0">
+      <a href="#" onclick="showPage('home'); return false;" class="flex items-center gap-3 group shrink-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 p-[1px] shadow-neon group-hover:scale-105 transition-transform">
           <div class="w-full h-full bg-[#090b10] rounded-xl flex items-center justify-center">
             <!-- Неоновый SVG-значок молнии/куба -->
@@ -125,12 +125,12 @@
         <a href="#donate-catalog" class="hover:text-white transition-colors flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Донат
         </a>
-        <a href="#accounts-market" class="hover:text-white transition-colors">Аккаунты</a>
-        <a href="#tournaments-section" class="hover:text-white transition-colors flex items-center gap-1.5">
+        <button type="button" onclick="showPage('accounts')" class="hover:text-white transition-colors">Аккаунты</button>
+        <button type="button" onclick="showPage('tournaments')" class="hover:text-white transition-colors flex items-center gap-1.5">
           Турниры
           <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">48 мест</span>
-        </a>
-        <a href="#reviews-section" class="hover:text-white transition-colors">Отзывы</a>
+        </button>
+        <button type="button" onclick="showPage('reviews')" class="hover:text-white transition-colors">Отзывы</button>
       </nav>
 
       <!-- Правая панель: Баланс кошелька (TJS) и Вход через Google -->
@@ -170,9 +170,9 @@
     <!-- Выпадающее мобильное меню -->
     <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-[#090b10]/95 px-4 py-4 space-y-2">
       <a href="#donate-catalog" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Донат и валюта</a>
-      <a href="#accounts-market" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Маркетплейс аккаунтов</a>
-      <a href="#tournaments-section" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Турниры (48 слотов)</a>
-      <a href="#reviews-section" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Отзывы и лидерборд</a>
+      <button type="button" onclick="showPage('accounts'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Аккаунты для продажи</button>
+      <button type="button" onclick="showPage('tournaments'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Турниры</button>
+      <button type="button" onclick="showPage('reviews'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium">Отзывы</button>
     </div>
   </header>
 
@@ -181,7 +181,7 @@
     <!-- =========================================================
          2. ГЛАВНЫЙ БАННЕР (HERO SECTION) + СЛАЙДЕР АКЦИЙ
     ========================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <section id="home-hero" data-page-section="home" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <!-- Левая колонка: Заголовок и быстрый поиск -->
       <div class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
@@ -268,7 +268,7 @@
     <!-- =========================================================
          3. КАТАЛОГ ИГР (ДОНАТ И ПОПОЛНЕНИЕ)
     ========================================================== -->
-    <section id="donate-catalog" class="space-y-6 scroll-mt-24">
+    <section id="donate-catalog" data-page-section="home" class="space-y-6 scroll-mt-24">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Мгновенное пополнение</span>
@@ -301,7 +301,7 @@
     <!-- =========================================================
          4. МАРКЕТПЛЕЙС АККАУНТОВ
     ========================================================== -->
-    <section id="accounts-market" class="space-y-6 scroll-mt-24">
+    <section id="accounts-market" data-page-section="accounts" class="hidden space-y-6 scroll-mt-24">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-widest text-purple-400">Безопасная сделка • Гарант SHOPDROX</span>
@@ -327,7 +327,7 @@
     <!-- =========================================================
          5. ЖИВОЙ БЛОК АКТИВНОСТИ, ТУРНИР (48 СЛОТОВ) И СООБЩЕСТВО
     ========================================================== -->
-    <section id="tournaments-section" class="space-y-8 scroll-mt-24">
+    <section id="tournaments-section" data-page-section="tournaments" class="hidden space-y-8 scroll-mt-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Блок предстоящего турнира на 48 участников (7 колонок) -->
         <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 border border-purple-500/30 relative overflow-hidden flex flex-col justify-between">
@@ -400,8 +400,10 @@
         </div>
       </div>
 
-      <!-- Мини-чат сообщества и Проверенные отзывы -->
-      <div id="reviews-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-24">
+    </section>
+
+    <!-- Отдельная страница отзывов и сообщества -->
+    <section id="reviews-section" data-page-section="reviews" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-24">
         <!-- Интерактивный мини-чат пользователей (5 колонок) -->
         <div class="lg:col-span-5 glass rounded-3xl p-5 sm:p-6 flex flex-col h-[430px]">
           <div class="flex items-center justify-between pb-4 border-b border-white/10">
@@ -487,9 +489,9 @@
           <h4 class="font-display font-bold text-sm text-white uppercase tracking-wider mb-4">Разделы</h4>
           <ul class="space-y-2.5 text-xs text-slate-400">
             <li><a href="#donate-catalog" class="hover:text-blue-400 transition-colors">Каталог игрового доната</a></li>
-            <li><a href="#accounts-market" class="hover:text-blue-400 transition-colors">Маркетплейс аккаунтов</a></li>
-            <li><a href="#tournaments-section" class="hover:text-blue-400 transition-colors">Турниры SHOPDROX Cup</a></li>
-            <li><a href="#reviews-section" class="hover:text-blue-400 transition-colors">Отзывы покупателей</a></li>
+            <li><button onclick="showPage('accounts')" class="hover:text-blue-400 transition-colors">Аккаунты для продажи</button></li>
+            <li><button onclick="showPage('tournaments')" class="hover:text-blue-400 transition-colors">Турниры SHOPDROX Cup</button></li>
+            <li><button onclick="showPage('reviews')" class="hover:text-blue-400 transition-colors">Отзывы покупателей</button></li>
           </ul>
         </div>
 
@@ -1706,6 +1708,15 @@
       const modal = document.getElementById(id);
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    function showPage(page) {
+      const allowedPages = ["home", "accounts", "tournaments", "reviews"];
+      const activePage = allowedPages.includes(page) ? page : "home";
+      document.querySelectorAll("[data-page-section]").forEach((section) => {
+        section.classList.toggle("hidden", section.dataset.pageSection !== activePage);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function toggleMobileMenu() {
