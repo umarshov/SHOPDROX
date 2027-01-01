@@ -4886,6 +4886,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
 
   <div class="modal-backdrop" id="tournament-detail-modal" role="dialog" aria-modal="true" aria-labelledby="tournament-detail-title" onclick="if(event.target===this)closeTournamentDetails()">
     <div class="tourney-detail-card">
+      <div class="tourney-page-topbar"><button type="button" class="tourney-back-btn" onclick="closeTournamentDetails()">← Назад к турнирам</button><div class="tourney-page-brand"><span class="tourney-brand-mark">SD</span><span>SHOPDROX <small>TOURNAMENT ARENA</small></span></div><span class="tourney-live-mark"><i></i> ТУРНИРЫ</span></div>
       <button type="button" class="modal-x" onclick="closeTournamentDetails()" aria-label="Закрыть турнир">&times;</button>
       <div id="tournament-detail-content"></div>
     </div>
@@ -12565,6 +12566,47 @@ function switchWalletMode(mode) {
       .tab-btn{padding:8px 11px!important;font-size:.72rem!important}
     }
     @media(prefers-reduced-motion:reduce){.sub-view,.nav-pill,.tab-btn,.market-card,.account-card,.review-card,.tourney-card{animation:none!important;transition:none!important}}
-  </style>
+  
+    /* ShopDrox tournament: dedicated full-screen competition page */
+    #tournament-detail-modal { padding:0 !important; align-items:stretch !important; justify-content:stretch !important; background:radial-gradient(ellipse at 50% 0%,rgba(91,33,182,.24),transparent 48%),rgba(3,5,13,.98) !important; backdrop-filter:blur(16px); }
+    #tournament-detail-modal .tourney-detail-card { width:100%; max-width:none; height:100dvh; max-height:100dvh; overflow-y:auto; border:0; border-radius:0; padding:0 clamp(14px,4vw,54px) 40px; background:radial-gradient(ellipse at 85% 8%,rgba(37,99,235,.13),transparent 34%),linear-gradient(180deg,#0c1020 0%,#080b15 55%,#050711 100%); box-shadow:none; }
+    .tourney-page-topbar { position:sticky; top:0; z-index:8; min-height:66px; display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 calc(clamp(14px,4vw,54px) * -1) 20px; padding:12px clamp(14px,4vw,54px); background:rgba(7,10,22,.91); border-bottom:1px solid rgba(167,139,250,.2); backdrop-filter:blur(18px); }
+    .tourney-back-btn { border:1px solid rgba(167,139,250,.3); border-radius:999px; padding:9px 14px; color:#e9d5ff; background:rgba(109,40,217,.15); font-weight:800; cursor:pointer; }
+    .tourney-page-brand { display:flex; align-items:center; gap:9px; color:#fff; font-weight:950; letter-spacing:1.2px; font-size:.9rem; }
+    .tourney-page-brand small { display:block; color:#9ca3af; font-size:.56rem; letter-spacing:2.2px; margin-top:2px; }
+    .tourney-brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:white; font-weight:1000; background:linear-gradient(135deg,#9333ea,#2563eb); box-shadow:0 0 22px rgba(124,58,237,.4); }
+    .tourney-live-mark { display:flex; align-items:center; gap:7px; color:#c4b5fd; font-size:.68rem; font-weight:900; letter-spacing:1.5px; }
+    .tourney-live-mark i { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 12px #4ade80; }
+    #tournament-detail-modal .modal-x { display:none; }
+    #tournament-detail-content { width:min(1180px,100%); margin:0 auto; }
+    #tournament-detail-content .tourney-detail-hero { min-height:clamp(230px,34vw,390px); border:1px solid rgba(167,139,250,.32); border-radius:22px; margin-bottom:18px; padding:clamp(20px,4vw,42px); box-shadow:0 22px 70px rgba(0,0,0,.35),inset 0 0 70px rgba(76,29,149,.16); }
+    #tournament-detail-content .tourney-detail-hero img { opacity:.72; }
+    #tournament-detail-content .tourney-detail-title { max-width:850px; font-size:clamp(1.8rem,4.5vw,3.5rem); line-height:1.05; }
+    #tournament-detail-content .tourney-detail-stats { gap:12px; margin:18px 0; }
+    #tournament-detail-content .tourney-stat { padding:17px 12px; border-radius:16px; background:linear-gradient(145deg,rgba(30,27,75,.72),rgba(15,23,42,.72)); border-color:rgba(139,92,246,.28); }
+    #tournament-detail-content .tourney-stat strong { font-size:clamp(1.2rem,2vw,1.7rem); }
+    #tournament-detail-content .tourney-prizes-box, #tournament-detail-content .tourney-description-box { padding:18px 20px !important; border-radius:16px !important; line-height:1.7; }
+    #tournament-detail-content .tourney-slot-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
+    #tournament-detail-content .tourney-slot { min-height:88px; border-radius:13px; }
+    #tournament-detail-content .btn-green { min-height:48px; padding:12px 22px; border-radius:12px; font-weight:900; }
+    @media(max-width:650px) {
+      #tournament-detail-modal .tourney-detail-card { padding:0 12px 28px; }
+      .tourney-page-topbar { min-height:58px; margin:0 -12px 14px; padding:9px 12px; gap:8px; }
+      .tourney-back-btn { padding:8px 10px; font-size:.72rem; }
+      .tourney-page-brand { font-size:.72rem; gap:6px; letter-spacing:.6px; }
+      .tourney-brand-mark { width:29px; height:29px; border-radius:9px; }
+      .tourney-page-brand small { font-size:.48rem; letter-spacing:1.2px; }
+      .tourney-live-mark { font-size:.55rem; letter-spacing:.8px; }
+      #tournament-detail-content .tourney-detail-hero { min-height:220px; border-radius:16px; padding:18px; }
+      #tournament-detail-content .tourney-detail-title { font-size:1.75rem; }
+      #tournament-detail-content .tourney-detail-stats { gap:6px; }
+      #tournament-detail-content .tourney-stat { padding:10px 5px; }
+      #tournament-detail-content .tourney-stat span { font-size:.62rem; }
+      #tournament-detail-content .tourney-slot-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+      #tournament-detail-content .tourney-slot { min-height:72px; }
+      #tournament-detail-content .tourney-prizes-box, #tournament-detail-content .tourney-description-box { padding:13px !important; }
+    }
+    @media(prefers-reduced-motion:reduce) { #tournament-detail-modal * { scroll-behavior:auto !important; transition:none !important; } }
+</style>
 </body>
 </html>
