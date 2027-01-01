@@ -3250,8 +3250,6 @@
         line-height:1.1 !important; white-space:normal !important; text-align:center !important;
       }
       #top-nav .nav-pill .ico { margin:0 !important; }
-      #top-nav .nav-pill[data-sec="DONATORS"],
-      #top-nav .nav-pill[data-sec="REFERRALS"] { display:none !important; }
 
       .main-shell {
         display:block !important; width:100% !important; max-width:100% !important;
@@ -3662,12 +3660,15 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
 .top-nav{flex:1 1 auto;min-width:0;justify-content:flex-start!important;margin-left:10px!important;gap:13px!important;flex-wrap:nowrap!important}
 .nav-pill{background:transparent!important;border:1px solid transparent!important;color:#d7dbea!important;padding:.48rem .3rem!important;border-radius:8px!important;font-size:.82rem!important;font-weight:700!important}
 .nav-pill:hover,.nav-pill.active{background:rgba(79,70,229,.16)!important;border-color:rgba(129,140,248,.25)!important;color:#fff!important;box-shadow:none!important}
-.nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:none!important}
+.nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:inline-flex!important}
 .nav-pill[data-sec="MAIN"]{display:inline-flex!important;order:0}
 .nav-pill[data-sec="WALLET"]{order:1;color:#dbeafe!important}
 .nav-pill[data-sec="ACCOUNTS"]{order:2}
 .nav-pill[data-sec="TOURNAMENTS"]{order:3}
 .nav-pill[data-sec="REVIEWS"]{order:4}
+.nav-pill[data-sec="COMMUNITY"]{order:5}
+.nav-pill[data-sec="DONATORS"]{order:6}
+.nav-pill[data-sec="REFERRALS"]{order:7}
 .sdx-reference-promo-kicker{display:inline-flex;align-self:flex-start;padding:.38rem .7rem;border:1px solid rgba(196,181,253,.28);border-radius:999px;background:rgba(15,23,42,.35);color:#c4b5fd;font-size:.68rem;font-weight:900;letter-spacing:.3px;margin:0 0 .6rem}
 .sdx-reference-promo-note{color:#e2e8f0;font-size:.84rem;line-height:1.45;margin:0 0 .8rem}
 .header-right{flex-shrink:0;margin-left:auto!important;gap:9px!important;flex-wrap:nowrap!important}
