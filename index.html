@@ -365,6 +365,21 @@
     }
 
     .google-avatar-img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+    .sdx-account-wrap{position:relative;display:inline-flex;align-items:center}
+    .sdx-account-chevron{font-size:1rem;opacity:.8;margin-left:2px}
+    .sdx-account-menu{position:absolute;z-index:10060;right:0;top:calc(100% + 10px);width:min(300px,calc(100vw - 22px));padding:9px;border:1px solid rgba(192,132,252,.42);border-radius:16px;background:linear-gradient(160deg,#211333,#100b1d);box-shadow:0 18px 48px rgba(0,0,0,.58);color:#fff}
+    .sdx-account-menu[hidden]{display:none!important}
+    .sdx-account-menu-user{display:flex;align-items:center;gap:10px;padding:9px 8px 12px;margin-bottom:5px;border-bottom:1px solid rgba(192,132,252,.2);min-width:0}
+    .sdx-account-menu-user img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #a78bfa}
+    .sdx-account-menu-user-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .sdx-account-menu-user-copy strong{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sdx-account-menu-user-copy small{font-size:.7rem;color:#c4b5d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sdx-account-menu>button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:9px;background:transparent;color:#f5edff;text-align:left;font:600 .8rem 'Outfit','Roboto',sans-serif;cursor:pointer}
+    .sdx-account-menu>button:hover{background:rgba(139,92,246,.2);color:#fff}
+    .sdx-account-menu>button>span:first-child{width:22px;text-align:center;font-size:1rem}
+    .sdx-account-menu-divider{height:1px;background:rgba(192,132,252,.2);margin:6px 2px}
+    .sdx-account-menu>.sdx-account-logout{color:#fca5a5}
+    @media(max-width:520px){.sdx-account-menu{right:0;position:fixed;top:68px;width:min(310px,calc(100vw - 20px));max-height:calc(100vh - 84px);overflow-y:auto}.sdx-account-menu>button{padding:11px 9px}}
 
     .auth-provider-button { width: 100%; min-height: 44px; box-sizing: border-box; }
     .telegram-login-wrap { width: 100%; display: flex; justify-content: center; padding: 4px 0; box-sizing: border-box; }
@@ -3565,11 +3580,31 @@
             <div id="sdx-notification-list" class="sdx-notification-list"><div class="sdx-notification-empty">Войдите, чтобы видеть уведомления.</div></div>
           </section>
         </div>
-        <button type="button" class="google-chip" onclick="openGoogleModal()">
-          <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля Google" style="display:none;">
-          <span class="ico" id="google-ico"></span>
-          <span id="google-user-label">Войти через Google</span>
-        </button>
+        <div class="sdx-account-wrap" id="sdx-account-wrap">
+          <button type="button" class="google-chip" id="sdx-account-trigger" onclick="handleSdxAccountButtonClick(event)" aria-haspopup="true" aria-expanded="false">
+            <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля" style="display:none;">
+            <span class="ico" id="google-ico"></span>
+            <span id="google-user-label">Войти</span>
+            <span class="sdx-account-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <section class="sdx-account-menu" id="sdx-account-menu" aria-label="Личный кабинет" hidden>
+            <div class="sdx-account-menu-user">
+              <img id="sdx-account-menu-avatar" src="" alt="" style="display:none;">
+              <div class="sdx-account-menu-user-copy">
+                <strong id="sdx-account-menu-name">Мой аккаунт</strong>
+                <small id="sdx-account-menu-email"></small>
+              </div>
+            </div>
+            <button type="button" onclick="sdxAccountMenuNavigate('PROFILE')"><span>👤</span><span>Мой профиль</span></button>
+            <button type="button" onclick="sdxAccountMenuNavigate('WALLET')"><span>💳</span><span>Пополнение баланса</span></button>
+            <button type="button" onclick="sdxAccountMenuNavigate('WALLET','history')"><span>📥</span><span>История пополнений</span></button>
+            <button type="button" onclick="sdxAccountMenuNavigate('ORDERS')"><span>🛍️</span><span>История покупок</span></button>
+            <button type="button" onclick="sdxAccountMenuNavigate('ORDERS','withdraw')"><span>↗</span><span>История выводов</span></button>
+            <button type="button" onclick="sdxAccountMenuNavigate('PROFILE','settings')"><span>⚙️</span><span>Настройки профиля</span></button>
+            <div class="sdx-account-menu-divider"></div>
+            <button type="button" class="sdx-account-logout" onclick="closeSdxAccountMenu();logoutGoogleProfile()"><span>↪</span><span>Выйти из аккаунта</span></button>
+          </section>
+        </div>
         <button type="button" class="btn-ghost" id="adm-header-btn" onclick="openAdminSiteModal()" style="display:none;">
           <span class="ico" id="adm-btn-ico"></span> Админ
         </button>
@@ -7586,8 +7621,8 @@ function switchWalletMode(mode) {
           <div style="font-size:.75rem;color:var(--text-muted);margin-top:7px;">Подтверждённые покупки: ${formatTjs(tierSpend)} · Максимальный уровень — 99.</div>
           <div style="font-size:.7rem;color:var(--text-muted);margin-top:4px;">Каждая подтверждённая покупка с начисленным бонусом повышает уровень на 1. Администраторы всегда имеют уровень 99.</div>
         </div>
-        <div class="market-card" style="margin-top:12px;">
-          <strong>Изменить профиль</strong>
+        <div class="market-card" id="sdx-profile-settings" style="margin-top:12px;">
+          <strong>Настройки профиля</strong>
           <label class="label-dark" for="sdx-profile-dashboard-name" style="display:block;margin-top:10px;">Никнейм</label>
           <input id="sdx-profile-dashboard-name" class="input-dark" maxlength="48" value="${escapeHtml(name)}" placeholder="Ваш никнейм">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
@@ -11681,14 +11716,80 @@ function switchWalletMode(mode) {
       renderAll();
     }
 
+    function handleSdxAccountButtonClick(event) {
+      if (event) event.stopPropagation();
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!user || !state.googleUser) {
+        openGoogleModal();
+        return;
+      }
+      const menu = document.getElementById('sdx-account-menu');
+      const trigger = document.getElementById('sdx-account-trigger');
+      if (!menu) return;
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      if (trigger) trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    function closeSdxAccountMenu() {
+      const menu = document.getElementById('sdx-account-menu');
+      const trigger = document.getElementById('sdx-account-trigger');
+      if (menu) menu.hidden = true;
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function sdxAccountMenuNavigate(section, target) {
+      closeSdxAccountMenu();
+      const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
+      if (!user || !state.googleUser) { openGoogleModal(); return; }
+      switchTopSection(section);
+      if (target === 'history') {
+        setTimeout(() => {
+          const el = document.getElementById('wallet-tx-list');
+          if (el) el.scrollIntoView({behavior:'smooth',block:'center'});
+        }, 120);
+      } else if (target === 'withdraw') {
+        setTimeout(() => {
+          const el = document.getElementById('withdraw-history-list');
+          if (el) el.scrollIntoView({behavior:'smooth',block:'center'});
+        }, 120);
+      } else if (target === 'settings') {
+        setTimeout(() => {
+          const el = document.getElementById('sdx-profile-settings');
+          if (el) el.scrollIntoView({behavior:'smooth',block:'center'});
+        }, 120);
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const wrap = document.getElementById('sdx-account-wrap');
+      if (wrap && !wrap.contains(event.target)) closeSdxAccountMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSdxAccountMenu();
+    });
+
     function renderGoogleAuthUi() {
       const lbl = document.getElementById('google-user-label');
       const st = document.getElementById('google-auth-status');
       const avatar = document.getElementById('google-avatar-img');
+      const menuAvatar = document.getElementById('sdx-account-menu-avatar');
+      const menuName = document.getElementById('sdx-account-menu-name');
+      const menuEmail = document.getElementById('sdx-account-menu-email');
+      const menu = document.getElementById('sdx-account-menu');
+      const trigger = document.getElementById('sdx-account-trigger');
+      const fbUser = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       const u = state.googleUser;
-      if (lbl) {
-        lbl.textContent = u ? (u.name || u.email) : 'Войти через Google';
+      const signedIn = Boolean(fbUser && u);
+      if (lbl) lbl.textContent = signedIn ? (u.name || u.email || 'Мой аккаунт') : 'Войти';
+      if (menuName) menuName.textContent = signedIn ? (u.name || 'Пользователь ShopDrox') : 'Мой аккаунт';
+      if (menuEmail) menuEmail.textContent = signedIn ? (u.email || ('UID: ' + (u.uid || ''))) : '';
+      if (menuAvatar) {
+        if (signedIn && u.photoURL) { menuAvatar.src = u.photoURL; menuAvatar.style.display = 'block'; }
+        else { menuAvatar.removeAttribute('src'); menuAvatar.style.display = 'none'; }
       }
+      if (menu && !signedIn) menu.hidden = true;
+      if (trigger) trigger.setAttribute('aria-expanded', menu && !menu.hidden ? 'true' : 'false');
       if (avatar) {
         if (u && u.photoURL) {
           avatar.src = u.photoURL;
