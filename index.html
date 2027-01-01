@@ -11790,6 +11790,8 @@ function switchWalletMode(mode) {
       }
       if (menu && !signedIn) menu.hidden = true;
       if (trigger) trigger.setAttribute('aria-expanded', menu && !menu.hidden ? 'true' : 'false');
+      const walletHeaderButton = document.getElementById('hdr-wallet-btn');
+      if (walletHeaderButton) walletHeaderButton.style.display = signedIn ? 'inline-flex' : 'none';
       if (avatar) {
         if (u && u.photoURL) {
           avatar.src = u.photoURL;
