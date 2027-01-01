@@ -11889,7 +11889,9 @@ function switchWalletMode(mode) {
               ? `Вы вошли через Telegram как ${u.name || 'Пользователь'}.`
               : u.provider === 'facebook'
                 ? `Вы вошли через Facebook как ${u.name || 'Пользователь'}.`
-                : `Вы вошли как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`)
+                : u.provider === 'twitter'
+                  ? `Вы вошли через Twitter / X как ${u.name || 'Пользователь'}.`
+                  : `Вы вошли через Google как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`)
           : 'Вы не вошли в аккаунт.';
       }
       renderNewsletterStatus();
