@@ -1061,6 +1061,38 @@
           }
         },
         ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'"
+      },
+      "profiles": {
+        ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'",
+        "$uid": {
+          ".read": "auth !== null && (auth.uid === $uid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+          ".write": "auth !== null && (auth.uid === $uid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
+          ".validate": "newData.hasChildren(['uid','email','displayName','provider','createdAt','lastSeen']) && newData.child('uid').val() === $uid && newData.child('email').val() === auth.token.email",
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "displayName": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "provider": {
+            ".validate": "newData.isString() && (newData.val() === 'google.com' || newData.val() === 'facebook.com' || newData.val() === 'custom')"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "lastSeen": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "photoURL": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 1000)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }
