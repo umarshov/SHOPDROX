@@ -146,15 +146,8 @@
 
         <!-- Кнопка входа через Google / Профиль -->
         <div id="auth-container">
-          <button onclick="toggleGoogleAuth()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-neon transition-all active:scale-95">
-            <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-            </svg>
-            <span class="hidden sm:inline">Войти через Google</span>
-            <span class="sm:hidden">Войти</span>
+          <button onclick="openAuthModal()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-neon transition-all active:scale-95">
+            <span>Войти</span>
           </button>
         </div>
 
@@ -638,6 +631,28 @@
   <!-- =========================================================
        JAVASCRIPT: ДАННЫЕ, РЕНДЕРИНГ И ИНТЕРАКТИВНАЯ ЛОГИКА
   ========================================================== -->
+  <!-- Firebase Authentication: Google + Facebook -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script>
+    const shopdroxFirebaseConfig = {
+      apiKey: "AIzaSyCIe5K3FrFi2AkyVCyGwRja0ZrehhmmWr0",
+      authDomain: "donat-shop-tj.firebaseapp.com",
+      databaseURL: "https://donat-shop-tj-default-rtdb.firebaseio.com",
+      projectId: "donat-shop-tj",
+      storageBucket: "donat-shop-tj.firebasestorage.app",
+      messagingSenderId: "384015757551",
+      appId: "1:384015757551:web:4f4701dd9d4b0c33842b1a",
+      measurementId: "G-0JXGSMXLPK"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(shopdroxFirebaseConfig);
+    const shopdroxAuth = firebase.auth();
+    const shopdroxGoogleProvider = new firebase.auth.GoogleAuthProvider();
+    const shopdroxFacebookProvider = new firebase.auth.FacebookAuthProvider();
+    shopdroxGoogleProvider.setCustomParameters({ prompt: "select_account" });
+    shopdroxFacebookProvider.addScope("email");
+  </script>
+
   <script>
     // 1. Данные рекламных слайдов (Hero Slider)
     const promoSlides = [
@@ -1527,26 +1542,102 @@
       showToast(`Баланс кошелька успешно пополнен на +${amount} TJS!`, 'success');
     }
 
-    function toggleGoogleAuth() {
-      isLoggedIn = !isLoggedIn;
-      const container = document.getElementById('auth-container');
-      if (isLoggedIn) {
-        container.innerHTML = `
-          <button onclick="toggleGoogleAuth()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-blue-500/40 text-xs font-semibold text-white transition-all" title="Нажмите для выхода">
-            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-[11px]">G</span>
-            <span class="hidden sm:inline">player@gmail.com</span>
-          </button>
-        `;
-        showToast('Вы успешно вошли через Google аккаунт!', 'success');
-      } else {
-        container.innerHTML = `
-          <button onclick="toggleGoogleAuth()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-neon transition-all active:scale-95">
-            <span>Войти через Google</span>
-          </button>
-        `;
-        showToast('Вы вышли из аккаунта.', 'info');
+    function openAuthModal() {
+      let modal = document.getElementById('shopdrox-auth-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'shopdrox-auth-modal';
+        modal.className = 'fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md';
+        modal.innerHTML = `
+          <div class="glass rounded-3xl max-w-sm w-full p-6 border border-white/15 shadow-2xl relative">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300">✕</button>
+            <div class="text-center mb-6">
+              <div class="font-display font-black text-2xl text-white">SHOPDROX</div>
+              <p class="text-sm text-slate-400 mt-2">Войдите в аккаунт удобным способом</p>
+            </div>
+            <button type="button" onclick="signInWithShopDrox('google')" class="w-full flex items-center justify-center gap-3 rounded-xl bg-white text-slate-900 font-semibold py-3 px-4 mb-3 hover:bg-slate-100 transition-colors">
+              <span class="font-bold text-lg">G</span><span>Продолжить с Google</span>
+            </button>
+            <button type="button" onclick="signInWithShopDrox('facebook')" class="w-full flex items-center justify-center gap-3 rounded-xl bg-[#1877F2] text-white font-semibold py-3 px-4 hover:bg-[#166FE5] transition-colors">
+              <span class="font-bold text-lg">f</span><span>Продолжить с Facebook</span>
+            </button>
+            <p class="text-[11px] text-slate-500 text-center mt-4">Telegram добавим отдельным способом позже.</p>
+            <p id="shopdrox-auth-error" class="hidden text-xs text-rose-300 text-center mt-3"></p>
+          </div>`;
+        modal.addEventListener('click', (event) => {
+          if (event.target === modal) closeAuthModal();
+        });
+        document.body.appendChild(modal);
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('shopdrox-auth-modal');
+      if (modal) modal.remove();
+    }
+
+    async function signInWithShopDrox(method) {
+      const errorBox = document.getElementById('shopdrox-auth-error');
+      if (errorBox) {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+      try {
+        const provider = method === 'facebook' ? shopdroxFacebookProvider : shopdroxGoogleProvider;
+        await shopdroxAuth.signInWithPopup(provider);
+        closeAuthModal();
+      } catch (error) {
+        console.error('SHOPDROX sign-in error:', error && error.code);
+        const messages = {
+          'auth/popup-closed-by-user': 'Окно входа было закрыто. Попробуйте ещё раз.',
+          'auth/popup-blocked': 'Браузер заблокировал окно входа. Разрешите всплывающие окна для сайта.',
+          'auth/unauthorized-domain': 'Домен сайта не добавлен в Firebase Authentication → Settings → Authorized domains.',
+          'auth/account-exists-with-different-credential': 'Этот email уже зарегистрирован другим способом. Войдите прежним способом.',
+          'auth/operation-not-allowed': 'Этот способ входа не включён в Firebase Authentication.',
+          'auth/invalid-oauth-client-id': 'Проверьте Facebook App ID в настройках Firebase.',
+          'auth/network-request-failed': 'Проблема с интернет-соединением. Попробуйте ещё раз.'
+        };
+        const message = messages[error && error.code] || 'Не удалось войти. Проверьте настройки провайдера в Firebase и попробуйте снова.';
+        if (errorBox) {
+          errorBox.textContent = message;
+          errorBox.classList.remove('hidden');
+        } else {
+          showToast(message, 'error');
+        }
       }
     }
+
+    function renderShopDroxAuthUser(user) {
+      const container = document.getElementById('auth-container');
+      if (!container) return;
+      isLoggedIn = !!user;
+      if (!user) {
+        container.innerHTML = `
+          <button onclick="openAuthModal()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-neon transition-all active:scale-95">
+            <span>Войти</span>
+          </button>`;
+        return;
+      }
+      const displayName = escapeHtml(user.displayName || user.email || 'Пользователь');
+      const photo = user.photoURL ? `<img src="${escapeHtml(user.photoURL)}" alt="" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full object-cover">` : `<span class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-xs">U</span>`;
+      container.innerHTML = `
+        <button type="button" onclick="signOutShopDrox()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-blue-500/40 text-xs font-semibold text-white transition-all max-w-[180px]" title="Нажмите, чтобы выйти">
+          ${photo}<span class="hidden sm:inline truncate max-w-[105px]">${displayName}</span>
+        </button>`;
+    }
+
+    async function signOutShopDrox() {
+      try {
+        await shopdroxAuth.signOut();
+        showToast('Вы вышли из аккаунта.', 'info');
+      } catch (error) {
+        showToast('Не удалось выйти. Попробуйте ещё раз.', 'error');
+      }
+    }
+
+    shopdroxAuth.onAuthStateChanged((user) => renderShopDroxAuthUser(user));
 
     function openLegalModal(type) {
       const titles = {
