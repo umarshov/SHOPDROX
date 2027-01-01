@@ -344,36 +344,31 @@
             </div>
 
             <h3 class="font-display font-black text-2xl sm:text-3xl text-white">
-              Киберспортивный турнир PUBG Mobile — Призовой фонд <span class="text-blue-400">2 500 TJS</span>
+              Активные турниры появятся здесь после публикации администрацией
             </h3>
 
             <p class="text-sm text-slate-300 leading-relaxed">
-              Сразись с лучшими игроками Таджикистана и СНГ! Прямая трансляция в YouTube и Telegram, честное судейство и мгновенная выплата призовых на кошелёк или карту.
+              Сейчас нет опубликованных турниров. Информация о регистрации, участниках и призах будет показана после создания реального турнира.
             </p>
 
             <!-- Прогресс-бар заполнения 48 слотов -->
             <div class="bg-[#090b10]/80 rounded-2xl p-4 border border-white/10 space-y-2.5">
               <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
-                <span class="text-slate-300">Заполнено мест участниками:</span>
-                <span id="tournament-slots-text" class="text-blue-400 font-bold">39 / 48 слотов</span>
+                <span class="text-slate-300">Участники:</span>
+                 <span id="tournament-slots-text" class="text-blue-400 font-bold">0</span>
               </div>
               <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden p-0.5">
-                <div id="tournament-progress-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 transition-all duration-500" style="width: 81.25%;"></div>
+                <div id="tournament-progress-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 transition-all duration-500" style="width: 0%;"></div>
               </div>
               <div class="flex justify-between text-[11px] text-slate-400">
-                <span>Взнос: Бесплатно (по промокоду)</span>
-                <span>Старт: Воскресенье, 20:00 (Dushanbe)</span>
+                <span>Регистрация пока не открыта</span>
+                 <span>Дата и время не объявлены</span>
               </div>
             </div>
           </div>
 
           <div class="pt-6 flex flex-wrap items-center gap-3">
-            <button id="join-tournament-btn" onclick="registerTournament()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold shadow-neon transition-all active:scale-95">
-              Занять слот в турнире
-            </button>
-            <button onclick="showToast('Правила турнира скопированы и открыты в Telegram-боте @shopdrox_cup', 'info')" class="px-5 py-3.5 rounded-2xl glass hover:bg-white/10 text-slate-200 text-sm font-semibold transition-all">
-              Регламент турнира
-            </button>
+            <span class="text-sm text-slate-400">Ожидайте объявления первого турнира.</span>
           </div>
         </div>
 
@@ -411,27 +406,12 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
               <h3 class="font-display font-bold text-base sm:text-lg text-white">Лайв-чат игроков</h3>
             </div>
-            <span class="text-xs text-slate-400">128 онлайн</span>
+            <span class="text-xs text-slate-400">Нет подтверждённых данных об онлайне</span>
           </div>
 
-          <!-- Сообщения чата -->
           <div id="community-chat-messages" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1">
-            <!-- Сообщения добавляются из JS -->
-          </div>
-
-          <!-- Форма отправки сообщения -->
-          <form onsubmit="sendCommunityMessage(event)" class="pt-3 border-t border-white/10 flex gap-2">
-            <input
-              id="chat-input"
-              type="text"
-              maxlength="140"
-              placeholder="Написать в общий чат..."
-              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-            />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors">
-              Отправить
-            </button>
-          </form>
+             <p class="text-xs text-slate-400 text-center py-8">Сообщений пока нет. Чат появится после подключения реального общего чата.</p>
+           </div>
         </div>
 
         <!-- Проверенные отзывы покупателей (7 колонок) -->
@@ -439,7 +419,7 @@
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">100% реальные покупки</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Отзывы покупателей</span>
                 <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Проверенные отзывы</h3>
               </div>
               <button onclick="openReviewModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-blue-300 transition-colors">
@@ -453,8 +433,8 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-            <span>Все отзывы проходят верификацию по номеру чека TJS</span>
-            <span class="text-emerald-400 font-semibold">✓ Официальный партнёр игровых сервисов</span>
+            <span>Пока нет опубликованных отзывов.</span>
+             <span class="text-slate-400">Непроверенные отзывы не показываются.</span>
           </div>
         </div>
       </div>
@@ -950,138 +930,14 @@
     ];
 
     // 4. Аккаунты на маркетплейсе
-    const accountsData = [
-      {
-        id: 'acc-101',
-        game: 'PUBG Mobile',
-        title: 'Ледник M416 (Ур. 5) + 42 мифика + Фулл привязка чистая',
-        price: 680,
-        level: '74 LVL • Ас-Доминатор',
-        seller: 'ProSeller_TJ',
-        verified: true,
-        screenshots: [
-          'https://placehold.co/600x340/10141f/3b82f6?text=PUBG+Inventory+%E2%80%A2+M416+Glacier+Lv.5',
-          'https://placehold.co/600x340/10141f/8b5cf6?text=PUBG+Mythic+Outfits+%26+Vehicles',
-        ],
-        specs: ['M416 Ледник (5 ур.)', '42 мифических костюма', 'Смена почты и номера сразу'],
-      },
-      {
-        id: 'acc-102',
-        game: 'Standoff 2',
-        title: 'Karambit Gold + M9 Bayonet Dragon Glass + 1400 Gold на счету',
-        price: 420,
-        level: 'Veteran 2024 • Ranger',
-        seller: 'DroxVerified',
-        verified: true,
-        screenshots: [
-          'https://placehold.co/600x340/10141f/f59e0b?text=Standoff+2+%E2%80%A2+Karambit+%26+M9+Bayonet',
-          'https://placehold.co/600x340/10141f/3b82f6?text=Standoff+2+Stats+%26+Medals',
-        ],
-        specs: ['2 ножа + перчатки', '1 400 Gold на балансе', 'Полная перепривязка Google/VK'],
-      },
-      {
-        id: 'acc-103',
-        game: 'Brawl Stars',
-        title: '78 из 82 бойцов • 48 500 кубков • Легендарные скины',
-        price: 290,
-        level: '48 500 🏆 • Мифик II',
-        seller: 'CyberTrader',
-        verified: true,
-        screenshots: [
-          'https://placehold.co/600x340/10141f/ec4899?text=Brawl+Stars+%E2%80%A2+48,500+Trophies',
-          'https://placehold.co/600x340/10141f/8b5cf6?text=78+Brawlers+%26+Hypercharges',
-        ],
-        specs: ['24 гиперзаряда', 'Перепривязка на вашу почту Supercell ID', 'Гарантия от восстановления'],
-      },
-      {
-        id: 'acc-104',
-        game: 'Genshin Impact',
-        title: 'Европа AR 58 • Нёвиллет C1 + Фурина + Арлекино + Сигны',
-        price: 540,
-        level: 'AR 58 • Бездна 36★',
-        seller: 'AetherStore',
-        verified: true,
-        screenshots: [
-          'https://placehold.co/600x340/10141f/06b6d4?text=Genshin+EU+AR58+%E2%80%A2+Neuvillette+%26+Furina',
-          'https://placehold.co/600x340/10141f/3b82f6?text=5-Star+Weapons+Inventory',
-        ],
-        specs: ['14 легендарных персонажей', 'Без утери и привязок соцсетей', 'Чеки первых покупок в комплекте'],
-      },
-      {
-        id: 'acc-105',
-        game: 'PUBG Mobile',
-        title: 'X-Костюм Фараон + 18 улучшаемых пушек + 600 UC бонус',
-        price: 950,
-        level: '79 LVL • Завоеватель',
-        seller: 'RoyalGuarant',
-        verified: true,
-        screenshots: [
-          'https://placehold.co/600x340/10141f/8b5cf6?text=PUBG+X-Suit+Pharaoh+%26+Conqueror',
-          'https://placehold.co/600x340/10141f/10b981?text=18+Upgradable+Weapons',
-        ],
-        specs: ['Титул Завоеватель', 'Проверка администрацией SHOPDROX', 'Мгновенная передача данных'],
-      },
-      {
-        id: 'acc-106',
-        game: 'Standoff 2',
-        title: 'Бюджетный стартовый аккаунт: Butterfly Legacy + 350 Gold',
-        price: 175,
-        level: 'Gold 3 • 650 часов',
-        seller: 'DushanbePlay',
-        verified: true,
-        screenshots: [
-          'https://placehold.co/600x340/10141f/3b82f6?text=Standoff+2+%E2%80%A2+Butterfly+Legacy',
-        ],
-        specs: ['Бабочка Legacy', 'Идеально для основы', 'Быстрая сделка через админа'],
-      },
-    ];
+    const accountsData = [];
 
     // 5. Лидерборд донатеров
-    const leaderboardData = [
-      { rank: 1, name: 'Faridun_KING', game: 'PUBG Mobile', amount: '4 820 TJS', badge: '👑' },
-      { rank: 2, name: 'Somon_X', game: 'Steam & PUBG', amount: '3 490 TJS', badge: '🥈' },
-      { rank: 3, name: 'NekruzPro', game: 'Standoff 2', amount: '2 710 TJS', badge: '🥉' },
-      { rank: 4, name: 'Alisher_77', game: 'Genshin Impact', amount: '1 980 TJS', badge: '⚡' },
-      { rank: 5, name: 'ZarinaPlay', game: 'Telegram Stars', amount: '1 540 TJS', badge: '💎' },
-    ];
+    const leaderboardData = [];
 
-    // 6. Начальные сообщения лайв-чата и отзывы
-    let communityMessages = [
-      { user: 'Timur_TJ', text: 'Только что взял 660 UC через Alif Mobi, пришли за 20 секунд!', time: '12:18', role: 'VIP' },
-      { user: 'Daler99', text: 'Кто идёт на воскресный турнир на 48 мест? Осталось мало слотов!', time: '12:20', role: 'Игрок' },
-      { user: 'Moder_Shopdrox', text: 'Всем удачи! Промокод на 2% работает после подписки на наш ТГ.', time: '12:22', role: 'Админ' },
-    ];
-
-    let reviewsData = [
-      {
-        author: 'Хусрав Р.',
-        game: 'PUBG Mobile • 1800 UC',
-        rating: 5,
-        text: 'Оплатил через Dushanbe City, UC зачислились моментально по ID. Самый удобный сайт в Таджикистане!',
-        date: 'Сегодня, 11:45',
-      },
-      {
-        author: 'Мадина С.',
-        game: 'Telegram Stars • 500 Stars',
-        rating: 5,
-        text: 'Покупала звёзды в подарок подруге, всё пришло без задержек и по лучшему курсу в сомони.',
-        date: 'Сегодня, 10:12',
-      },
-      {
-        author: 'Бехруз М.',
-        game: 'Аккаунт Standoff 2',
-        rating: 5,
-        text: 'Купил аккаунт с керамбитом через гаранта SHOPDROX. Админ помог с перепривязкой, всё честно.',
-        date: 'Вчера, 21:30',
-      },
-      {
-        author: 'Амирхон Т.',
-        game: 'Пополнение Steam • 250 TJS',
-        rating: 5,
-        text: 'Закинул на Steam через Corti Milli, деньги упали на счёт за полминуты. Рекомендую!',
-        date: 'Вчера, 18:05',
-      },
-    ];
+    // Пользовательские сообщения и отзывы не заполняются демонстрационными данными.
+    let communityMessages = [];
+    let reviewsData = [];
 
     // Глобальное состояние приложения
     let walletBalance = 145.0;
@@ -1090,7 +946,7 @@
     let selectedPackageIndex = 0;
     let selectedPaymentId = 'dc';
     let tgDiscountActive = false;
-    let tournamentSlots = 39;
+    let tournamentSlots = 0;
     let tournamentJoined = false;
 
     // =========================================================
@@ -1176,6 +1032,10 @@
         return;
       }
 
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-slate-400">Пока нет аккаунтов для продажи.</div>';
+        return;
+      }
       grid.innerHTML = list
         .map(
           (game) => `
@@ -1530,6 +1390,10 @@
 
     function renderLeaderboard() {
       const container = document.getElementById('leaderboard-list');
+      if (!leaderboardData.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">Пока нет подтверждённых данных о донатерах.</p>';
+        return;
+      }
       container.innerHTML = leaderboardData
         .map(
           (item) => `
@@ -1552,6 +1416,10 @@
 
     function renderCommunityChat() {
       const box = document.getElementById('community-chat-messages');
+      if (!communityMessages.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Сообщений пока нет.</p>';
+        return;
+      }
       box.innerHTML = communityMessages
         .map(
           (m) => `
@@ -1591,6 +1459,10 @@
 
     function renderReviews() {
       const grid = document.getElementById('reviews-list');
+      if (!reviewsData.length) {
+        grid.innerHTML = '<p class="col-span-full text-xs text-slate-400 text-center py-8">Пока нет опубликованных отзывов.</p>';
+        return;
+      }
       grid.innerHTML = reviewsData
         .map(
           (r) => `
