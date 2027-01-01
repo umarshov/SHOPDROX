@@ -162,7 +162,7 @@
 
   function renderAdmin() {
     if (!isAdmin) return;
-    const tabs = [["catalog","Товары"],["promos","Реклама"],["accounts","Аккаунты"],["tournaments","Турниры"],["orders","Заказы"],["wallets","Кошелёк"],["reviews","Отзывы"]];
+    const tabs = [["catalog","Товары"],["promos","Реклама"],["accounts","Аккаунты"],["tournaments","Турниры"],["orders","Заказы"],["wallets","Кошелёк"],["reviews","Отзывы"],["chat","Чат"]];
     $("shopdrox-admin-tabs").innerHTML = tabs.map((t) => '<button class="' + (activeAdminTab === t[0] ? "active" : "") + '" onclick="shopdroxAdminTab(' + arg(t[0]) + ')">' + t[1] + '</button>').join("");
     const host = $("shopdrox-admin-content");
     if (activeAdminTab === "catalog") renderAdminCatalog(host);
@@ -172,6 +172,7 @@
     if (activeAdminTab === "orders") renderAdminOrders(host);
     if (activeAdminTab === "wallets") renderAdminWallets(host);
     if (activeAdminTab === "reviews") renderAdminReviews(host);
+    if (activeAdminTab === "chat") renderAdminChat(host);
   }
 
   function renderAdminCatalog(host) {
@@ -245,6 +246,14 @@
   }
   window.shopdroxApproveWallet=async(uid,rid)=>{const req=coreData.walletRequests[uid]&&coreData.walletRequests[uid][rid];if(!req||req.status!=="pending")return;try{const w=(await ref("wallets/"+uid).once("value")).val()||{balance:0};await ref("wallets/"+uid).set({balance:Number(w.balance||0)+Number(req.amount),updatedAt:now()});await ref("walletRequests/"+uid+"/"+rid+"/status").set("approved");await notify(uid,"Баланс пополнен","На кошелёк зачислено "+req.amount+" TJS.");toast("Баланс зачислен.","success");}catch(e){toast("Не удалось зачислить баланс.","error");}};
   window.shopdroxRejectWallet=async(uid,rid)=>{await ref("walletRequests/"+uid+"/"+rid+"/status").set("rejected");await notify(uid,"Заявка отклонена","Администратор отклонил заявку на пополнение.");};
+
+
+  function renderAdminChat(host) {
+    const rows=Object.values(coreData.communityChat||{}).sort((a,b)=>b.createdAt-a.createdAt);
+    host.innerHTML='<h3 class="text-white font-bold">Сообщения общего чата</h3>'+(rows.map((m)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(m.author)+'</strong><span class="sdx-muted">'+new Date(m.createdAt).toLocaleString("ru-RU")+'</span></div><p class="text-xs text-slate-300">'+esc(m.text)+'</p><button class="sdx-btn bad mt-2" onclick="shopdroxDeleteChatMessage('+arg(m.id)+')">Удалить сообщение</button></div>').join("")||'<p class="sdx-muted">Сообщений нет.</p>');
+  }
+  window.shopdroxDeleteChatMessage=async(k)=>{if(confirm("Удалить сообщение?"))await ref("communityChat/"+k).remove();};
+  window.shopdroxDeleteReview=async(k)=>{if(confirm("Удалить отзыв?"))await ref("reviews/"+k).remove();};
 
   function renderAdminReviews(host) {
     const rows=Object.values(coreData.reviews||{}).sort((a,b)=>b.createdAt-a.createdAt);
