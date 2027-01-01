@@ -445,23 +445,78 @@
 
   function renderDetailTotal() {
     if (!selectedGame || !selectedGame.packages || !selectedGame.packages[selectedPackageIndex]) return;
-    let price = Number(selectedGame.packages[selectedPackageIndex].price) || 0;
-    if (tgDiscountActive) price *= 0.98;
+    const price = Number(selectedGame.packages[selectedPackageIndex].price) || 0;
     const total = $("detail-total-price");
     if (total) total.textContent = price.toFixed(2) + " TJS";
-    const discount = $("detail-discount-btn");
-    if (discount) {
-      discount.textContent = tgDiscountActive ? "✓ Активно (-2%)" : "Применить";
-      discount.className = tgDiscountActive ? "shrink-0 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold" : "shrink-0 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold";
-    }
   }
+
+
+  function renderDetailAdminCoverEditor() {
+    const editor = $("detail-admin-cover-editor");
+    if (!editor) return;
+    const allowed = !!isAdmin && !!adminUser(currentUser);
+    editor.classList.toggle("hidden", !allowed);
+    if (!allowed || !selectedGame) return;
+    const gameUrl = $("detail-admin-game-cover-url");
+    if (gameUrl) gameUrl.value = safeImage(selectedGame.coverUrl);
+    const list = $("detail-admin-package-cover-urls");
+    if (!list) return;
+    list.innerHTML = (selectedGame.packages || []).map((pkg, index) =>
+      '<div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">' +
+      '<label class="text-[11px] font-semibold text-slate-300">Обложка товара: ' + esc(pkg.amount || ("Пакет " + (index + 1))) + '</label>' +
+      '<input type="url" data-package-cover-index="' + index + '" value="' + esc(safeImage(pkg.coverUrl)) + '" placeholder="https://example.com/product-' + (index + 1) + '.jpg" class="w-full px-3 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs text-white focus:outline-none focus:border-purple-500">' +
+      '</div>'
+    ).join("");
+  }
+
+  window.shopdroxSaveDetailCovers = async function() {
+    if (!isAdmin || !adminUser(currentUser)) return toast("Доступ запрещён.", "error");
+    if (!selectedGame || !selectedGame.id) return;
+    const status = $("detail-admin-cover-status");
+    const gameCoverInput = $("detail-admin-game-cover-url");
+    const gameCoverUrl = safeImage(gameCoverInput && gameCoverInput.value.trim());
+    if (gameCoverInput && gameCoverInput.value.trim() && !gameCoverUrl) {
+      if (status) status.textContent = "Укажите корректную прямую HTTPS-ссылку на изображение.";
+      return toast("Ссылка на обложку игры должна начинаться с HTTPS.", "error");
+    }
+    const packages = (selectedGame.packages || []).map((pkg, index) => {
+      const input = document.querySelector('[data-package-cover-index="' + index + '"]');
+      const raw = input ? input.value.trim() : "";
+      if (raw && !safeImage(raw)) throw new Error("Проверьте HTTPS-ссылку у товара: " + pkg.amount);
+      return Object.assign({}, pkg, { coverUrl: safeImage(raw) });
+    });
+    try {
+      if (status) status.textContent = "Сохраняем...";
+      const payload = Object.assign({}, selectedGame, {
+        coverUrl: gameCoverUrl,
+        packages: packages
+      });
+      await ref("catalog/" + selectedGame.id).update({
+        coverUrl: payload.coverUrl,
+        packages: payload.packages
+      });
+      Object.assign(selectedGame, payload);
+      renderDetailPackages();
+      renderDetailAdminCoverEditor();
+      const coverBox = $("detail-game-cover");
+      if (coverBox) {
+        coverBox.innerHTML = gameCoverUrl
+          ? '<img src="' + esc(gameCoverUrl) + '" alt="' + esc(selectedGame.name) + '" class="w-full h-full object-cover">'
+          : esc(selectedGame.emoji || "🎮");
+      }
+      if (status) status.textContent = "Обложки обновлены и опубликованы.";
+      toast("Обложки игры и товаров сохранены.", "success");
+    } catch (error) {
+      if (status) status.textContent = error.message || "Не удалось сохранить ссылки.";
+      toast(error.message || "Не удалось сохранить обложки. Проверьте права Firebase.", "error");
+    }
+  };
 
   window.openOrderModal = function(gameId) {
     const game = gamesData.find((g) => g.id === gameId && g.enabled !== false);
     if (!game) return;
     selectedGame = game;
     selectedPackageIndex = 0;
-    tgDiscountActive = false;
     const title = $("detail-game-title"), currency = $("detail-game-currency"), coverBox = $("detail-game-cover");
     if (title) title.textContent = game.name;
     if (currency) currency.textContent = game.currency || "";
@@ -477,6 +532,7 @@
     renderDetailPackages();
     renderDetailPaymentMethods();
     renderDetailTotal();
+    renderDetailAdminCoverEditor();
     document.querySelectorAll("[data-page-section]").forEach((section) => section.classList.add("hidden"));
     const page = $("game-detail-page");
     if (page) page.classList.remove("hidden");
@@ -507,12 +563,6 @@
     if (typeof renderPaymentMethods === "function") renderPaymentMethods();
   };
 
-  window.toggleTgDiscount = function() {
-    tgDiscountActive = !tgDiscountActive;
-    renderDetailTotal();
-    if (typeof updateModalTotal === "function") updateModalTotal();
-  };
-
   window.verifyPlayerId = function() {
     const input = $("detail-player-id"), status = $("detail-player-id-status");
     const value = input ? input.value.trim() : "";
@@ -531,7 +581,7 @@
     if(!selectedGame)return;
     const playerId=($("detail-player-id")||$("modal-player-id")).value.trim(); if(!playerId)return toast("Укажите Player ID или логин.","error");
     const pkg=selectedGame.packages[selectedPackageIndex],pm=paymentMethods.find((p)=>p.id===selectedPaymentId);
-    let amount=Number(pkg.price);if(tgDiscountActive)amount*=.98;
+    const amount=Number(pkg.price);
     const key=id(),order={id:key,ownerUid:currentUser.uid,type:"topup",title:selectedGame.name+" • "+pkg.amount,amount:Number(amount.toFixed(2)),currency:"TJS",status:"pending_payment",paymentMethod:pm?pm.name:"Не выбран",playerId:playerId.slice(0,120),productId:selectedGame.id,createdAt:now()};
     try{await ref("orders/"+currentUser.uid+"/"+key).set(order);closeModal("order-modal");if(typeof window.closeGameDetailPage==="function")window.closeGameDetailPage();toast("Заявка создана. Оплата будет подтверждена администратором после проверки.","success");}
     catch(e){toast("Не удалось создать заказ. Проверьте подключение Firebase.","error");}
