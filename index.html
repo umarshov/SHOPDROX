@@ -4629,9 +4629,9 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686 2.97v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg>
           <span>Facebook</span>
         </button>
-        <button type="button" class="auth-provider-button sdx-auth-twitter" onclick="signInWithTwitterAccount()">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-7.63L5.37 22H2.24l7.25-8.29L1.6 2h6.4l4.43 6.96L18.9 2Zm-1.1 18h1.73L7.08 3.89H5.22L17.8 20Z"/></svg>
-          <span>Twitter / X</span>
+        <button type="button" class="auth-provider-button sdx-auth-tiktok" onclick="signInWithTikTokAccount()">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 1 1 2.9-2.9c0-.2-.02-.4-.06-.6V11.5a6.35 6.35 0 1 0 3.5 5.67V9.83a8.2 8.2 0 0 0 4.8 1.55V7.93a4.85 4.85 0 0 1-1.02-.24Z"/></svg>
+          <span>TikTok</span>
         </button>
         <div class="sdx-auth-account-actions">
           <button type="button" class="btn-ghost" onclick="logoutGoogleProfile()">Выйти</button>
@@ -4649,7 +4649,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     .sdx-telegram-visual svg{display:block;flex:0 0 24px;width:24px;height:24px}
     .sdx-auth-telegram iframe{position:absolute!important;inset:0!important;display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:58px!important;border:0!important;opacity:0!important;z-index:2!important;cursor:pointer!important}
     .sdx-auth-facebook{background:linear-gradient(145deg,#2584f4,#1665d8)!important;border:1px solid #398df5!important;color:#fff!important;box-shadow:0 5px 16px rgba(24,119,242,.2)}
-    .sdx-auth-twitter{background:linear-gradient(145deg,#252b36,#10141c)!important;border:1px solid #424b5a!important;color:#fff!important;box-shadow:0 5px 16px rgba(0,0,0,.2)}
+    .sdx-auth-tiktok{background:linear-gradient(145deg,#25202d,#111018)!important;border:1px solid #51445e!important;color:#fff!important;box-shadow:0 5px 16px rgba(0,0,0,.22)}
     .sdx-auth-account-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
     @media(max-width:380px){.sdx-auth-provider-stack{gap:8px}.sdx-auth-provider-stack .auth-provider-button{min-height:52px;padding:9px 5px;font-size:.82rem;gap:7px}.sdx-auth-provider-stack .auth-provider-button svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram{height:52px;min-height:52px}.sdx-telegram-visual{font-size:.82rem;gap:7px}.sdx-telegram-visual svg{width:21px;height:21px;flex-basis:21px}.sdx-auth-telegram iframe{height:52px!important}}
   </style>
@@ -4845,7 +4845,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, get, onValue, remove, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, FacebookAuthProvider, TwitterAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithCustomToken, updateProfile, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 
     const firebaseConfig = {
@@ -4992,7 +4992,6 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
     const facebookProvider = new FacebookAuthProvider();
     facebookProvider.addScope('email');
     facebookProvider.setCustomParameters({ display: 'popup' });
-    const twitterProvider = new TwitterAuthProvider();
 
     window.__FIREBASE_AUTH__ = auth;
     // Refresh this tab once when the signed-in Firebase identity changes (Google or Telegram).
@@ -5237,33 +5236,58 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       }
     };
 
-    window.__FIREBASE_TWITTER_SIGNIN__ = async () => {
+    let shopDroxTikTokPopup = null;
+
+    window.__FIREBASE_TIKTOK_SIGNIN__ = () => {
+      const status = document.getElementById('google-auth-status');
+      if (shopDroxTikTokPopup && !shopDroxTikTokPopup.closed) {
+        shopDroxTikTokPopup.focus();
+        return;
+      }
+      if (status) status.textContent = 'Открываем безопасный вход через TikTok…';
+      shopDroxTikTokPopup = window.open(
+        'https://shopdrox-tiktok-auth.akhmedhalimov649.workers.dev/login',
+        'shopdroxTikTokLogin',
+        'popup=yes,width=520,height=720'
+      );
+      if (!shopDroxTikTokPopup && status) {
+        status.textContent = 'Браузер заблокировал окно входа. Разрешите всплывающие окна для ShopDrox и повторите.';
+      }
+    };
+
+    window.addEventListener('message', async (event) => {
+      if (event.origin !== 'https://shopdrox-tiktok-auth.akhmedhalimov649.workers.dev') return;
+      if (!shopDroxTikTokPopup || event.source !== shopDroxTikTokPopup) return;
+      const data = event.data;
+      if (!data || data.type !== 'SHOPDROX_TIKTOK_AUTH' || !data.customToken || !data.user || !data.user.uid) return;
+
       const status = document.getElementById('google-auth-status');
       try {
-        if (status) status.textContent = 'Открываем вход через Twitter / X…';
-        const result = await signInWithPopup(auth, twitterProvider);
-        const user = result && result.user;
-        if (!user) throw new Error('Twitter / X не вернул данные аккаунта.');
-        state.googleUser = {
-          uid: String(user.uid),
-          provider: 'twitter',
-          email: String(user.email || ('twitter:' + user.uid)),
-          name: String(user.displayName || 'Пользователь Twitter / X'),
-          photoURL: String(user.photoURL || '')
-        };
-        saveState();
-        renderGoogleAuthUi();
-        syncAdminUiVisibility();
-        renderAll();
-        showSuccessfulLoginNotice('twitter', state.googleUser.name);
+        if (status) status.textContent = 'Подтверждаем вход через TikTok…';
+        const credential = await signInWithCustomToken(auth, data.customToken);
+        const displayName = String(data.user.displayName || 'Пользователь TikTok');
+        const photoURL = String(data.user.photoURL || '');
+        try {
+          await updateProfile(credential.user, { displayName, photoURL });
+        } catch (profileError) {
+          console.warn('TikTok profile update skipped:', profileError);
+        }
+        if (typeof window.__ON_FIREBASE_TIKTOK_USER__ === 'function') {
+          window.__ON_FIREBASE_TIKTOK_USER__({
+            uid: credential.user.uid,
+            displayName,
+            photoURL
+          });
+        }
+        shopDroxTikTokPopup = null;
         const modal = document.getElementById('google-modal');
         if (modal) modal.classList.remove('open');
       } catch (error) {
-        const message = formatAuthError(error);
-        if (status) status.textContent = 'Ошибка входа через Twitter / X: ' + message + '. Проверьте настройки Twitter в Firebase Console.';
-        console.error('Twitter Sign-In error:', error);
+        console.error('TikTok Sign-In error:', error);
+        if (status) status.textContent = 'Ошибка входа через TikTok: ' + (formatAuthError(error) || 'Повторите попытку.');
+        shopDroxTikTokPopup = null;
       }
-    };
+    });
 
     window.__FIREBASE_GOOGLE_SIGNOUT__ = () => signOut(auth).catch(() => {});
 
@@ -11703,14 +11727,14 @@ function switchWalletMode(mode) {
       if (st) st.textContent = 'Модуль входа через Facebook ещё загружается. Повторите через секунду.';
     }
 
-    function signInWithTwitterAccount() {
-      try { sessionStorage.setItem('sdx_login_pending', 'twitter'); } catch (_) {}
-      if (typeof window.__FIREBASE_TWITTER_SIGNIN__ === 'function') {
-        window.__FIREBASE_TWITTER_SIGNIN__();
+    function signInWithTikTokAccount() {
+      try { sessionStorage.setItem('sdx_login_pending', 'tiktok'); } catch (_) {}
+      if (typeof window.__FIREBASE_TIKTOK_SIGNIN__ === 'function') {
+        window.__FIREBASE_TIKTOK_SIGNIN__();
         return;
       }
       const st = document.getElementById('google-auth-status');
-      if (st) st.textContent = 'Модуль входа через Twitter / X ещё загружается. Повторите через секунду.';
+      if (st) st.textContent = 'Модуль входа через TikTok ещё загружается. Повторите через секунду.';
     }
 
     function showSuccessfulLoginNotice(provider, userName) {
@@ -11721,7 +11745,7 @@ function switchWalletMode(mode) {
       } catch (_) {}
       if (pending !== provider) return;
       const st = document.getElementById('google-auth-status');
-      const method = provider === 'telegram' ? 'Telegram' : provider === 'facebook' ? 'Facebook' : provider === 'twitter' ? 'Twitter / X' : 'Google';
+      const method = provider === 'telegram' ? 'Telegram' : provider === 'facebook' ? 'Facebook' : provider === 'tiktok' ? 'TikTok' : 'Google';
       const time = new Date().toLocaleString('ru-RU');
       if (st) st.textContent = 'Успешный вход через ' + method + (userName ? ' · ' + userName : '') + ' · ' + time;
     }
@@ -11768,6 +11792,27 @@ function switchWalletMode(mode) {
     }
 
     window.__ON_FIREBASE_FACEBOOK_USER__ = applyFacebookUser;
+
+    function applyTikTokUser(userObj) {
+      if (!userObj || !userObj.uid) return;
+      const chk = document.getElementById('google-newsletter-chk');
+      state.googleUser = {
+        uid: String(userObj.uid),
+        provider: 'tiktok',
+        email: 'tiktok:' + String(userObj.uid),
+        name: String(userObj.displayName || 'Пользователь TikTok').trim(),
+        photoURL: String(userObj.photoURL || '').trim()
+      };
+      if (chk) state.newsletterOptIn = Boolean(chk.checked);
+      bindIncomingReferralOnRegistration();
+      saveState();
+      renderGoogleAuthUi();
+      syncAdminUiVisibility();
+      renderAll();
+      showSuccessfulLoginNotice('tiktok', state.googleUser.name);
+    }
+
+    window.__ON_FIREBASE_TIKTOK_USER__ = applyTikTokUser;
 
     function applyTelegramUser(userObj) {
       if (!userObj || !userObj.uid) return;
@@ -11901,8 +11946,8 @@ function switchWalletMode(mode) {
               ? `Вы вошли через Telegram как ${u.name || 'Пользователь'}.`
               : u.provider === 'facebook'
                 ? `Вы вошли через Facebook как ${u.name || 'Пользователь'}.`
-                : u.provider === 'twitter'
-                  ? `Вы вошли через Twitter / X как ${u.name || 'Пользователь'}.`
+                : u.provider === 'tiktok'
+                  ? `Вы вошли через TikTok как ${u.name || 'Пользователь'}.`
                   : `Вы вошли через Google как ${u.name || u.email} (${u.email})${isAdminSession() ? ' · Права администратора активны' : ''}`)
           : 'Вы не вошли в аккаунт.';
       }
