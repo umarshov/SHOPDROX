@@ -3541,7 +3541,7 @@
           <span class="ico" id="nav-ico-rev"></span> Отзывы
         </button>
         <button type="button" class="nav-pill" data-sec="ACCOUNTS" onclick="switchTopSection('ACCOUNTS')">
-          <span class="ico" id="nav-ico-acc"></span> Продажа аккаунтов
+          <span class="ico" id="nav-ico-acc"></span> Аккаунты
         </button>
         <button type="button" class="nav-pill" data-sec="COMMUNITY" onclick="switchTopSection('COMMUNITY')">🖼️ Аватарки</button>
         <button type="button" class="nav-pill" data-sec="DONATORS" onclick="switchTopSection('DONATORS')">
@@ -3663,7 +3663,12 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
 .nav-pill{background:transparent!important;border:1px solid transparent!important;color:#d7dbea!important;padding:.48rem .3rem!important;border-radius:8px!important;font-size:.82rem!important;font-weight:700!important}
 .nav-pill:hover,.nav-pill.active{background:rgba(79,70,229,.16)!important;border-color:rgba(129,140,248,.25)!important;color:#fff!important;box-shadow:none!important}
 .nav-pill[data-sec="MAIN"],.nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:none!important}
-.nav-pill[data-sec="WALLET"]{color:#dbeafe!important}
+.nav-pill[data-sec="WALLET"]{color:#dbeafe!important;order:1}
+.nav-pill[data-sec="ACCOUNTS"]{order:2}
+.nav-pill[data-sec="TOURNAMENTS"]{order:3}
+.nav-pill[data-sec="REVIEWS"]{order:4}
+.sdx-reference-promo-kicker{display:inline-flex;align-self:flex-start;padding:.38rem .7rem;border:1px solid rgba(196,181,253,.28);border-radius:999px;background:rgba(15,23,42,.35);color:#c4b5fd;font-size:.68rem;font-weight:900;letter-spacing:.3px;margin:0 0 .6rem}
+.sdx-reference-promo-note{color:#e2e8f0;font-size:.84rem;line-height:1.45;margin:0 0 .8rem}
 .header-right{flex-shrink:0;gap:9px!important;flex-wrap:nowrap!important}
 .wallet-top-btn{background:rgba(255,255,255,.045)!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:13px!important;padding:.55rem .8rem!important}
 .google-chip{background:linear-gradient(110deg,#2563eb,#9333ea)!important;border:1px solid rgba(196,181,253,.45)!important;border-radius:13px!important;padding:.58rem .85rem!important;box-shadow:0 6px 22px rgba(79,70,229,.25)}
