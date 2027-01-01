@@ -11374,7 +11374,21 @@ function switchWalletMode(mode) {
       if (!box) return;
       const list = asArray(state.tournaments);
       if (!list.length) {
-        box.innerHTML = '<div class="empty-msg">Активных турниров пока нет.</div>';
+        box.innerHTML = `
+          <div class="tourney-empty-state">
+            <div class="tourney-empty-glow"></div>
+            <div class="tourney-empty-emblem"><span>🏆</span><i>✦</i></div>
+            <div class="tourney-empty-kicker"><span></span> SHOPDROX ARENA <span></span></div>
+            <h3>Твоя следующая победа<br><span>начинается здесь</span></h3>
+            <p class="tourney-empty-copy">Сейчас свободная арена. Скоро здесь появятся турниры, участники и призовые места. Заглядывай, чтобы не пропустить регистрацию!</p>
+            <div class="tourney-empty-features">
+              <div><b>⚔️</b><span>Честные<br>соревнования</span></div>
+              <div><b>👥</b><span>До 48<br>участников</span></div>
+              <div><b>🏅</b><span>Призы<br>победителям</span></div>
+            </div>
+            <div class="tourney-empty-footer"><span class="tourney-empty-pulse"></span> <span>ОЖИДАНИЕ СЛЕДУЮЩЕГО ТУРНИРА</span></div>
+          </div>`;
+
         return;
       }
       box.innerHTML = list.map(t => {
@@ -12607,6 +12621,29 @@ function switchWalletMode(mode) {
       #tournament-detail-content .tourney-prizes-box, #tournament-detail-content .tourney-description-box { padding:13px !important; }
     }
     @media(prefers-reduced-motion:reduce) { #tournament-detail-modal * { scroll-behavior:auto !important; transition:none !important; } }
+
+    /* Tournament lobby empty state */
+    .tourney-empty-state { position:relative; isolation:isolate; overflow:hidden; width:100%; min-height:390px; margin:4px 0 8px; padding:clamp(28px,5vw,58px) 20px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border:1px solid rgba(139,92,246,.32); border-radius:24px; background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.22),transparent 48%),radial-gradient(ellipse at 50% 100%,rgba(37,99,235,.12),transparent 55%),linear-gradient(145deg,#111329 0%,#090d1c 58%,#080a14 100%); box-shadow:0 22px 65px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.04); }
+    .tourney-empty-state:before,.tourney-empty-state:after { content:''; position:absolute; z-index:-1; width:220px; height:220px; border:1px solid rgba(167,139,250,.1); border-radius:50%; pointer-events:none; }
+    .tourney-empty-state:before { top:-130px; left:-90px; box-shadow:0 0 0 26px rgba(139,92,246,.025),0 0 0 52px rgba(139,92,246,.02); }
+    .tourney-empty-state:after { right:-120px; bottom:-155px; width:300px; height:300px; }
+    .tourney-empty-glow { position:absolute; z-index:-1; top:55px; left:50%; width:190px; height:150px; transform:translateX(-50%); background:rgba(124,58,237,.2); filter:blur(65px); pointer-events:none; }
+    .tourney-empty-emblem { position:relative; display:grid; place-items:center; width:92px; height:92px; margin-bottom:20px; border:1px solid rgba(196,181,253,.4); border-radius:27px; background:linear-gradient(145deg,rgba(124,58,237,.35),rgba(30,41,89,.62)); box-shadow:0 12px 40px rgba(91,33,182,.3),inset 0 1px rgba(255,255,255,.13); transform:rotate(-5deg); }
+    .tourney-empty-emblem span { font-size:43px; filter:drop-shadow(0 5px 10px rgba(0,0,0,.4)); }
+    .tourney-empty-emblem i { position:absolute; right:-13px; top:-12px; color:#fde68a; font-size:25px; font-style:normal; text-shadow:0 0 18px rgba(250,204,21,.7); }
+    .tourney-empty-kicker { display:flex; align-items:center; gap:10px; color:#a78bfa; font-size:.67rem; font-weight:950; letter-spacing:3px; }
+    .tourney-empty-kicker span { width:24px; height:1px; background:linear-gradient(90deg,transparent,#a78bfa); }
+    .tourney-empty-kicker span:last-child { transform:rotate(180deg); }
+    .tourney-empty-state h3 { margin:12px 0 9px; color:#fff; font-size:clamp(1.55rem,3.6vw,2.45rem); font-weight:950; line-height:1.13; letter-spacing:-.7px; }
+    .tourney-empty-state h3 span { color:#c4b5fd; text-shadow:0 0 24px rgba(167,139,250,.22); }
+    .tourney-empty-copy { max-width:510px; margin:0; color:#aab4ca; font-size:.88rem; line-height:1.7; }
+    .tourney-empty-features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:min(490px,100%); margin:25px 0 22px; }
+    .tourney-empty-features div { display:flex; align-items:center; justify-content:center; gap:9px; min-height:58px; padding:9px 8px; border:1px solid rgba(148,163,184,.13); border-radius:13px; background:rgba(15,23,42,.55); text-align:left; }
+    .tourney-empty-features b { font-size:19px; }
+    .tourney-empty-features span { color:#cbd5e1; font-size:.68rem; font-weight:750; line-height:1.35; }
+    .tourney-empty-footer { display:flex; align-items:center; gap:9px; color:#818ba3; font-size:.61rem; font-weight:850; letter-spacing:1.7px; }
+    .tourney-empty-pulse { width:7px; height:7px; border-radius:50%; background:#a78bfa; box-shadow:0 0 12px #8b5cf6; }
+    @media(max-width:520px) { .tourney-empty-state { min-height:350px; padding:30px 14px 22px; border-radius:18px; } .tourney-empty-emblem { width:76px; height:76px; border-radius:22px; } .tourney-empty-emblem span { font-size:36px; } .tourney-empty-copy { font-size:.8rem; } .tourney-empty-features { gap:6px; margin:21px 0 19px; } .tourney-empty-features div { flex-direction:column; gap:4px; min-height:68px; text-align:center; } .tourney-empty-features span { font-size:.61rem; } .tourney-empty-footer { font-size:.53rem; letter-spacing:1px; } }
 </style>
 </body>
 </html>
