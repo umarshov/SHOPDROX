@@ -336,6 +336,45 @@
     try{await ref("orders/"+currentUser.uid+"/"+key).set(order);await notify(acc.sellerUid,"Заявка на покупку",acc.title);closeModal("account-modal");toast("Заявка отправлена. Администратор свяжется для подтверждения сделки.","success");}catch(e){toast("Не удалось создать заявку.","error");}
   };
 
+
+  // Escape all public database fields before rendering them as HTML.
+  window.renderGames = function(list) {
+    const grid = document.getElementById("games-grid"); if (!grid) return;
+    grid.innerHTML = (list || []).map(function(g) {
+      const cover = safeImage(g.coverUrl);
+      const visual = cover ? '<img src="' + esc(cover) + '" alt="' + esc(g.name) + '" class="w-full h-full object-cover">' : esc(g.emoji || "🎮");
+      const price = g.packages && g.packages[0] ? esc(g.packages[0].price) : "—";
+      return '<div data-game-id="' + esc(g.id) + '" onclick="openOrderModal(' + arg(g.id) + ')" class="glass glass-hover rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between group relative overflow-hidden">' +
+        (g.badge ? '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-blue-600/90 text-[9px] font-extrabold text-white z-10">' + esc(g.badge) + '</span>' : '') +
+        '<div><div class="w-full aspect-square rounded-xl bg-gradient-to-br ' + esc(g.gradient || "from-blue-500 to-purple-600") + ' flex items-center justify-center text-4xl mb-3 overflow-hidden">' + visual + '</div><h3 class="font-display font-bold text-xs sm:text-sm text-white">' + esc(g.name) + '</h3><p class="text-[11px] text-slate-400">' + esc(g.currency) + '</p></div>' +
+        '<div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]"><span class="text-slate-400">от <strong class="text-white">' + price + ' TJS</strong></span><span class="text-blue-400">Купить →</span></div></div>';
+    }).join("");
+  };
+  window.renderAccounts = function(list) {
+    const grid = document.getElementById("accounts-grid"); if (!grid) return;
+    grid.innerHTML = (list || []).map(function(a) {
+      const photo = safeImage(a.screenshots && a.screenshots[0]);
+      return '<div class="glass glass-hover rounded-3xl overflow-hidden flex flex-col"><div class="relative h-44 bg-slate-900 overflow-hidden">' +
+        (photo ? '<img src="' + esc(photo) + '" alt="" class="w-full h-full object-cover">' : '') +
+        '<span class="absolute top-3 left-3 px-3 py-1 rounded-xl bg-black/70 text-xs font-bold">' + esc(a.game) + '</span></div>' +
+        '<div class="p-5 space-y-3 flex-1"><div class="text-xs text-slate-400">Продавец: ' + esc(a.seller) + '</div><h3 class="font-bold text-white">' + esc(a.title) + '</h3><p class="text-xs text-slate-300">' + esc((a.specs || []).join(" • ")) + '</p></div>' +
+        '<div class="px-5 pb-5 flex items-center justify-between"><strong class="text-white">' + esc(a.price) + ' TJS</strong><button onclick="openAccountModal(' + arg(a.id) + ')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Чат и покупка</button></div></div>';
+    }).join("") || '<div class="col-span-full glass rounded-2xl p-8 text-center text-slate-400 text-sm">Пока нет одобренных объявлений.</div>';
+  };
+  window.renderReviews = function() {
+    const grid = document.getElementById("reviews-list"); if (!grid) return;
+    grid.innerHTML = (reviewsData || []).map(function(r) {
+      return '<div class="p-4 rounded-2xl bg-[#090b10]/75 border border-white/10 space-y-2"><div class="flex justify-between"><span class="text-xs font-bold text-white">' + esc(r.author) + '</span><span class="text-amber-400 text-xs">' + "★".repeat(Math.max(1, Math.min(5, Number(r.rating) || 5))) + '</span></div><div class="text-[11px] font-semibold text-blue-400">' + esc(r.game) + '</div><p class="text-xs text-slate-300">' + esc(r.text) + '</p><div class="text-[10px] text-slate-500">' + esc(r.date) + '</div></div>';
+    }).join("") || '<p class="col-span-full text-xs text-slate-400 text-center py-8">Пока нет опубликованных отзывов.</p>';
+  };
+  window.renderCommunityChat = function() {
+    const box = document.getElementById("community-chat-messages"); if (!box) return;
+    box.innerHTML = (communityMessages || []).map(function(m) {
+      return '<div class="p-3 rounded-2xl bg-[#090b10]/80 border border-white/5 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold text-blue-300">' + esc(m.user) + '</span><span class="text-[10px] text-slate-500">' + esc(m.time) + '</span></div><p class="text-xs text-slate-300">' + esc(m.text) + '</p></div>';
+    }).join("") || '<p class="text-xs text-slate-400 text-center py-8">Сообщений пока нет.</p>';
+    box.scrollTop = box.scrollHeight;
+  };
+
   document.addEventListener("DOMContentLoaded", function () {
     ensureOverlays();
     listenPublicData();
