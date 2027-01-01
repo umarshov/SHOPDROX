@@ -33,7 +33,7 @@
     if (!$("shopdrox-admin-overlay")) {
       const a = document.createElement("div");
       a.id = "shopdrox-admin-overlay";
-      a.innerHTML = '<div id="shopdrox-admin-box"><div class="sdx-row" style="justify-content:space-between"><div><div style="font-weight:900;font-size:20px;color:#fff">SHOPDROX • Админ-панель</div><div class="sdx-muted">Управление магазином и заявками</div></div><button class="sdx-btn alt" onclick="shopdroxCloseAdmin()">Закрыть ✕</button></div><div id="shopdrox-admin-tabs" class="sdx-tabs"></div><div id="shopdrox-admin-content"></div></div>';
+      a.innerHTML = '<div id="shopdrox-admin-box"><div class="sdx-row" style="justify-content:space-between"><div><div style="font-weight:900;font-size:20px;color:#fff">Админ ⚙️</div><div class="sdx-muted">Управление магазином и заявками</div></div><button class="sdx-btn alt" onclick="shopdroxCloseAdmin()">Закрыть ✕</button></div><div id="shopdrox-admin-tabs" class="sdx-tabs"></div><div id="shopdrox-admin-content"></div></div>';
       a.addEventListener("click", (e) => { if (e.target === a) shopdroxCloseAdmin(); });
       document.body.appendChild(a);
     }
@@ -49,8 +49,8 @@
   function renderHeaderActions() {
     const box = $("auth-container");
     if (!box || !currentUser) return;
-    const adminButton = isAdmin ? '<button class="sdx-btn" onclick="shopdroxOpenAdmin()">Панель администратора</button>' : "";
-    box.insertAdjacentHTML("beforeend", '<div class="flex flex-wrap gap-1.5 mt-1">' + adminButton + '<button class="sdx-btn alt" onclick="shopdroxOpenUser()">Кабинет</button><button class="sdx-btn alt" onclick="shopdroxOpenNotifications()">🔔</button></div>');
+    const adminButton = isAdmin ? '<button type="button" class="sdx-btn" onclick="shopdroxOpenAdmin()">Админ ⚙️</button>' : "";
+    box.insertAdjacentHTML("beforeend", '<div class="sdx-header-actions flex flex-wrap gap-1.5 mt-1">' + adminButton + '<button type="button" class="sdx-btn alt" onclick="shopdroxOpenUser()">Кабинет</button><button type="button" class="sdx-btn alt" onclick="signOutShopDrox()">Выйти из аккаунта</button></div>');
   }
 
   function onAuth(user) {
@@ -62,8 +62,8 @@
       if (user) {
         const wrap = document.createElement("div");
         wrap.className = "sdx-header-actions flex flex-wrap gap-1.5 mt-1";
-        wrap.innerHTML = (isAdmin ? '<button class="sdx-btn" onclick="shopdroxOpenAdmin()">Панель администратора</button>' : "") +
-          '<button class="sdx-btn alt" onclick="shopdroxOpenUser()">Кабинет</button><button class="sdx-btn alt" onclick="shopdroxOpenNotifications()" aria-label="Уведомления">🔔</button>';
+        wrap.innerHTML = (isAdmin ? '<button type="button" class="sdx-btn" onclick="shopdroxOpenAdmin()">Админ ⚙️</button>' : "") +
+          '<button type="button" class="sdx-btn alt" onclick="shopdroxOpenUser()">Кабинет</button><button type="button" class="sdx-btn alt" onclick="signOutShopDrox()">Выйти из аккаунта</button>';
         box.appendChild(wrap);
       }
     }
