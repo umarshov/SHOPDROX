@@ -3527,7 +3527,7 @@
       <button type="button" class="brand-logo" onclick="switchTopSection('MAIN')">
         <span class="brand-crown" id="hdr-crown"></span>
         <span>
-          <span class="brand-name" aria-label="ShopDrox"><span aria-hidden="true">S</span><span aria-hidden="true">h</span><span aria-hidden="true">o</span><span aria-hidden="true">p</span><span aria-hidden="true">D</span><span aria-hidden="true">r</span><span aria-hidden="true">o</span><span aria-hidden="true">x</span></span><br>
+          <span class="brand-name" aria-label="ShopDrox"><span aria-hidden="true">S</span><span aria-hidden="true">h</span><span aria-hidden="true">o</span><span aria-hidden="true">p</span><span aria-hidden="true">D</span><span aria-hidden="true">r</span><span aria-hidden="true">o</span><span aria-hidden="true">x</span></span><br><span class="brand-sub">GAME STORE &amp; CYBER ARENA</span>
           
         </span>
       </button>
@@ -3536,6 +3536,7 @@
         <button type="button" class="nav-pill active" data-sec="MAIN" onclick="switchTopSection('MAIN')">
           <span class="ico" id="nav-ico-main"></span> Главная
         </button>
+        <button type="button" class="nav-pill" data-sec="WALLET" onclick="switchTopSection('WALLET')"><span aria-hidden="true">✦</span> Донат</button>
         <button type="button" class="nav-pill" data-sec="REVIEWS" onclick="switchTopSection('REVIEWS')">
           <span class="ico" id="nav-ico-rev"></span> Отзывы
         </button>
@@ -3610,7 +3611,7 @@
     <nav class="sdx-drawer-nav">
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('MAIN')"><span>🏠</span> Главная</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REVIEWS')"><span>⭐</span> Отзывы</button>
-      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('ACCOUNTS')"><span>🛒</span> Продажа аккаунтов</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('ACCOUNTS')"><span>🛒</span> Аккаунты</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('COMMUNITY')"><span>🖼️</span> Аватарки</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('DONATORS')"><span>🏆</span> Топ донатеры</button>
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('TOURNAMENTS')"><span>🎮</span> Турниры</button>
@@ -3648,6 +3649,75 @@
     @media(max-width:700px){.sdx-games-drawer{width:100vw;padding:18px 15px}.sdx-drawer-nav,.sdx-drawer-game-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sdx-drawer-nav button,.sdx-drawer-nav a{font-size:.76rem;padding:9px}.promo-banner-card{min-height:132px!important;padding:.68rem!important}.promo-strip-wrap{padding:.48rem!important}}
     @media(prefers-reduced-motion:reduce){.sdx-games-drawer,.sdx-games-drawer-backdrop,.promo-banner-card,.promo-garland{animation:none!important;transition:none!important}}
   </style>
+  <style id="shopdrox-reference-layout">
+:root{--bg-dark:#080a12;--bg-panel:rgba(15,18,31,.94);--bg-card:rgba(17,20,34,.96);--red-main:#8b5cf6;--red-glow:rgba(139,92,246,.38);--red-border:rgba(129,140,248,.34);--text-muted:#aeb5c7}
+body{background-color:#080a12!important;background-image:linear-gradient(rgba(118,132,170,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(118,132,170,.075) 1px,transparent 1px),radial-gradient(ellipse at 76% 35%,rgba(111,44,191,.17),transparent 42%),linear-gradient(180deg,#080a12 0%,#0a0b15 60%,#080910 100%)!important;background-size:45px 45px,45px 45px,auto,auto;background-attachment:fixed}
+#bg-ambient-layer{opacity:.42}
+header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,163,184,.2)!important;box-shadow:0 8px 26px rgba(0,0,0,.32)!important}
+.header-inner{max-width:1220px!important;min-height:68px;padding:10px 0!important;flex-wrap:nowrap!important;gap:22px!important}
+.brand-logo{gap:11px;flex-shrink:0}
+.brand-crown{width:42px!important;height:42px!important;border-radius:12px!important;background:linear-gradient(135deg,#172b58,#2563eb 55%,#9333ea)!important;border:1px solid rgba(147,197,253,.7);color:#dbeafe!important;box-shadow:0 0 18px rgba(99,102,241,.28)!important}
+.brand-name{font-size:1.42rem!important;letter-spacing:1px!important}.brand-name span{color:#fff!important}
+.brand-sub{display:inline-block;font-size:.55rem;letter-spacing:1.7px;color:#8ea5d6;text-transform:uppercase;margin-top:3px;font-weight:800}
+.top-nav{flex:1;justify-content:center;gap:17px!important;flex-wrap:nowrap!important}
+.nav-pill{background:transparent!important;border:1px solid transparent!important;color:#d7dbea!important;padding:.48rem .3rem!important;border-radius:8px!important;font-size:.82rem!important;font-weight:700!important}
+.nav-pill:hover,.nav-pill.active{background:rgba(79,70,229,.16)!important;border-color:rgba(129,140,248,.25)!important;color:#fff!important;box-shadow:none!important}
+.nav-pill[data-sec="MAIN"],.nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:none!important}
+.nav-pill[data-sec="WALLET"]{color:#dbeafe!important}
+.header-right{flex-shrink:0;gap:9px!important;flex-wrap:nowrap!important}
+.wallet-top-btn{background:rgba(255,255,255,.045)!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:13px!important;padding:.55rem .8rem!important}
+.google-chip{background:linear-gradient(110deg,#2563eb,#9333ea)!important;border:1px solid rgba(196,181,253,.45)!important;border-radius:13px!important;padding:.58rem .85rem!important;box-shadow:0 6px 22px rgba(79,70,229,.25)}
+.cooperation-link{display:none!important}
+.main-shell{display:block!important;max-width:1220px!important;width:calc(100% - 40px)!important;margin:1.15rem auto 2.5rem!important;padding:0!important}
+.main-shell>.side-panel{display:none!important}.center-col{gap:1.35rem!important}
+.sdx-reference-hero{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(380px,.94fr);align-items:center;gap:clamp(28px,5vw,72px);padding:1.4rem 0 3.6rem}
+.sdx-reference-copy{min-width:0}
+.sdx-reference-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:.42rem .85rem;border:1px solid rgba(96,165,250,.36);border-radius:999px;background:rgba(37,99,235,.12);color:#a9c9ff;font-size:.72rem;font-weight:800;margin-bottom:1.25rem}
+.sdx-reference-copy h1{max-width:650px;font-size:clamp(2.7rem,5.2vw,4.25rem);line-height:.99;letter-spacing:-2px;font-weight:900;color:#fff;margin:0 0 1.25rem}
+.sdx-reference-copy h1 span{display:inline;background:linear-gradient(100deg,#60a5fa 0%,#a78bfa 52%,#d8b4fe 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sdx-reference-copy p{max-width:640px;color:#aeb5c7;font-size:1rem;line-height:1.65;margin-bottom:1.25rem}
+.sdx-reference-search{display:flex;align-items:center;gap:8px;width:min(100%,610px);padding:7px;border:1px solid rgba(148,163,184,.25);border-radius:16px;background:rgba(15,18,29,.94);box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.sdx-reference-search input{flex:1;min-width:0;min-height:42px!important;padding:0 14px!important;border:0!important;outline:none;background:transparent!important;color:#fff!important;font-size:.9rem!important}
+.sdx-reference-search .btn-red{min-height:42px;border:0;border-radius:12px;padding:.55rem 1.1rem;background:linear-gradient(110deg,#2563eb,#9333ea)!important;box-shadow:none}
+.sdx-reference-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:1.55rem}
+.sdx-reference-stats div{min-width:125px;padding:.8rem .95rem;border:1px solid rgba(148,163,184,.2);border-radius:15px;background:rgba(16,19,31,.8);display:flex;flex-direction:column;gap:3px}
+.sdx-reference-stats strong{font-size:1.22rem;line-height:1.1;color:#fff;font-weight:900}.sdx-reference-stats span{font-size:.7rem;color:#9da7bd}
+.sdx-reference-promo{min-width:0}
+#sdx-reference-layout~.main-shell{}
+#sdx-reference-layout{}
+#view-MAIN #ad-carousel-box{margin:0!important;padding:1.25rem!important;min-height:380px;display:flex;flex-direction:column;justify-content:center;border:1px solid rgba(167,139,250,.48)!important;border-radius:27px!important;background:linear-gradient(145deg,rgba(24,36,68,.98),rgba(48,25,78,.98) 72%,rgba(18,19,37,.98))!important;box-shadow:0 0 0 1px rgba(99,102,241,.08),0 0 36px rgba(124,58,237,.27),0 22px 55px rgba(0,0,0,.3)!important}
+.promo-garland{display:none!important}.promo-cards-row{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+.promo-banner-left,.promo-banner-right{display:none!important}
+.promo-banner-card.promo-banner-feature{min-height:290px!important;padding:1.5rem!important;border-radius:18px!important;background:linear-gradient(135deg,#1e3a8a,#5b21b6 72%,#312e81)!important;border:1px solid rgba(196,181,253,.25)!important}
+.promo-banner-content{max-width:92%!important}.promo-badge-pill{background:rgba(15,23,42,.48)!important;border:1px solid rgba(196,181,253,.3)}
+.promo-big-title{font-size:clamp(1.25rem,2vw,1.7rem)!important;line-height:1.18!important}.promo-sub-title{font-size:.9rem!important;line-height:1.5}
+.promo-cta-btn,.promo-cta-btn.c0,.promo-cta-btn.c1,.promo-cta-btn.c2{background:linear-gradient(110deg,#2563eb,#9333ea)!important;border-radius:11px!important}
+.promo-footer-strip{border-top:1px solid rgba(196,181,253,.18);padding-top:.85rem;margin-top:.85rem}.promo-arrow-btn{border-radius:11px!important;width:36px;height:36px}
+#catalog-section{margin-top:0!important}.section-box{background:rgba(12,15,25,.72)!important;border:1px solid rgba(148,163,184,.17)!important;border-radius:20px!important;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.section-heading{font-size:1.75rem!important;font-weight:900!important;color:#fff!important}
+.tabs-bar .tab-btn,.tabs-bar button{border-radius:11px!important;background:rgba(255,255,255,.035)!important;border-color:rgba(148,163,184,.22)!important}
+.tabs-bar .active,.tabs-bar button.active{background:linear-gradient(110deg,#2563eb,#9333ea)!important;border-color:transparent!important}
+.market-card,.account-card,.review-card,.tourney-card{border-color:rgba(148,163,184,.2)!important;border-radius:17px!important;background:rgba(16,19,31,.94)!important}
+@media(max-width:1050px){.header-inner{gap:12px!important}.top-nav{gap:8px!important}.sdx-reference-hero{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:24px}.sdx-reference-copy h1{font-size:clamp(2.45rem,5vw,3.6rem)}}
+@media(max-width:760px){
+.header-inner{width:calc(100% - 24px)!important;max-width:none!important;flex-wrap:wrap!important;justify-content:space-between!important;padding:9px 0!important}
+.brand-crown{width:38px!important;height:38px!important}.brand-name{font-size:1.18rem!important}.brand-sub{font-size:.48rem;letter-spacing:1.1px}
+.header-right{margin-left:auto;gap:6px!important}.wallet-top-btn{padding:.45rem .55rem!important;font-size:.68rem!important}.google-chip{padding:.45rem .58rem!important;font-size:.68rem!important}
+.top-nav{order:3;flex:0 0 100%;width:100%;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;gap:8px!important;padding:2px 0 4px}.top-nav::-webkit-scrollbar{display:none}
+.nav-pill{flex:0 0 auto;font-size:.74rem!important;padding:.42rem .58rem!important}
+.main-shell{width:calc(100% - 24px)!important;margin:.65rem auto 1.5rem!important}
+.sdx-reference-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:.75rem 0 1.5rem}
+.sdx-reference-copy h1{font-size:clamp(2.25rem,10vw,3.35rem);letter-spacing:-1.4px;margin-bottom:.9rem}
+.sdx-reference-copy p{font-size:.9rem;line-height:1.55}.sdx-reference-eyebrow{font-size:.62rem;margin-bottom:.9rem}
+.sdx-reference-search{width:100%}.sdx-reference-search input{font-size:16px!important;padding:0 8px!important}
+.sdx-reference-stats{gap:7px;margin-top:1rem}.sdx-reference-stats div{min-width:0;flex:1;padding:.65rem .7rem}
+.sdx-reference-stats strong{font-size:1rem}.sdx-reference-stats span{font-size:.62rem}
+#view-MAIN #ad-carousel-box{min-height:280px;padding:.75rem!important;border-radius:19px!important}
+.promo-banner-card.promo-banner-feature{min-height:225px!important;padding:1rem!important}.promo-big-title{font-size:1.25rem!important}
+.section-heading{font-size:1.35rem!important}
+}
+@media(max-width:420px){.header-right{gap:4px!important}.wallet-top-btn{font-size:.62rem!important;padding:.4rem .42rem!important}.google-chip{font-size:.62rem!important;padding:.4rem .45rem!important}.sdx-reference-stats div{padding:.58rem .5rem}.sdx-reference-stats strong{font-size:.9rem}}
+</style>
   <div class="main-shell">
     <aside class="side-panel" aria-label="Каталог игр">
       <div>
@@ -3659,7 +3729,26 @@
 
     <main class="center-col">
       <div class="sub-view active" id="view-MAIN">
-        <section class="promo-strip-wrap" id="ad-carousel-box" aria-label="Промо-баннеры и акции" onmouseenter="pauseAdAutoPlay(true)" onmouseleave="pauseAdAutoPlay(false)" onfocusin="pauseAdAutoPlay(true)" onfocusout="pauseAdAutoPlay(false)">
+        <section class="sdx-reference-hero" aria-label="ShopDrox — игровой магазин">
+          <div class="sdx-reference-copy">
+            <div class="sdx-reference-eyebrow">✦ МОМЕНТАЛЬНЫЙ ИГРОВОЙ СЕРВИС · ОПЛАТА В TJS</div>
+            <h1>Моментальный <span>игровой донат</span> и проверенные аккаунты</h1>
+            <p>Пополняйте игровые балансы, находите нужные товары и выбирайте аккаунты. Участвуйте в турнирах SHOPDROX и общайтесь с игровым сообществом.</p>
+            <form class="sdx-reference-search" role="search" onsubmit="event.preventDefault();document.getElementById('game-search').value=document.getElementById('sdx-hero-search').value;renderGamesGrid();document.getElementById('catalog-section').scrollIntoView({behavior:'smooth',block:'start'});">
+              <input id="sdx-hero-search" type="search" placeholder="Найти игру или сервис (PUBG, Free Fire, Steam...)" aria-label="Найти игру или сервис" oninput="document.getElementById('game-search').value=this.value;renderGamesGrid()">
+              <button type="submit" class="btn-red">Найти</button>
+            </form>
+            <div class="sdx-reference-stats">
+              <div><strong>14</strong><span>игр и сервисов</span></div>
+              <div><strong>TJS</strong><span>валюта магазина</span></div>
+              <div><strong>SHOPDROX</strong><span>игровая площадка</span></div>
+            </div>
+          </div>
+          <div class="sdx-reference-promo">
+            <div class="sdx-reference-promo-kicker">🏆 SHOPDROX · НОВОСТИ И АКЦИИ</div>
+            <div class="sdx-reference-promo-note">Турниры, специальные предложения и новости магазина</div>
+          </div>
+          <section class="promo-strip-wrap" id="ad-carousel-box" aria-label="Промо-баннеры и акции" onmouseenter="pauseAdAutoPlay(true)" onmouseleave="pauseAdAutoPlay(false)" onfocusin="pauseAdAutoPlay(true)" onfocusout="pauseAdAutoPlay(false)">
           <div class="promo-garland" aria-hidden="true"></div>
           <div class="promo-cards-viewport">
             <button type="button" class="promo-arrow-btn left" onclick="prevAdSlide()" aria-label="Предыдущий рекламный слайд">‹</button>
@@ -3676,6 +3765,7 @@
               🖼 Реклама и товары
             </button>
           </div>
+        </section>
         </section>
 
         <section class="section-box" id="catalog-section" style="margin-top:0.85rem;">
