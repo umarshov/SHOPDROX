@@ -4618,11 +4618,7 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.91 46.98 24.55z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           <span>Google</span>
         </button>
-        <div class="telegram-login-wrap sdx-auth-telegram">
-          <div class="sdx-telegram-visual" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M5.15 11.55 18.1 6.56c.6-.22 1.12.15.92 1.08l-2.2 10.37c-.16.74-.6.92-1.22.57l-3.4-2.5-1.64 1.58c-.18.18-.33.33-.68.33l.24-3.47 6.32-5.71c.28-.24-.06-.38-.43-.14l-7.81 4.92-3.37-1.05c-.73-.23-.75-.73.32-.99Z" fill="#229ED9"/></svg>
-            <span>Telegram</span>
-          </div>
+        <div class="telegram-login-wrap sdx-auth-telegram" aria-label="Войти через Telegram">
           <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="ShopDroxAuthBot" data-size="large" data-radius="12" data-userpic="false" data-onauth="onTelegramAuth(user)" data-request-access="write"></script>
         </div>
         <button type="button" class="auth-provider-button sdx-auth-facebook" onclick="signInWithFacebookAccount()">
@@ -4679,29 +4675,26 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       .sdx-auth-telegram iframe{height:54px!important}
     }
 
-    /* Telegram: branded visual button with the real official login widget layered over it */
-    .sdx-auth-telegram{position:relative!important;isolation:isolate!important;overflow:hidden!important}
-    .sdx-auth-telegram .sdx-telegram-visual{
-      display:flex!important;position:absolute!important;inset:0!important;z-index:1!important;
-      align-items:center!important;justify-content:center!important;gap:10px!important;
-      color:#fff!important;font-size:.94rem!important;font-weight:800!important;
-      pointer-events:none!important
-    }
-    .sdx-auth-telegram .sdx-telegram-visual svg{
-      display:block!important;width:24px!important;height:24px!important;flex:0 0 24px!important
+    /* Telegram: use the real visible Telegram Login Widget; no invisible overlay */
+    .sdx-auth-telegram{
+      position:relative!important;display:flex!important;align-items:center!important;
+      justify-content:center!important;width:100%!important;min-width:0!important;
+      height:58px!important;min-height:58px!important;overflow:visible!important;
+      padding:0!important;margin:0!important;background:transparent!important;
+      border:0!important;box-shadow:none!important;border-radius:14px!important
     }
     .sdx-auth-telegram iframe{
-      position:absolute!important;inset:0!important;z-index:2!important;
-      display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
-      height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
-      border:0!important;opacity:0!important;visibility:visible!important;
+      position:static!important;display:block!important;width:100%!important;
+      max-width:100%!important;min-width:0!important;height:58px!important;
+      min-height:58px!important;margin:0 auto!important;padding:0!important;
+      border:0!important;opacity:1!important;visibility:visible!important;
       pointer-events:auto!important;cursor:pointer!important
     }
     @media(max-width:380px){
-      .sdx-auth-telegram .sdx-telegram-visual{font-size:.88rem!important;gap:8px!important}
-      .sdx-auth-telegram .sdx-telegram-visual svg{width:21px!important;height:21px!important;flex-basis:21px!important}
+      .sdx-auth-telegram{height:54px!important;min-height:54px!important}
+      .sdx-auth-telegram iframe{height:54px!important;min-height:54px!important}
     }
-</style>
+  </style>
       <div id="user-data-action-status" style="font-size:0.78rem; color:#86efac; margin-top:8px;"></div>
     </div>
   </div>
