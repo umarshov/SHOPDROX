@@ -3662,7 +3662,13 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
 .top-nav{flex:1;justify-content:center;gap:17px!important;flex-wrap:nowrap!important}
 .nav-pill{background:transparent!important;border:1px solid transparent!important;color:#d7dbea!important;padding:.48rem .3rem!important;border-radius:8px!important;font-size:.82rem!important;font-weight:700!important}
 .nav-pill:hover,.nav-pill.active{background:rgba(79,70,229,.16)!important;border-color:rgba(129,140,248,.25)!important;color:#fff!important;box-shadow:none!important}
-.nav-pill[data-sec="MAIN"],.nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:none!important}
+.nav-pill[data-sec="COMMUNITY"],.nav-pill[data-sec="DONATORS"],.nav-pill[data-sec="REFERRALS"]{display:none!important}
+.nav-pill[data-sec="MAIN"]{display:inline-flex!important;order:0}
+.nav-pill[data-sec="WALLET"]{order:1}
+.nav-pill[data-sec="REVIEWS"]{order:2}
+.top-nav .cooperation-link{display:inline-flex!important;order:3}
+.nav-pill[data-sec="ACCOUNTS"]{order:4}
+.nav-pill[data-sec="TOURNAMENTS"]{order:5}
 .nav-pill[data-sec="WALLET"]{color:#dbeafe!important;order:1}
 .nav-pill[data-sec="ACCOUNTS"]{order:2}
 .nav-pill[data-sec="TOURNAMENTS"]{order:3}
