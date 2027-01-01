@@ -455,6 +455,19 @@
               <span class="text-[11px] text-slate-500">Пакеты и цены</span>
             </div>
             <div id="detail-packages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+          <div id="detail-admin-cover-editor" class="hidden mt-5 p-4 rounded-2xl border border-purple-500/30 bg-purple-500/5 space-y-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-purple-300">Только для администратора</span>
+              <h3 class="text-sm font-bold text-white mt-1">Изменить обложки по ссылке</h3>
+              <p class="text-[11px] text-slate-400 mt-1">Вставьте прямые HTTPS-ссылки на изображения игры и товаров. Изменения увидят все посетители.</p>
+            </div>
+            <label class="block text-xs font-semibold text-slate-300">Ссылка на обложку игры</label>
+            <input id="detail-admin-game-cover-url" type="url" placeholder="https://example.com/game-cover.jpg" class="w-full px-3 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-xs text-white focus:outline-none focus:border-purple-500">
+            <div id="detail-admin-package-cover-urls" class="space-y-3"></div>
+            <button type="button" onclick="shopdroxSaveDetailCovers()" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white text-xs font-bold">Сохранить обложки</button>
+            <p id="detail-admin-cover-status" class="text-[11px] text-slate-400"></p>
+          </div>
           </div>
         </div>
 
@@ -471,13 +484,6 @@
           <div>
             <h3 class="text-xs font-semibold text-slate-300 mb-2">Способ оплаты (TJS)</h3>
             <div id="detail-payment-methods" class="grid grid-cols-2 gap-2"></div>
-          </div>
-          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-blue-500/10 border border-blue-500/25">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-blue-300">Скидка 2%</div>
-              <p class="text-[11px] text-slate-400">Бонус при активации</p>
-            </div>
-            <button id="detail-discount-btn" type="button" onclick="toggleTgDiscount()" class="shrink-0 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Применить</button>
           </div>
           <div class="pt-4 border-t border-white/10 flex items-end justify-between gap-3">
             <div>
@@ -621,17 +627,6 @@
           </div>
         </div>
 
-        <!-- Промокод / Скидка за Telegram -->
-        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25">
-          <div class="text-xs">
-            <span class="font-bold text-blue-300">Скидка 2% за подписку на Telegram</span>
-            <p class="text-slate-400 text-[11px]">Активируйте бонус в один клик</p>
-          </div>
-          <button id="tg-discount-btn" type="button" onclick="toggleTgDiscount()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">
-            Применить -2%
-          </button>
-        </div>
-
         <!-- Итоговая сумма и кнопка оплаты -->
         <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-4">
           <div>
@@ -722,12 +717,11 @@
     const promoSlides = [
       {
         badge: '🔥 АКЦИЯ СООБЩЕСТВА',
-        title: 'Скидка 2% на любой донат за подписку на Telegram',
+        title: 'Пополняйте игры в SHOPDROX',
         desc: 'Подпишитесь на официальный канал @shopdrox, забирайте ежедневные промокоды на UC и алмазы и экономьте на каждом заказе.',
-        cta: 'Активировать скидку 2%',
+        cta: 'Выбрать игру',
         action: () => {
-          tgDiscountActive = true;
-          showToast('Скидка 2% за Telegram-канал активирована для всех заказов!', 'success');
+          document.getElementById('donate-catalog').scrollIntoView({ behavior: 'smooth' });
         },
         glow: 'bg-blue-500/30',
       },
@@ -1020,7 +1014,6 @@
     let selectedGame = null;
     let selectedPackageIndex = 0;
     let selectedPaymentId = 'dc';
-    let tgDiscountActive = false;
     let tournamentSlots = 0;
     let tournamentJoined = false;
 
@@ -1234,22 +1227,9 @@
       renderPaymentMethods();
     }
 
-    function toggleTgDiscount() {
-      tgDiscountActive = !tgDiscountActive;
-      const btn = document.getElementById('tg-discount-btn');
-      btn.textContent = tgDiscountActive ? '✓ Активно (-2%)' : 'Применить -2%';
-      btn.className = tgDiscountActive
-        ? 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition-colors'
-        : 'px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors';
-      updateModalTotal();
-    }
-
     function updateModalTotal() {
       if (!selectedGame) return;
       let price = selectedGame.packages[selectedPackageIndex].price;
-      if (tgDiscountActive) {
-        price = price * 0.98;
-      }
       document.getElementById('modal-total-price').textContent = `${price.toFixed(2)} TJS`;
     }
 
