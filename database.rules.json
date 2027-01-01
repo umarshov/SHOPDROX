@@ -833,14 +833,16 @@
               ".validate": false
             }
           }
-        }
+        },
+        ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'"
       },
       "wallets": {
         "$uid": {
           ".read": "auth !== null && (auth.uid === $uid || auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com')",
           ".write": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'",
           ".validate": "newData.hasChildren(['balance','updatedAt']) && newData.child('balance').isNumber() && newData.child('balance').val() >= 0 && newData.child('balance').val() <= 10000000 && newData.child('updatedAt').isNumber()"
-        }
+        },
+        ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'"
       },
       "walletRequests": {
         "$uid": {
@@ -870,7 +872,8 @@
               ".validate": false
             }
           }
-        }
+        },
+        ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'"
       },
       "communityChat": {
         ".read": true,
@@ -1035,7 +1038,8 @@
               ".validate": false
             }
           }
-        }
+        },
+        ".read": "auth !== null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'akhmedhalimov649@gmail.com'"
       }
     }
   }
