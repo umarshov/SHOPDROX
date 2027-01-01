@@ -132,9 +132,11 @@
     const rows = Object.keys(coreData.tournaments || {}).map((k) => coreData.tournaments[k]).filter((t) => t && t.status !== "draft");
     if (!rows.length) { host.innerHTML = '<div class="glass rounded-2xl p-5 text-sm text-slate-400">Опубликованных турниров пока нет.</div>'; return; }
     host.innerHTML = rows.map((t) => {
-      const count = Object.keys(t.registrations || {}).length;
+      const registrations = Object.values(t.registrations || {});
+      const count = registrations.length;
+      const slots = Array.from({length:Math.min(256,Number(t.maxPlayers||48))},(_,i)=>registrations[i] ? esc(registrations[i].displayName) : "Свободно");
       const joined = currentUser && t.registrations && t.registrations[currentUser.uid];
-      return '<div class="glass rounded-2xl p-5 space-y-2"><div class="flex justify-between gap-3"><strong class="text-white">' + esc(t.title) + '</strong><span class="text-xs text-purple-300">' + esc(t.game) + '</span></div><p class="text-xs text-slate-300">' + esc(t.description || "") + '</p><div class="text-xs text-slate-400">' + count + ' / ' + Number(t.maxPlayers || 48) + ' участников • Приз: ' + esc(t.prize || "Не указан") + '</div><button class="sdx-btn ' + (joined ? "good" : "") + '" onclick="shopdroxJoinTournament(' + arg(t.id) + ')" ' + (joined || t.status !== "open" || count >= Number(t.maxPlayers || 48) ? "disabled" : "") + '>' + (joined ? "Вы зарегистрированы" : "Участвовать") + '</button></div>';
+      return '<div class="glass rounded-2xl p-5 space-y-2"><div class="flex justify-between gap-3"><strong class="text-white">' + esc(t.title) + '</strong><span class="text-xs text-purple-300">' + esc(t.game) + '</span></div><p class="text-xs text-slate-300">' + esc(t.description || "") + '</p><div class="text-xs text-slate-400">' + count + ' / ' + Number(t.maxPlayers || 48) + ' участников • Приз: ' + esc(t.prize || "Не указан") + '</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2">' + slots.map((name,i)=>'<div class="rounded-lg bg-black/30 border border-white/5 px-2 py-1 text-[10px] text-slate-300">#' + (i+1) + ' ' + name + '</div>').join("") + '</div><button class="sdx-btn ' + (joined ? "good" : "") + '" onclick="shopdroxJoinTournament(' + arg(t.id) + ')" ' + (joined || t.status !== "open" || count >= Number(t.maxPlayers || 48) ? "disabled" : "") + '>' + (joined ? "Вы зарегистрированы" : "Участвовать") + '</button></div>';
     }).join("");
   }
 
@@ -248,7 +250,7 @@
     const rows=Object.values(coreData.reviews||{}).sort((a,b)=>b.createdAt-a.createdAt);
     host.innerHTML='<h3 class="text-white font-bold">Отзывы</h3>'+(rows.map((r)=>'<div class="sdx-item"><div class="sdx-row justify-between"><strong class="text-white">'+esc(r.author)+' • '+esc(r.game)+'</strong><span class="sdx-muted">'+esc(r.status)+'</span></div><p class="text-xs text-slate-300 mt-2">'+esc(r.text)+'</p><div class="sdx-row mt-2"><button class="sdx-btn good" onclick="shopdroxModerateReview('+arg(r.id)+',\'published\')">Опубликовать</button><button class="sdx-btn bad" onclick="shopdroxModerateReview('+arg(r.id)+',\'rejected\')">Отклонить</button></div></div>').join("")||'<p class="sdx-muted">Отзывов пока нет.</p>');
   }
-  window.shopdroxModerateReview=async(k,s)=>{await ref("reviews/"+k+"/status").set(s);toast("Отзыв обновлён.","success");};
+  window.shopdroxModerateReview=async(k,s)=>{const review=coreData.reviews[k];await ref("reviews/"+k+"/status").set(s);if(review&&review.ownerUid)await notify(review.ownerUid,"Модерация отзыва","Статус вашего отзыва: "+s);toast("Отзыв обновлён.","success");};
 
   async function uploadFile(file,path) {
     if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size>8*1024*1024) throw new Error("invalid image");
@@ -343,7 +345,7 @@
     body.innerHTML='<div class="space-y-3"><h3 class="text-white font-bold text-xl">'+esc(listing.title)+'</h3><p class="text-xs text-slate-400">'+esc(listing.game)+' • Продавец: '+esc(listing.sellerName)+'</p><div id="sdx-account-chat" class="max-h-60 overflow-y-auto space-y-2 bg-black/30 rounded-xl p-3"></div><form id="sdx-account-chat-form" class="flex gap-2"><input id="sdx-account-chat-input" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/40 text-white" placeholder="Написать сообщение..." required><button class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Отправить</button></form></div>';
     chatRef.limitToLast(60).on("value",(s)=>{$("sdx-account-chat").innerHTML=Object.values(s.val()||{}).sort((a,b)=>a.createdAt-b.createdAt).map((m)=>'<div class="rounded-lg bg-white/5 p-2 text-xs"><strong class="text-blue-300">'+esc(m.senderName)+'</strong><p class="text-slate-200">'+esc(m.text)+'</p></div>').join("");});
     $("sdx-account-chat-form").onsubmit=async(e)=>{e.preventDefault();const text=$("sdx-account-chat-input").value.trim();if(!text)return;const key=id(),recipient=currentUser.uid===sellerUid?buyerUid:sellerUid;try{await chatRef.child(key).set({id:key,senderUid:currentUser.uid,senderName:(currentUser.displayName||"Пользователь").slice(0,60),text:text.slice(0,1000),createdAt:now()});const nid=id();await ref("notifications/"+recipient+"/"+nid).set({id:nid,title:"Новое сообщение по аккаунту",text:listing.title,createdAt:now(),read:false,senderUid:currentUser.uid,recipientUid:recipient,type:"account_message",listingId:listingId,sellerUid:sellerUid,buyerUid:buyerUid,messageId:key});$("sdx-account-chat-input").value="";}catch(err){toast("Не удалось отправить сообщение.","error");}};
-    $("account-modal").classList.remove("hidden");$("account-modal").classList.add("flex");
+    shopdroxCloseUser();$("account-modal").classList.remove("hidden");$("account-modal").classList.add("flex");
   };
 
   window.shopdroxBuyAccount=async function(accId){
