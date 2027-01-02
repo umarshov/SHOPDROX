@@ -13606,3 +13606,63 @@ function switchWalletMode(mode) {
   #sdx-bot-panel .sdx-bot-category-copy small{font-size:6px!important}
 }
 </style>
+
+
+<style id="shopdrox-mobile-fast-and-guide-v2">
+/* Только телефоны: содержимое показывается сразу, без анимаций появления и задержек. */
+@media (max-width:700px){
+  .main-shell,
+  .main-shell *,
+  #view-MAIN,
+  #view-MAIN *,
+  #view-GAME,
+  #view-GAME *,
+  #view-PROFILE,
+  #view-PROFILE *,
+  #view-WALLET,
+  #view-WALLET *,
+  #view-ACCOUNT,
+  #view-ACCOUNT *,
+  #view-REFERRALS,
+  #view-REFERRALS *,
+  #view-COMMUNITY,
+  #view-COMMUNITY *,
+  #view-DONATORS,
+  #view-DONATORS *,
+  #view-TOURNAMENTS,
+  #view-TOURNAMENTS *{
+    animation:none!important;
+    animation-delay:0s!important;
+    transition:none!important;
+    transition-delay:0s!important;
+    scroll-behavior:auto!important;
+  }
+  /* Не затрагиваем анимированный снег и фоновые кристаллы. */
+  #snow-layer,#snow-layer *,
+  #bg-ambient-layer,#bg-ambient-layer::before,#bg-ambient-layer::after{
+    animation-duration:initial;
+  }
+
+  /* Убираем длинную служебную подпись под каталогом только на телефоне. */
+  #main-page-bottom-note{display:none!important}
+
+  /* Четыре шага — компактно, но с читаемым текстом. */
+  #view-MAIN .main-about{margin-top:10px!important;padding:12px 10px!important}
+  #view-MAIN .main-about-head{gap:8px!important;margin-bottom:10px!important}
+  #view-MAIN .main-about-mark{width:28px!important;height:28px!important;min-width:28px!important;font-size:14px!important}
+  #view-MAIN .main-about-head h2{font-size:15px!important;line-height:1.25!important;margin:0 0 4px!important}
+  #view-MAIN .main-about-intro{font-size:10.5px!important;line-height:1.4!important;margin:0!important}
+  #view-MAIN .main-about-steps{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-top:10px!important}
+  #view-MAIN .main-about-step{min-width:0!important;padding:9px 8px!important;border-radius:10px!important}
+  #view-MAIN .main-about-step-num{font-size:9px!important;line-height:1.2!important;letter-spacing:.5px!important}
+  #view-MAIN .main-about-step strong{display:block!important;font-size:11px!important;line-height:1.25!important;margin:4px 0!important}
+  #view-MAIN .main-about-step p{font-size:9.5px!important;line-height:1.35!important;margin:0!important;overflow-wrap:anywhere!important}
+  #view-MAIN .main-about-foot{font-size:9.5px!important;line-height:1.4!important;margin-top:9px!important;padding:9px!important}
+}
+@media (max-width:380px){
+  #view-MAIN .main-about-steps{gap:6px!important}
+  #view-MAIN .main-about-step{padding:8px 7px!important}
+  #view-MAIN .main-about-step strong{font-size:10.5px!important}
+  #view-MAIN .main-about-step p{font-size:9px!important}
+}
+</style>
