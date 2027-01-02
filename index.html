@@ -12947,6 +12947,13 @@ function switchWalletMode(mode) {
     display:flex!important;order:0!important;width:100%!important;max-width:none!important;
     margin:0 0 2px!important;
   }
+  .main-shell>.side-panel:first-child .sdx-hamburger-only,
+  .main-shell>.side-panel:first-child #cat-burger-btn{display:none!important}
+  #view-MAIN #sdx-review-ticker{
+    order:1!important;display:block!important;width:100%!important;
+    margin:0 0 2px!important;padding:10px 0!important;border-radius:15px!important;
+  }
+
   #view-MAIN .sdx-reference-promo{display:contents!important}
   #view-MAIN #ad-carousel-box{
     order:1!important;width:100%!important;min-height:205px!important;
@@ -12966,11 +12973,9 @@ function switchWalletMode(mode) {
   function placeMobileReviewTicker(){
     if(!window.matchMedia || !window.matchMedia('(max-width:700px)').matches) return;
     var ticker=document.getElementById('sdx-review-ticker');
-    var ad=document.getElementById('ad-carousel-box');
-    if(ticker && ad && ad.parentNode && ticker.parentNode!==ad.parentNode){
-      ad.insertAdjacentElement('afterend',ticker);
-    } else if(ticker && ad && ticker.previousElementSibling!==ad){
-      ad.insertAdjacentElement('afterend',ticker);
+    var search=document.querySelector('#view-MAIN .sdx-reference-search');
+    if(ticker && search && search.parentNode && ticker.previousElementSibling!==search){
+      search.insertAdjacentElement('afterend',ticker);
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeMobileReviewTicker,{once:true});
