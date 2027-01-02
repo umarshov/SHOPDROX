@@ -5317,6 +5317,24 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       #sdx-bot-panel{right:8px!important;bottom:136px!important;width:min(280px,calc(100vw - 16px))!important;max-width:280px!important;height:min(360px,48dvh)!important;max-height:calc(100dvh - 152px)!important}
     }
   </style>
+
+
+  <style id="shopdrox-profile-support-shortcut-v1">
+    .sdx-profile-support-shortcut{display:none}
+    @media(max-width:700px){
+      #sdx-account-wrap{display:inline-flex!important;align-items:center!important;gap:6px!important}
+      .sdx-profile-support-shortcut{
+        display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+        min-width:52px!important;height:34px!important;padding:0 8px!important;
+        border:1px solid rgba(196,181,253,.5)!important;border-radius:11px!important;
+        background:linear-gradient(135deg,rgba(109,40,217,.3),rgba(76,29,149,.55))!important;
+        color:#f5eaff!important;font:800 11px/1 'Outfit','Roboto',sans-serif!important;
+        box-shadow:0 3px 12px rgba(76,29,149,.22)!important;cursor:pointer!important;
+      }
+      .sdx-profile-support-shortcut span:first-child{font-size:13px!important}
+      .sdx-profile-support-shortcut:active{transform:scale(.96)}
+    }
+  </style>
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
@@ -5421,6 +5439,9 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
             <span class="ico" id="google-ico"></span>
             <span id="google-user-label">Войти</span>
             <span class="sdx-account-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <button type="button" class="sdx-profile-support-shortcut" aria-label="Чат поддержки 24 на 7" title="Поддержка 24/7" onclick="document.getElementById('sdx-bot-launcher')?.click()">
+            <span aria-hidden="true">🎧</span><span>24/7</span>
           </button>
           <section class="sdx-account-menu" id="sdx-account-menu" aria-label="Личный кабинет" hidden>
             <div class="sdx-account-menu-user">
