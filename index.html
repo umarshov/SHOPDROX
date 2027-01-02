@@ -12963,3 +12963,28 @@ function switchWalletMode(mode) {
   #view-MAIN #ad-carousel-box:has(#ad-media-stage:empty){display:none!important}
 }
 </style>
+
+
+<style id="shopdrox-remove-mobile-empty-category-panel-v1">
+@media(max-width:767px){
+  /* Remove the obsolete empty category sidebar that leaves a black/gold box above search. */
+  .main-shell>aside.side-panel,
+  .main-shell>.side-panel:first-child,
+  .main-shell>.side-panel[aria-label="Каталог игр"]{
+    display:none!important;
+    visibility:hidden!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:0!important;
+    height:0!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    overflow:hidden!important;
+  }
+  #cat-burger-btn{display:none!important}
+}
+</style>
