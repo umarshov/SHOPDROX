@@ -3474,7 +3474,7 @@
             <button type="button" onclick="sdxAccountMenuNavigate('ORDERS','withdraw')"><span>↗</span><span>История выводов</span></button>
             <button type="button" onclick="sdxAccountMenuNavigate('PROFILE','settings')"><span>⚙️</span><span>Настройки профиля</span></button>
             <div class="sdx-account-menu-divider"></div>
-            <button type="button" class="sdx-account-logout" onclick="closeSdxAccountMenu();logoutGoogleProfile()"><span>↪</span><span>Выйти из аккаунта</span></button>
+            <button type="button" class="sdx-account-logout" onclick="closeSdxAccountMenu();closeSdxMobileAccountPanel();logoutGoogleProfile()"><span>↪</span><span>Выйти из аккаунта</span></button>
           </section>
         </div>
         <button type="button" class="btn-ghost" id="adm-header-btn" onclick="openAdminSiteModal()" style="display:none;">
@@ -12264,11 +12264,46 @@ function switchWalletMode(mode) {
       renderAll();
     }
 
+    function openSdxMobileAccountPanel() {
+      const source = document.getElementById('sdx-account-menu');
+      if (!source) return;
+      closeSdxMobileAccountPanel();
+      const panel = document.createElement('div');
+      panel.id = 'sdx-mobile-account-overlay';
+      panel.className = 'sdx-mobile-account-overlay';
+      panel.setAttribute('role','dialog');
+      panel.setAttribute('aria-modal','true');
+      panel.setAttribute('aria-label','Личный кабинет');
+      const content = source.cloneNode(true);
+      content.removeAttribute('id');
+      content.hidden = false;
+      content.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      content.classList.add('sdx-mobile-account-panel-content');
+      panel.innerHTML = '<div class="sdx-mobile-account-backdrop" onclick="closeSdxMobileAccountPanel()"></div><section class="sdx-mobile-account-sheet"><div class="sdx-mobile-account-sheet-head"><div><strong>Личный кабинет</strong><small>Ваш профиль и управление аккаунтом</small></div><button type="button" aria-label="Закрыть" onclick="closeSdxMobileAccountPanel()">×</button></div><div class="sdx-mobile-account-sheet-body"></div></section>';
+      panel.querySelector('.sdx-mobile-account-sheet-body').appendChild(content);
+      document.body.appendChild(panel);
+      document.body.classList.add('sdx-mobile-account-open');
+      const trigger = document.getElementById('sdx-account-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded','true');
+    }
+
+    function closeSdxMobileAccountPanel() {
+      const panel = document.getElementById('sdx-mobile-account-overlay');
+      if (panel) panel.remove();
+      document.body.classList.remove('sdx-mobile-account-open');
+      const trigger = document.getElementById('sdx-account-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded','false');
+    }
+
     function handleSdxAccountButtonClick(event) {
       if (event) event.stopPropagation();
       const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       if (!user || !state.googleUser) {
         openGoogleModal();
+        return;
+      }
+      if (window.matchMedia && window.matchMedia('(max-width:700px)').matches) {
+        openSdxMobileAccountPanel();
         return;
       }
       const menu = document.getElementById('sdx-account-menu');
@@ -12288,6 +12323,7 @@ function switchWalletMode(mode) {
 
     function sdxAccountMenuNavigate(section, target) {
       closeSdxAccountMenu();
+      closeSdxMobileAccountPanel();
       const user = window.__FIREBASE_AUTH__ && window.__FIREBASE_AUTH__.currentUser;
       if (!user || !state.googleUser) { openGoogleModal(); return; }
       switchTopSection(section);
@@ -13190,4 +13226,26 @@ function switchWalletMode(mode) {
   body:not(:has(#view-MAIN.active)) .header-right #sdx-account-wrap {
     display:none!important;
   }
+</style>
+
+
+<style id="shopdrox-mobile-account-fullscreen-panel-v1">
+  @media(max-width:700px){
+    body.sdx-mobile-account-open{overflow:hidden!important}
+    #sdx-mobile-account-overlay{position:fixed!important;inset:0!important;z-index:25000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-backdrop{position:absolute!important;inset:0!important;background:rgba(4,2,12,.78)!important;backdrop-filter:blur(7px)!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet{position:relative!important;z-index:1!important;width:100%!important;max-width:560px!important;max-height:88dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border:1px solid rgba(192,132,252,.38)!important;border-bottom:0!important;border-radius:23px 23px 0 0!important;background:linear-gradient(155deg,#24143b,#100b1d 78%)!important;box-shadow:0 -16px 55px rgba(0,0,0,.55)!important;padding-bottom:env(safe-area-inset-bottom)!important;animation:sdxAccountSheetIn .22s ease-out!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:17px 16px 13px!important;border-bottom:1px solid rgba(192,132,252,.2)!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head strong{display:block!important;font-size:1.02rem!important;font-weight:900!important;color:#fff!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head small{display:block!important;margin-top:3px!important;font-size:.7rem!important;color:#bda9d7!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head>button{width:36px!important;height:36px!important;border:1px solid rgba(192,132,252,.25)!important;border-radius:11px!important;background:rgba(255,255,255,.06)!important;color:#fff!important;font-size:25px!important;line-height:1!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-body{overflow-y:auto!important;overscroll-behavior:contain!important;padding:10px 13px 16px!important}
+    #sdx-mobile-account-overlay .sdx-account-menu{position:static!important;display:block!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+    #sdx-mobile-account-overlay .sdx-account-menu[hidden]{display:block!important}
+    #sdx-mobile-account-overlay .sdx-account-menu-user{padding:10px 7px 15px!important;margin-bottom:8px!important}
+    #sdx-mobile-account-overlay .sdx-account-menu>button{display:flex!important;align-items:center!important;width:100%!important;min-height:49px!important;padding:12px 10px!important;margin:3px 0!important;border:1px solid rgba(192,132,252,.13)!important;border-radius:13px!important;background:rgba(255,255,255,.045)!important;color:#f5eaff!important;text-align:left!important;font-size:.82rem!important}
+    #sdx-mobile-account-overlay .sdx-account-menu>button:active{background:rgba(147,51,234,.25)!important}
+  }
+  @keyframes sdxAccountSheetIn{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  @media(min-width:701px){#sdx-mobile-account-overlay{display:none!important}}
 </style>
