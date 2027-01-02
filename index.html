@@ -5335,6 +5335,305 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
       .sdx-profile-support-shortcut:active{transform:scale(.96)}
     }
   </style>
+
+<!-- Restored latest page overrides in the head to preserve the current design. -->
+<style id="shopdrox-mobile-home-search-reviews-v1">
+@media(max-width:700px){
+  /* Put search first and customer reviews directly beneath it. */
+  #view-MAIN .sdx-reference-search{
+    display:flex!important;order:0!important;position:relative!important;
+    width:100%!important;max-width:none!important;margin:0 0 8px!important;
+  }
+  #view-MAIN #sdx-review-ticker{
+    display:block!important;order:1!important;position:relative!important;
+    width:100%!important;min-height:0!important;margin:0 0 10px!important;
+    padding:9px 0!important;border:1px solid rgba(167,139,250,.28)!important;
+    border-radius:13px!important;background:linear-gradient(100deg,rgba(91,33,182,.16),rgba(30,27,75,.38))!important;
+    box-shadow:none!important;
+  }
+  #view-MAIN .sdx-review-ticker-empty{
+    display:block!important;padding:3px 12px!important;text-align:center!important;
+    color:#c4b5fd!important;font-size:.76rem!important;
+  }
+  #view-MAIN #ad-carousel-box{order:2!important}
+  #view-MAIN #catalog-section{order:3!important}
+  /* Hide only the empty ad placeholder, not real advertisements. */
+  #view-MAIN #ad-carousel-box:has(#ad-media-stage:empty){display:none!important}
+}
+</style>
+<style id="shopdrox-remove-mobile-empty-category-panel-v1">
+@media(max-width:767px){
+  /* Remove the obsolete empty category sidebar that leaves a black/gold box above search. */
+  .main-shell>aside.side-panel,
+  .main-shell>.side-panel:first-child,
+  .main-shell>.side-panel[aria-label="Каталог игр"]{
+    display:none!important;
+    visibility:hidden!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:0!important;
+    height:0!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    overflow:hidden!important;
+  }
+  #cat-burger-btn{display:none!important}
+}
+</style>
+<style id="shopdrox-desktop-remove-empty-category-column-v1">
+@media(min-width:1121px){
+  /* Desktop: the old left category column is empty; use the header shortcut instead. */
+  .main-shell{
+    grid-template-columns:minmax(0,1fr) 245px!important;
+  }
+  .main-shell>aside.side-panel[aria-label="Каталог игр"]{
+    display:none!important;
+  }
+  .main-shell>.center-col{grid-column:1!important}
+  .main-shell>aside:last-child{grid-column:2!important}
+  #adm-header-btn+.sdx-header-catalog-btn{margin-left:7px!important}
+}
+</style>
+<style id="shopdrox-persistent-header-v1">
+  /* Keep the complete site header visible while scrolling in either direction. */
+  header{
+    position:fixed!important;
+    top:0!important;left:0!important;right:0!important;
+    width:100%!important;
+    z-index:12000!important;
+    transform:none!important;
+    translate:none!important;
+  }
+  #sdx-fixed-header-spacer{
+    display:block!important;
+    width:100%!important;
+    height:var(--sdx-header-height,68px)!important;
+    min-height:var(--sdx-header-height,68px)!important;
+    flex:0 0 auto!important;
+    pointer-events:none!important;
+  }
+</style>
+<style id="shopdrox-mobile-game-two-column-checkout-v1">
+/* Mobile: square product cards; restore checkout below the product grid. */
+@media(max-width:700px){
+  body[data-scene="games"] #view-GAME .game-store-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;align-items:start!important}
+  body[data-scene="games"] #view-GAME .game-store-layout>div:first-child{display:contents!important}
+  body[data-scene="games"] #view-GAME .player-id-card{grid-column:1!important;grid-row:1!important;width:100%!important;margin:0 0 2px!important;padding:9px!important}
+  body[data-scene="games"] #view-GAME .player-id-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important}
+  body[data-scene="games"] #view-GAME .player-id-row .btn-red{min-width:66px!important;padding:7px 8px!important;font-size:.7rem!important}
+  body[data-scene="games"] #view-GAME #game-page-cats{grid-column:1!important;grid-row:2!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;gap:5px!important;padding:2px 0 5px!important}
+  body[data-scene="games"] #view-GAME #game-page-cats .tab-btn{flex:0 0 auto!important;min-height:32px!important;padding:6px 9px!important;font-size:.68rem!important}
+  body[data-scene="games"] #view-GAME #game-page-admin-wrap{grid-column:1!important;grid-row:3!important;min-width:0!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap{grid-column:1!important;grid-row:4!important;min-width:0!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .cat-group-block{margin-top:5px!important;min-width:0!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .cat-group-title{font-size:.72rem!important;margin:0 0 6px!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .items-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;min-width:0!important;width:100%!important;aspect-ratio:1/1!important;min-height:0!important;padding:7px!important;text-align:center!important;border-radius:11px!important;overflow:hidden!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box>img{width:100%!important;height:42%!important;min-height:48px!important;max-height:78px!important;object-fit:contain!important;margin:0 auto!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box>div:nth-child(2){width:100%!important;font-size:.7rem!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box>div:nth-child(3){width:100%!important;font-size:.72rem!important;line-height:1.15!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box>div:nth-child(4){width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:4px!important;margin-top:auto!important}
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box>div:nth-child(4) button{width:100%!important;min-width:0!important;white-space:normal!important;min-height:30px!important;padding:4px!important;font-size:.63rem!important;line-height:1.1!important}
+  body[data-scene="games"] #view-GAME .order-dock-box{grid-column:1!important;grid-row:5!important;position:static!important;align-self:stretch!important;width:100%!important;min-width:0!important;margin-top:3px!important;padding:10px!important;gap:7px!important;border-radius:13px!important}
+  body[data-scene="games"] #view-GAME .order-dock-box>div:first-child{font-size:.9rem!important}
+  body[data-scene="games"] #view-GAME #order-dock-selected,body[data-scene="games"] #view-GAME #order-dock-id-line{font-size:.76rem!important;line-height:1.35!important}
+  body[data-scene="games"] #view-GAME #order-dock-price{font-size:1.15rem!important}
+  body[data-scene="games"] #view-GAME .order-dock-box .bank-grid-2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  body[data-scene="games"] #view-GAME .order-dock-box .bank-choice-btn{min-width:0!important;min-height:38px!important;padding:6px!important;font-size:.7rem!important;white-space:normal!important}
+  body[data-scene="games"] #view-GAME .order-dock-box>.btn-green,body[data-scene="games"] #view-GAME .order-dock-box>.btn-ghost{min-height:40px!important;padding:8px 10px!important;font-size:.78rem!important}
+  body[data-scene="games"] #view-GAME .game-guide-box,body[data-scene="games"] #view-GAME .sdx-game-about{margin-top:10px!important}
+}
+@media(max-width:380px){
+  body[data-scene="games"] #view-GAME #game-page-items-wrap .item-box{padding:5px!important}
+  body[data-scene="games"] #view-GAME .order-dock-box{padding:8px!important}
+}
+</style>
+<style id="shopdrox-main-only-top-navigation-v1">
+  /* Main section links belong only on the home screen, never inside a game or other section. */
+  body:not(:has(#view-MAIN.active)) #top-nav {
+    display: none !important;
+  }
+</style>
+<style id="shopdrox-mobile-account-profile-access-v1">
+  /* Mobile: make the existing authenticated profile control visible in the header. */
+  @media(max-width:700px){
+    .header-right .sdx-account-wrap{
+      display:inline-flex!important;
+      flex:0 1 auto!important;
+      min-width:0!important;
+      max-width:48vw!important;
+      order:2!important;
+      margin-left:auto!important;
+    }
+    #sdx-account-trigger{
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      gap:6px!important;
+      min-width:42px!important;
+      max-width:48vw!important;
+      min-height:40px!important;
+      padding:6px 9px!important;
+      border-radius:13px!important;
+      overflow:hidden!important;
+      white-space:nowrap!important;
+    }
+    #google-avatar-img{
+      display:inline-block;
+      width:25px!important;
+      height:25px!important;
+      min-width:25px!important;
+      border-radius:50%!important;
+      object-fit:cover!important;
+      flex:0 0 25px!important;
+    }
+    #google-user-label{
+      display:inline-block!important;
+      min-width:0!important;
+      max-width:calc(48vw - 62px)!important;
+      overflow:hidden!important;
+      text-overflow:ellipsis!important;
+      white-space:nowrap!important;
+      font-size:.72rem!important;
+      font-weight:850!important;
+    }
+    .sdx-account-chevron{font-size:.8rem!important;flex:0 0 auto!important}
+    #sdx-account-menu{
+      position:fixed!important;
+      z-index:13050!important;
+      top:calc(var(--sdx-header-height,68px) + 8px)!important;
+      right:9px!important;
+      left:auto!important;
+      width:min(320px,calc(100vw - 18px))!important;
+      max-width:calc(100vw - 18px)!important;
+      max-height:calc(100dvh - var(--sdx-header-height,68px) - 94px)!important;
+      overflow-y:auto!important;
+      border:1px solid rgba(192,132,252,.5)!important;
+      border-radius:17px!important;
+      background:linear-gradient(155deg,#24143b,#100b1d 78%)!important;
+      box-shadow:0 18px 48px rgba(0,0,0,.62)!important;
+    }
+    #sdx-account-menu .sdx-account-menu-user{
+      display:flex!important;
+      align-items:center!important;
+      gap:11px!important;
+      padding:9px 8px 12px!important;
+      margin-bottom:6px!important;
+      border-bottom:1px solid rgba(192,132,252,.2)!important;
+    }
+    #sdx-account-menu #sdx-account-menu-avatar{
+      width:44px!important;height:44px!important;min-width:44px!important;
+      border-radius:50%!important;object-fit:cover!important;
+      border:2px solid rgba(192,132,252,.75)!important;
+    }
+    #sdx-account-menu .sdx-account-menu-user-copy{min-width:0!important}
+    #sdx-account-menu #sdx-account-menu-name{
+      display:block!important;overflow-wrap:anywhere!important;font-size:.9rem!important
+    }
+    #sdx-account-menu #sdx-account-menu-email{
+      display:block!important;overflow-wrap:anywhere!important;font-size:.68rem!important
+    }
+    #sdx-account-menu>button{
+      display:flex!important;align-items:center!important;gap:10px!important;
+      width:100%!important;min-height:43px!important;padding:10px 9px!important;
+      border-radius:10px!important;text-align:left!important;font-size:.78rem!important
+    }
+    #sdx-account-menu>button>span:first-child{width:23px!important;flex:0 0 23px!important;text-align:center!important}
+  }
+</style>
+<style id="shopdrox-hide-home-header-extras-v1">
+  /* Keep section navigation, Cooperation and account/login controls on the home page only. */
+  body:not(:has(#view-MAIN.active)) #top-nav,
+  body:not(:has(#view-MAIN.active)) .header-right .cooperation-link,
+  body:not(:has(#view-MAIN.active)) .header-right .wallet-top-btn,
+  body:not(:has(#view-MAIN.active)) .header-right #sdx-account-wrap {
+    display:none!important;
+  }
+</style>
+<style id="shopdrox-mobile-account-fullscreen-panel-v1">
+  @media(max-width:700px){
+    body.sdx-mobile-account-open{overflow:hidden!important}
+    #sdx-mobile-account-overlay{position:fixed!important;inset:0!important;z-index:25000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-backdrop{position:absolute!important;inset:0!important;background:rgba(4,2,12,.78)!important;backdrop-filter:blur(7px)!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet{position:relative!important;z-index:1!important;width:100%!important;max-width:560px!important;max-height:88dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border:1px solid rgba(192,132,252,.38)!important;border-bottom:0!important;border-radius:23px 23px 0 0!important;background:linear-gradient(155deg,#24143b,#100b1d 78%)!important;box-shadow:0 -16px 55px rgba(0,0,0,.55)!important;padding-bottom:env(safe-area-inset-bottom)!important;animation:sdxAccountSheetIn .22s ease-out!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:17px 16px 13px!important;border-bottom:1px solid rgba(192,132,252,.2)!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head strong{display:block!important;font-size:1.02rem!important;font-weight:900!important;color:#fff!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head small{display:block!important;margin-top:3px!important;font-size:.7rem!important;color:#bda9d7!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-head>button{width:36px!important;height:36px!important;border:1px solid rgba(192,132,252,.25)!important;border-radius:11px!important;background:rgba(255,255,255,.06)!important;color:#fff!important;font-size:25px!important;line-height:1!important}
+    #sdx-mobile-account-overlay .sdx-mobile-account-sheet-body{overflow-y:auto!important;overscroll-behavior:contain!important;padding:10px 13px 16px!important}
+    #sdx-mobile-account-overlay .sdx-account-menu{position:static!important;display:block!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+    #sdx-mobile-account-overlay .sdx-account-menu[hidden]{display:block!important}
+    #sdx-mobile-account-overlay .sdx-account-menu-user{padding:10px 7px 15px!important;margin-bottom:8px!important}
+    #sdx-mobile-account-overlay .sdx-account-menu>button{display:flex!important;align-items:center!important;width:100%!important;min-height:49px!important;padding:12px 10px!important;margin:3px 0!important;border:1px solid rgba(192,132,252,.13)!important;border-radius:13px!important;background:rgba(255,255,255,.045)!important;color:#f5eaff!important;text-align:left!important;font-size:.82rem!important}
+    #sdx-mobile-account-overlay .sdx-account-menu>button:active{background:rgba(147,51,234,.25)!important}
+  }
+  @keyframes sdxAccountSheetIn{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  @media(min-width:701px){#sdx-mobile-account-overlay{display:none!important}}
+</style>
+<style id="shopdrox-wallet-payment-layout-v1">
+  /* Consistent compact two-column bank cards for deposit and withdrawal. */
+  #view-WALLET .wallet-ref-card{
+    background:linear-gradient(155deg,rgba(30,23,48,.98),rgba(15,13,25,.98))!important;
+    border:1px solid rgba(167,139,250,.32)!important;
+    box-shadow:0 16px 42px rgba(0,0,0,.2)!important;
+  }
+  #view-WALLET #wallet-six-methods-grid,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;margin:12px 0!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-tile,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile{
+    position:relative!important;min-width:0!important;min-height:70px!important;
+    padding:10px 12px!important;gap:10px!important;
+    border:1px solid rgba(167,139,250,.24)!important;border-radius:15px!important;
+    background:linear-gradient(145deg,rgba(43,34,65,.96),rgba(25,21,39,.98))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 15px rgba(0,0,0,.16)!important;
+    color:#f5f0ff!important;font-size:clamp(11px,2.5vw,13px)!important;
+    font-weight:850!important;line-height:1.25!important;
+    overflow:hidden!important;overflow-wrap:anywhere!important;
+    transition:border-color .18s ease,transform .18s ease,background .18s ease!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-tile:active,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile:active{
+    transform:scale(.98)!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-tile:hover,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile:hover{
+    border-color:rgba(196,181,253,.75)!important;
+    background:linear-gradient(145deg,rgba(76,45,115,.98),rgba(35,27,55,.98))!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-img,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-img{
+    width:40px!important;height:40px!important;flex:0 0 40px!important;
+    border-radius:12px!important;object-fit:contain!important;
+    padding:3px!important;background:#fff!important;
+    border:1px solid rgba(255,255,255,.32)!important;
+  }
+  #view-WALLET #wallet-withdraw-panel{padding:16px!important}
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid{margin:12px 0 16px!important}
+  #view-WALLET .wallet-ref-label{font-size:.9rem!important;font-weight:850!important;color:#f1eaff!important}
+  #view-WALLET .wallet-presets-grid{gap:8px!important}
+  #view-WALLET .wallet-preset-btn{min-height:42px!important;border-radius:12px!important}
+  @media(max-width:420px){
+    #view-WALLET .wallet-ref-card{padding:14px!important}
+    #view-WALLET #wallet-six-methods-grid,
+    #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid{gap:8px!important}
+    #view-WALLET #wallet-six-methods-grid .wallet-pay-tile,
+    #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile{
+      min-height:66px!important;padding:8px!important;gap:7px!important;
+      border-radius:13px!important;font-size:11px!important;
+    }
+    #view-WALLET #wallet-six-methods-grid .wallet-pay-img,
+    #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-img{
+      width:34px!important;height:34px!important;flex-basis:34px!important;
+    }
+  }
+</style>
 </head>
 <body>
   <div id="bg-ambient-layer" aria-hidden="true">
@@ -13053,6 +13352,27 @@ function switchWalletMode(mode) {
 
   
 
+
+<script id="shopdrox-persistent-header-script-v1">
+(function(){
+  function syncShopDroxHeader(){
+    var header=document.querySelector('body > header');
+    if(!header)return;
+    var height=Math.ceil(header.getBoundingClientRect().height);
+    if(height>0)document.documentElement.style.setProperty('--sdx-header-height',height+'px');
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',syncShopDroxHeader,{once:true});
+  }else syncShopDroxHeader();
+  window.addEventListener('load',syncShopDroxHeader,{once:true});
+  window.addEventListener('resize',syncShopDroxHeader,{passive:true});
+  if('ResizeObserver' in window){
+    var observer=new ResizeObserver(syncShopDroxHeader);
+    var start=function(){var header=document.querySelector('body > header');if(header)observer.observe(header);};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  }
+})();
+</script>
 </body>
 </html>
 
