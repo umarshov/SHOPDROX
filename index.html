@@ -5538,16 +5538,16 @@ header{background:rgba(10,12,22,.96)!important;border-bottom:1px solid rgba(148,
 
     const SIX_PAYMENT_METHODS = [
       {
-        id: 'dushanbe_city',
-        name: 'Dushanbe City',
-        img: 'https://yt3.googleusercontent.com/5L_Me8LRAVGpbS5NVreRyiewVCyxr5uoPrX3yUh9f5jLW2nrHq3t6C89OgAVQp7tQd2v_i24dw=s900-c-k-c0x00ffffff-no-rj',
-        fallbackSvg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='39' font-size='20' font-weight='900' text-anchor='middle' fill='%23ffffff'%3EDC%3C/text%3E%3C/svg%3E"
-      },
-      {
         id: 'alif_mobi',
         name: 'Alif Mobi',
         img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQw2NWi-HdD0vi-IrQaoyTRzMAAvQMBok3aZFUgswcPKWeATYIhKVEXstY&s=10',
         fallbackSvg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ctext x='32' y='38' font-size='18' font-weight='900' text-anchor='middle' fill='%23ffffff'%3Ealif%3C/text%3E%3C/svg%3E"
+      },
+      {
+        id: 'dushanbe_city',
+        name: 'Dushanbe City',
+        img: 'https://yt3.googleusercontent.com/5L_Me8LRAVGpbS5NVreRyiewVCyxr5uoPrX3yUh9f5jLW2nrHq3t6C89OgAVQp7tQd2v_i24dw=s900-c-k-c0x00ffffff-no-rj',
+        fallbackSvg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='39' font-size='20' font-weight='900' text-anchor='middle' fill='%23ffffff'%3EDC%3C/text%3E%3C/svg%3E"
       },
       {
         id: 'corti_milli',
@@ -13328,4 +13328,65 @@ function switchWalletMode(mode) {
   }
   @keyframes sdxAccountSheetIn{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
   @media(min-width:701px){#sdx-mobile-account-overlay{display:none!important}}
+</style>
+
+<style id="shopdrox-wallet-payment-layout-v1">
+  /* Consistent compact two-column bank cards for deposit and withdrawal. */
+  #view-WALLET .wallet-ref-card{
+    background:linear-gradient(155deg,rgba(30,23,48,.98),rgba(15,13,25,.98))!important;
+    border:1px solid rgba(167,139,250,.32)!important;
+    box-shadow:0 16px 42px rgba(0,0,0,.2)!important;
+  }
+  #view-WALLET #wallet-six-methods-grid,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;margin:12px 0!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-tile,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile{
+    position:relative!important;min-width:0!important;min-height:70px!important;
+    padding:10px 12px!important;gap:10px!important;
+    border:1px solid rgba(167,139,250,.24)!important;border-radius:15px!important;
+    background:linear-gradient(145deg,rgba(43,34,65,.96),rgba(25,21,39,.98))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 15px rgba(0,0,0,.16)!important;
+    color:#f5f0ff!important;font-size:clamp(11px,2.5vw,13px)!important;
+    font-weight:850!important;line-height:1.25!important;
+    overflow:hidden!important;overflow-wrap:anywhere!important;
+    transition:border-color .18s ease,transform .18s ease,background .18s ease!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-tile:active,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile:active{
+    transform:scale(.98)!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-tile:hover,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile:hover{
+    border-color:rgba(196,181,253,.75)!important;
+    background:linear-gradient(145deg,rgba(76,45,115,.98),rgba(35,27,55,.98))!important;
+  }
+  #view-WALLET #wallet-six-methods-grid .wallet-pay-img,
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-img{
+    width:40px!important;height:40px!important;flex:0 0 40px!important;
+    border-radius:12px!important;object-fit:contain!important;
+    padding:3px!important;background:#fff!important;
+    border:1px solid rgba(255,255,255,.32)!important;
+  }
+  #view-WALLET #wallet-withdraw-panel{padding:16px!important}
+  #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid{margin:12px 0 16px!important}
+  #view-WALLET .wallet-ref-label{font-size:.9rem!important;font-weight:850!important;color:#f1eaff!important}
+  #view-WALLET .wallet-presets-grid{gap:8px!important}
+  #view-WALLET .wallet-preset-btn{min-height:42px!important;border-radius:12px!important}
+  @media(max-width:420px){
+    #view-WALLET .wallet-ref-card{padding:14px!important}
+    #view-WALLET #wallet-six-methods-grid,
+    #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid{gap:8px!important}
+    #view-WALLET #wallet-six-methods-grid .wallet-pay-tile,
+    #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-tile{
+      min-height:66px!important;padding:8px!important;gap:7px!important;
+      border-radius:13px!important;font-size:11px!important;
+    }
+    #view-WALLET #wallet-six-methods-grid .wallet-pay-img,
+    #view-WALLET #wallet-withdraw-panel > .wallet-pay-grid .wallet-pay-img{
+      width:34px!important;height:34px!important;flex-basis:34px!important;
+    }
+  }
 </style>
