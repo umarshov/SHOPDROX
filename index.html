@@ -13516,3 +13516,74 @@ function switchWalletMode(mode) {
 }
 </style>
 
+
+
+<style id="shopdrox-support-categories-compact-v3">
+/* Compact support shortcuts: short rounded chips, never large square tiles. */
+#sdx-bot-panel #sdx-bot-quick{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:5px 8px 7px!important;
+  margin:0!important;
+}
+#sdx-bot-panel #sdx-bot-quick button,
+#sdx-bot-panel #sdx-bot-quick #sdx-bot-human{
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;width:100%!important;min-width:0!important;
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  margin:0!important;padding:3px 5px!important;
+  border:1px solid rgba(167,139,250,.22)!important;
+  border-radius:9px!important;
+  background:rgba(124,58,237,.10)!important;
+  box-shadow:none!important;
+  color:#f7f3ff!important;text-align:center!important;text-decoration:none!important;
+  white-space:normal!important;overflow:hidden!important;
+  font-size:9px!important;line-height:1.05!important;
+}
+#sdx-bot-panel .sdx-bot-category-icon{
+  flex:0 0 auto!important;width:auto!important;height:auto!important;
+  min-width:0!important;min-height:0!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:0!important;background:transparent!important;
+  font-size:11px!important;line-height:1!important;
+}
+#sdx-bot-panel .sdx-bot-category-copy{
+  display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:1px!important;
+  min-width:0!important;max-width:100%!important;overflow:hidden!important;
+}
+#sdx-bot-panel .sdx-bot-category-copy b{
+  display:block!important;max-width:100%!important;
+  font-size:9px!important;line-height:1.05!important;font-weight:750!important;
+  color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#sdx-bot-panel .sdx-bot-category-copy small{
+  display:block!important;max-width:100%!important;
+  font-size:7px!important;line-height:1.05!important;color:#c4b5fd!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#sdx-bot-panel #sdx-bot-quick #sdx-bot-human{cursor:pointer!important}
+@media(max-width:700px){
+  #sdx-bot-panel #sdx-bot-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;padding:4px 7px 6px!important}
+  #sdx-bot-panel #sdx-bot-quick button,
+  #sdx-bot-panel #sdx-bot-quick #sdx-bot-human{
+    height:31px!important;min-height:31px!important;max-height:31px!important;
+    padding:2px 5px!important;border-radius:8px!important;gap:4px!important;
+  }
+  #sdx-bot-panel .sdx-bot-category-icon{font-size:10px!important}
+  #sdx-bot-panel .sdx-bot-category-copy b{font-size:8px!important}
+  #sdx-bot-panel .sdx-bot-category-copy small{font-size:6.5px!important}
+}
+@media(max-width:380px){
+  #sdx-bot-panel #sdx-bot-quick{gap:3px!important;padding-left:6px!important;padding-right:6px!important}
+  #sdx-bot-panel #sdx-bot-quick button,
+  #sdx-bot-panel #sdx-bot-quick #sdx-bot-human{height:29px!important;min-height:29px!important;max-height:29px!important;padding:2px 3px!important}
+  #sdx-bot-panel .sdx-bot-category-copy b{font-size:7.5px!important}
+  #sdx-bot-panel .sdx-bot-category-copy small{font-size:6px!important}
+}
+</style>
