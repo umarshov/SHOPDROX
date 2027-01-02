@@ -13259,12 +13259,14 @@ function switchWalletMode(mode) {
 
 
 <style id="shopdrox-hide-home-header-extras-v1">
-  /* Keep section navigation, Cooperation and account/login controls on the home page only. */
-  body:not(:has(#view-MAIN.active)) #top-nav,
-  body:not(:has(#view-MAIN.active)) .header-right .cooperation-link,
-  body:not(:has(#view-MAIN.active)) .header-right .wallet-top-btn,
-  body:not(:has(#view-MAIN.active)) .header-right #sdx-account-wrap {
-    display:none!important;
+  /* This compact header behavior is MOBILE ONLY. Desktop navigation stays visible on every section. */
+  @media (max-width:700px) {
+    body:not(:has(#view-MAIN.active)) #top-nav,
+    body:not(:has(#view-MAIN.active)) .header-right .cooperation-link,
+    body:not(:has(#view-MAIN.active)) .header-right .wallet-top-btn,
+    body:not(:has(#view-MAIN.active)) .header-right #sdx-account-wrap {
+      display:none!important;
+    }
   }
 </style>
 
