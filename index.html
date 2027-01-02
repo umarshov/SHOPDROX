@@ -12595,10 +12595,57 @@ function switchWalletMode(mode) {
   <section id="sdx-bot-panel" aria-label="Автоматическая поддержка ShopDrox" aria-live="polite">
     <header class="sdx-bot-head"><div><strong>💬 ShopDrox · Чат 24/7</strong><small>Автоответы доступны круглосуточно</small></div><button id="sdx-bot-close" type="button" aria-label="Закрыть">×</button></header>
     <div id="sdx-bot-messages"></div>
-    <div id="sdx-bot-quick" aria-label="Быстрые вопросы"><button type="button" data-question="Как купить донат?">Покупка</button><button type="button" data-question="Как оплатить заказ?">Оплата</button><button type="button" data-question="Где мой заказ?">Заказ</button></div>
-    <a id="sdx-bot-human" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer" aria-label="Написать оператору в чате">Оператор</a>
+    <div id="sdx-bot-quick" aria-label="Разделы поддержки"><button type="button" data-question="Как купить донат?" aria-label="Покупка"><span class="sdx-bot-category-icon">🛒</span><span class="sdx-bot-category-copy"><b>Покупка</b><small>Как оформить заказ</small></span></button><button type="button" data-question="Как оплатить заказ?" aria-label="Оплата"><span class="sdx-bot-category-icon">💳</span><span class="sdx-bot-category-copy"><b>Оплата</b><small>Способы и чек</small></span></button><button type="button" data-question="Где мой заказ?" aria-label="Мой заказ"><span class="sdx-bot-category-icon">📦</span><span class="sdx-bot-category-copy"><b>Мой заказ</b><small>Проверить статус</small></span></button><a id="sdx-bot-human" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer" aria-label="Написать оператору"><span class="sdx-bot-category-icon">🎧</span><span class="sdx-bot-category-copy"><b>Оператор</b><small>Связаться с нами</small></span></a></div>
     <form id="sdx-bot-form"><input id="sdx-bot-input" maxlength="500" autocomplete="off" placeholder="Напишите свой вопрос..." aria-label="Ваш вопрос"><button type="submit">➤</button></form>
   </section>
+  <style id="shopdrox-mobile-support-categories-v2">
+    @media(max-width:700px){
+      #sdx-bot-panel #sdx-bot-quick{
+        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:6px!important;padding:0 9px 8px!important;margin:0!important;
+      }
+      #sdx-bot-panel #sdx-bot-quick button,
+      #sdx-bot-panel #sdx-bot-quick #sdx-bot-human{
+        box-sizing:border-box!important;display:flex!important;align-items:center!important;
+        justify-content:flex-start!important;gap:7px!important;width:100%!important;
+        min-width:0!important;min-height:42px!important;height:42px!important;
+        margin:0!important;padding:5px 7px!important;border-radius:11px!important;
+        border:1px solid rgba(167,139,250,.34)!important;
+        background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(76,29,149,.24))!important;
+        color:#f7f3ff!important;text-align:left!important;text-decoration:none!important;
+        font-size:10px!important;line-height:1.1!important;white-space:normal!important;
+        box-shadow:none!important;
+      }
+      #sdx-bot-panel .sdx-bot-category-icon{
+        flex:0 0 25px!important;width:25px!important;height:25px!important;
+        display:flex!important;align-items:center!important;justify-content:center!important;
+        border-radius:8px!important;background:rgba(167,139,250,.17)!important;
+        font-size:14px!important;line-height:1!important;
+      }
+      #sdx-bot-panel .sdx-bot-category-copy{
+        display:flex!important;flex-direction:column!important;gap:2px!important;
+        min-width:0!important;overflow:hidden!important;
+      }
+      #sdx-bot-panel .sdx-bot-category-copy b{
+        display:block!important;font-size:10px!important;line-height:1.1!important;
+        font-weight:800!important;color:#fff!important;white-space:nowrap!important;
+      }
+      #sdx-bot-panel .sdx-bot-category-copy small{
+        display:block!important;font-size:8px!important;line-height:1.1!important;
+        color:#c4b5fd!important;white-space:nowrap!important;overflow:hidden!important;
+        text-overflow:ellipsis!important;
+      }
+      #sdx-bot-panel #sdx-bot-human{cursor:pointer!important}
+    }
+    @media(max-width:380px){
+      #sdx-bot-panel #sdx-bot-quick{gap:5px!important;padding-left:7px!important;padding-right:7px!important}
+      #sdx-bot-panel #sdx-bot-quick button,
+      #sdx-bot-panel #sdx-bot-quick #sdx-bot-human{min-height:39px!important;height:39px!important;padding:4px 5px!important}
+      #sdx-bot-panel .sdx-bot-category-icon{width:23px!important;height:23px!important;flex-basis:23px!important;font-size:13px!important}
+      #sdx-bot-panel .sdx-bot-category-copy b{font-size:9px!important}
+      #sdx-bot-panel .sdx-bot-category-copy small{font-size:7px!important}
+    }
+  </style>
   <script id="shopdrox-24h-bot">
   (() => {
     const panel=document.getElementById('sdx-bot-panel'), launch=document.getElementById('sdx-bot-launcher');
