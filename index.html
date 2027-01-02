@@ -3395,22 +3395,6 @@
     </svg>
   </div>
 
-  <div id="splash-screen" aria-hidden="true">
-    <div class="splash-ring"></div>
-    <div class="splash-title" aria-label="ShopDrox"><span>S</span><span>h</span><span>o</span><span>p</span><span>D</span><span>r</span><span>o</span><span>x</span></div>
-    <div class="splash-sub">Загрузка магазина</div>
-    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-  </div>
-  <script>
-    // Safety fallback: never leave the intro covering the storefront if startup code stalls.
-    window.setTimeout(() => {
-      const splash = document.getElementById('splash-screen');
-      if (splash) {
-        splash.classList.add('hide');
-        window.setTimeout(() => splash.remove(), 500);
-      }
-    }, 2200);
-  </script>
 
   <div id="snow-layer" aria-hidden="true"></div>
 
@@ -12508,12 +12492,7 @@ function switchWalletMode(mode) {
         marketplaceModule.src = './account-marketplace.js';
         document.body.appendChild(marketplaceModule);
       }
-      // Restart the ShopDrox intro after the page DOM is ready so it plays on every visit/refresh.
-      document.querySelectorAll('.splash-title, .brand-name').forEach((wordmark) => {
-        wordmark.classList.remove('shopdrox-intro');
-        void wordmark.offsetWidth;
-        wordmark.classList.add('shopdrox-intro');
-      });
+      // Do not replay the old full-screen intro on page load.
       initKeyboardAccessibility();
 
       document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSdxLightbox(); });
@@ -12525,7 +12504,6 @@ function switchWalletMode(mode) {
       initCookieBanner();
       renderAll();
       syncAdminUiVisibility();
-      setTimeout(hideSplashScreen, 1400);
     });
   </script>
 
