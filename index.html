@@ -13223,6 +13223,7 @@ function switchWalletMode(mode) {
   /* Keep section navigation, Cooperation and account/login controls on the home page only. */
   body:not(:has(#view-MAIN.active)) #top-nav,
   body:not(:has(#view-MAIN.active)) .header-right .cooperation-link,
+  body:not(:has(#view-MAIN.active)) .header-right .wallet-top-btn,
   body:not(:has(#view-MAIN.active)) .header-right #sdx-account-wrap {
     display:none!important;
   }
