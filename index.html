@@ -12950,6 +12950,100 @@ function switchWalletMode(mode) {
     body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
   }
 </style>
+
+  <style id="shopdrox-mobile-support-chat-polish-v2">
+    /* Phone-only support chat refresh. Desktop styles remain untouched. */
+    @media (max-width:700px) {
+      #sdx-bot-launcher {
+        position:fixed!important; z-index:99992!important;
+        left:auto!important; right:14px!important; bottom:88px!important;
+        width:auto!important; min-width:0!important; max-width:calc(100vw - 28px)!important;
+        height:50px!important; min-height:50px!important; padding:0 17px 0 14px!important;
+        display:flex!important; flex-direction:row!important; align-items:center!important;
+        justify-content:center!important; gap:10px!important;
+        border:1px solid rgba(221,214,254,.78)!important; border-radius:17px!important;
+        background:linear-gradient(135deg,#a78bfa 0%,#7c3aed 48%,#4c1d95 100%)!important;
+        box-shadow:0 9px 26px rgba(76,29,149,.48),inset 0 1px 0 rgba(255,255,255,.24)!important;
+        color:#fff!important; overflow:visible!important;
+      }
+      #sdx-bot-launcher::before {
+        content:"💬"!important; position:static!important; display:block!important;
+        font:normal 20px/1 Arial,sans-serif!important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));
+      }
+      #sdx-bot-launcher::after {
+        content:"Поддержка 24/7"!important; position:static!important; display:block!important;
+        color:#fff!important; font:800 13px/1 Arial,sans-serif!important;
+        letter-spacing:.1px!important; white-space:nowrap!important; text-shadow:none!important;
+      }
+      #sdx-bot-panel {
+        position:fixed!important; z-index:99993!important;
+        left:10px!important; right:10px!important; bottom:155px!important;
+        width:auto!important; max-width:480px!important; margin-left:auto!important;
+        height:min(70dvh,590px)!important; max-height:calc(100dvh - 175px)!important;
+        grid-template-rows:auto minmax(0,1fr) auto auto auto!important;
+        border:1px solid rgba(192,132,252,.42)!important; border-radius:22px!important;
+        background:linear-gradient(160deg,#211337 0%,#100b1d 58%,#0d0a17 100%)!important;
+        box-shadow:0 20px 65px rgba(0,0,0,.62),0 0 28px rgba(124,58,237,.16)!important;
+        overflow:hidden!important;
+      }
+      .sdx-bot-head {
+        min-height:66px!important; padding:13px 15px!important; gap:10px!important;
+        background:linear-gradient(110deg,#6d28d9,#4c1d95 65%,#31205f)!important;
+        border-bottom:1px solid rgba(221,214,254,.18)!important;
+      }
+      .sdx-bot-head strong {font-size:14px!important;font-weight:900!important;color:#fff!important;line-height:1.25!important}
+      .sdx-bot-head small {font-size:11px!important;color:#e9d5ff!important;line-height:1.4!important}
+      #sdx-bot-close {
+        width:34px!important;height:34px!important;min-width:34px!important;
+        border:1px solid rgba(255,255,255,.2)!important;border-radius:11px!important;
+        background:rgba(255,255,255,.1)!important;color:#fff!important;font-size:23px!important;
+      }
+      #sdx-bot-messages {
+        min-height:0!important; padding:13px!important; gap:9px!important;
+        overflow-y:auto!important; overscroll-behavior:contain!important;
+        background:radial-gradient(ellipse at top left,rgba(139,92,246,.09),transparent 55%)!important;
+      }
+      .sdx-bot-msg {
+        max-width:88%!important; padding:10px 12px!important; border-radius:15px!important;
+        font-size:13px!important; line-height:1.48!important;
+        border:1px solid rgba(196,181,253,.13)!important;
+      }
+      #sdx-bot-quick {display:flex!important;flex-wrap:wrap!important;gap:7px!important;padding:8px 11px 10px!important}
+      #sdx-bot-quick button {
+        min-height:34px!important;padding:7px 11px!important;border-radius:12px!important;
+        border:1px solid rgba(167,139,250,.34)!important;background:rgba(139,92,246,.13)!important;
+        color:#e9ddff!important;font-size:11px!important;font-weight:750!important;
+      }
+      #sdx-bot-human {
+        display:block!important;margin:0 11px 9px!important;padding:11px!important;
+        border:1px solid rgba(167,139,250,.38)!important;border-radius:13px!important;
+        background:linear-gradient(100deg,rgba(124,58,237,.24),rgba(76,29,149,.22))!important;
+        color:#e9d5ff!important;text-align:center!important;font-size:12px!important;font-weight:800!important;
+      }
+      #sdx-bot-form {
+        display:flex!important;align-items:center!important;gap:8px!important;
+        padding:10px!important;border-top:1px solid rgba(196,181,253,.14)!important;
+        background:rgba(8,6,16,.72)!important;
+      }
+      #sdx-bot-input {
+        min-width:0!important;min-height:43px!important;flex:1!important;padding:0 13px!important;
+        border:1px solid rgba(167,139,250,.27)!important;border-radius:13px!important;
+        background:rgba(255,255,255,.07)!important;color:#fff!important;font-size:14px!important;
+      }
+      #sdx-bot-form button {
+        width:44px!important;min-width:44px!important;height:43px!important;min-height:43px!important;
+        border:0!important;border-radius:13px!important;
+        background:linear-gradient(135deg,#a78bfa,#6d28d9)!important;color:#fff!important;
+        font-size:18px!important;font-weight:900!important;
+      }
+    }
+    @media(max-width:380px) {
+      #sdx-bot-launcher {right:10px!important;bottom:82px!important;height:46px!important;min-height:46px!important;padding:0 13px!important}
+      #sdx-bot-panel {left:7px!important;right:7px!important;bottom:145px!important;height:min(72dvh,560px)!important;max-height:calc(100dvh - 160px)!important}
+      .sdx-bot-head {padding:11px 12px!important}
+    }
+  </style>
+
 </body>
 </html>
 
