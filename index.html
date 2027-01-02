@@ -13205,5 +13205,32 @@ function switchWalletMode(mode) {
     .sdx-drawer-catalog-shortcuts button{min-height:58px!important}
     @media(max-width:700px){.sdx-header-catalog-btn{display:none!important}}
   </style>
+
+<style id="shopdrox-navigation-final-override-v2">
+  /* Final mobile navigation rules: placed after legacy v4 styles that reset the grid to five columns. */
+  #sdx-mobile-menu-toggle{display:none!important}
+  @media(max-width:700px){
+    #sdx-mobile-bottom-nav{
+      display:grid!important;
+      grid-template-columns:repeat(6,minmax(0,1fr))!important;
+      left:7px!important;right:7px!important;
+      gap:2px!important;
+    }
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-item{
+      min-width:0!important;
+      min-height:52px!important;
+      padding:5px 1px!important;
+    }
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-item small{
+      display:block!important;
+      white-space:nowrap!important;
+      font-size:clamp(.48rem,2.05vw,.58rem)!important;
+    }
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-primary{
+      transform:translateY(-6px)!important;
+      min-height:58px!important;
+    }
+  }
+</style>
 </body>
 </html>
