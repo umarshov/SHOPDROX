@@ -3477,11 +3477,11 @@
             <button type="button" class="sdx-account-logout" onclick="closeSdxAccountMenu();logoutGoogleProfile()"><span>↪</span><span>Выйти из аккаунта</span></button>
           </section>
         </div>
-        <button type="button" class="nav-pill sdx-header-catalog-btn" id="sdx-header-catalog-btn" onclick="toggleCategoriesDrawer()" aria-label="Открыть каталог разделов">
-          <span aria-hidden="true">▦</span> Каталог
-        </button>
         <button type="button" class="btn-ghost" id="adm-header-btn" onclick="openAdminSiteModal()" style="display:none;">
           <span class="ico" id="adm-btn-ico"></span> Админ
+        </button>
+        <button type="button" class="nav-pill sdx-header-catalog-btn" id="sdx-header-catalog-btn" onclick="toggleCategoriesDrawer()" aria-label="Открыть каталог разделов">
+          <span aria-hidden="true">▦</span> Каталог
         </button>
       </div>
     </div>
@@ -12986,5 +12986,21 @@ function switchWalletMode(mode) {
     overflow:hidden!important;
   }
   #cat-burger-btn{display:none!important}
+}
+</style>
+
+
+<style id="shopdrox-desktop-remove-empty-category-column-v1">
+@media(min-width:1121px){
+  /* Desktop: the old left category column is empty; use the header shortcut instead. */
+  .main-shell{
+    grid-template-columns:minmax(0,1fr) 245px!important;
+  }
+  .main-shell>aside.side-panel[aria-label="Каталог игр"]{
+    display:none!important;
+  }
+  .main-shell>.center-col{grid-column:1!important}
+  .main-shell>aside:last-child{grid-column:2!important}
+  #adm-header-btn+.sdx-header-catalog-btn{margin-left:7px!important}
 }
 </style>
