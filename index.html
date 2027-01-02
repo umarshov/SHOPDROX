@@ -10146,11 +10146,11 @@ function switchWalletMode(mode) {
 </style>
 
   <nav id="sdx-mobile-bottom-nav" aria-label="Быстрая навигация по ShopDrox">
-    <button type="button" class="sdx-mobile-nav-item is-active" onclick="switchTopSection('MAIN')"><span>⌂</span><small>Главная</small></button>
-    <button type="button" class="sdx-mobile-nav-item" onclick="document.getElementById('catalog-section')?.scrollIntoView({behavior:'smooth',block:'start'})"><span>▦</span><small>Каталог</small></button>
-    <button type="button" class="sdx-mobile-nav-item sdx-mobile-nav-primary" onclick="switchTopSection('WALLET')"><span>＋</span><small>Пополнить</small></button>
-    <button type="button" class="sdx-mobile-nav-item" onclick="switchTopSection('COMMUNITY')"><span>☏</span><small>Чаты</small></button>
-    <button type="button" class="sdx-mobile-nav-item" onclick="document.getElementById('sdx-account-trigger')?.click()"><span>♙</span><small>Профиль</small></button>
+    <button type="button" class="sdx-mobile-nav-item is-active" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('MAIN')"><span>⌂</span><small>Главная</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('ACCOUNTS')"><span>◈</span><small>Аккаунты</small></button>
+    <button type="button" class="sdx-mobile-nav-item sdx-mobile-nav-primary" aria-label="Турниры" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('TOURNAMENTS')"><span>🏆</span><small>Турниры</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('REVIEWS')"><span>☆</span><small>Отзывы</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');document.getElementById('sdx-account-trigger')?.click()"><span>♙</span><small>Профиль</small></button>
   </nav>
   <style id="shopdrox-mobile-premium-v2">
     #sdx-mobile-bottom-nav{display:none}
@@ -13109,5 +13109,25 @@ function switchWalletMode(mode) {
   }
 }
 </style>
+
+  <style id="shopdrox-mobile-navigation-order-v4">
+    @media(max-width:700px){
+      #sdx-mobile-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+      #sdx-mobile-bottom-nav .sdx-mobile-nav-item{min-height:54px!important}
+      #sdx-mobile-bottom-nav .sdx-mobile-nav-primary{
+        transform:translateY(-8px)!important;
+        min-height:62px!important;
+        border:1px solid rgba(196,181,253,.58)!important;
+        border-radius:17px!important;
+        background:linear-gradient(145deg,#9333ea,#6d28d9 62%,#4c1d95)!important;
+        box-shadow:0 7px 22px rgba(126,34,206,.42),inset 0 1px 0 rgba(255,255,255,.18)!important;
+        color:#fff!important;
+      }
+      #sdx-mobile-bottom-nav .sdx-mobile-nav-primary span,
+      #sdx-mobile-bottom-nav .sdx-mobile-nav-primary small{color:#fff!important}
+      #sdx-mobile-bottom-nav .sdx-mobile-nav-primary span{font-size:23px!important}
+      #sdx-mobile-bottom-nav .sdx-mobile-nav-item small{font-size:clamp(.53rem,2.4vw,.62rem)!important}
+    }
+  </style>
 </body>
 </html>
