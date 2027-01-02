@@ -3359,15 +3359,10 @@
 /* Только телефон: немного компактнее обложки, подписи товаров и категории. */
 @media(max-width:700px){
   #view-MAIN #games-grid{gap:8px!important}
-  #view-MAIN #games-grid .game-cover{
-    height:clamp(84px,24vw,104px)!important;
-    max-height:104px!important;
-    object-fit:cover!important;
-  }
   #view-MAIN #games-grid .game-tile,
   #view-MAIN #games-grid .game-card{min-width:0!important}
-  #view-MAIN #games-grid .game-tile *,
-  #view-MAIN #games-grid .game-card *{font-size: .94em!important}
+  #view-MAIN #games-grid .game-tile,
+  #view-MAIN #games-grid .game-card{font-size:.94em!important}
   #view-MAIN #games-grid .game-tile strong,
   #view-MAIN #games-grid .game-card strong{line-height:1.2!important}
   #view-MAIN .cat-item,
@@ -3381,9 +3376,6 @@
     min-height:30px!important;
   }
   #view-GAME #game-page-items-wrap .item-box{padding:6px!important;gap:4px!important}
-  #view-GAME #game-page-items-wrap .item-box>img{
-    height:39%!important;min-height:42px!important;max-height:68px!important
-  }
   #view-GAME #game-page-items-wrap .item-box>div:nth-child(2){
     font-size:.66rem!important;line-height:1.16!important
   }
@@ -3395,7 +3387,6 @@
   }
 }
 @media(max-width:380px){
-  #view-MAIN #games-grid .game-cover{height:82px!important}
   #view-MAIN .cat-item,#view-MAIN .category-item,#view-MAIN .game-category-item,
   #view-GAME #game-page-cats .tab-btn,
   .tabs-bar .tab-btn,.tab-list .tab-btn,.category-tabs .tab-btn{
