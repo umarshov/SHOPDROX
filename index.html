@@ -13084,3 +13084,11 @@ function switchWalletMode(mode) {
 }
 </style>
 
+
+
+<style id="shopdrox-main-only-top-navigation-v1">
+  /* Main section links belong only on the home screen, never inside a game or other section. */
+  body:not(:has(#view-MAIN.active)) #top-nav {
+    display: none !important;
+  }
+</style>
