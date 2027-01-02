@@ -3573,14 +3573,6 @@
         </button>
         <a class="nav-pill cooperation-link" href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer" aria-label="Сотрудничество — открыть бота ShopDrox">🤝 Сотрудничество</a>
         <button type="button" id="sdx-mobile-menu-toggle" aria-label="Открыть меню" aria-expanded="false" onclick="const n=document.getElementById('top-nav');const o=n.classList.toggle('sdx-mobile-menu-open');this.setAttribute('aria-expanded',String(o));this.setAttribute('aria-label',o?'Закрыть меню':'Открыть меню');this.textContent=o?'×':'☰';">☰</button>
-        <div class="sdx-notifications-wrap">
-          <button type="button" class="sdx-notification-bell" id="sdx-notification-bell" onclick="toggleSdxNotifications()" aria-label="Уведомления" aria-expanded="false">🔔<span id="sdx-notification-count" class="sdx-notification-count" hidden>0</span></button>
-          <section class="sdx-notification-panel" id="sdx-notification-panel" aria-label="Уведомления" hidden>
-            <div class="sdx-notification-head"><div><strong>Уведомления</strong><small id="sdx-notification-unread-label">Нет новых</small></div><button type="button" class="btn-ghost" onclick="markAllSdxNotificationsRead()">Прочитать все</button></div>
-            <div class="sdx-notification-filters"><button type="button" data-sdx-notification-filter="all" class="active" onclick="setSdxNotificationFilter('all')">Все</button><button type="button" data-sdx-notification-filter="unread" onclick="setSdxNotificationFilter('unread')">Непрочитанные</button></div>
-            <div id="sdx-notification-list" class="sdx-notification-list"><div class="sdx-notification-empty">Войдите, чтобы видеть уведомления.</div></div>
-          </section>
-        </div>
         <div class="sdx-account-wrap" id="sdx-account-wrap">
           <button type="button" class="google-chip" id="sdx-account-trigger" onclick="handleSdxAccountButtonClick(event)" aria-haspopup="true" aria-expanded="false">
             <img id="google-avatar-img" class="google-avatar-img" src="" alt="Аватар профиля" style="display:none;">
@@ -10156,9 +10148,8 @@ function switchWalletMode(mode) {
 
   <nav id="sdx-mobile-bottom-nav" aria-label="Быстрая навигация по ShopDrox">
     <button type="button" class="sdx-mobile-nav-item is-active" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('MAIN')"><span>⌂</span><small>Главная</small></button>
-    <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('ACCOUNTS')"><span>◈</span><small>Аккаунты</small></button>
-    <button type="button" class="sdx-mobile-nav-item" aria-label="Каталог" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');toggleCategoriesDrawer()"><span>▦</span><small>Каталог</small></button>
     <button type="button" class="sdx-mobile-nav-item sdx-mobile-nav-primary" aria-label="Турниры" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('TOURNAMENTS')"><span>🏆</span><small>Турнир</small></button>
+    <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('ACCOUNTS')"><span>◈</span><small>Аккаунты</small></button>
     <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');switchTopSection('REVIEWS')"><span>☆</span><small>Отзывы</small></button>
     <button type="button" class="sdx-mobile-nav-item" onclick="document.querySelectorAll('#sdx-mobile-bottom-nav .sdx-mobile-nav-item').forEach(b=>b.classList.remove('is-active'));this.classList.add('is-active');document.getElementById('sdx-account-trigger')?.click()"><span>♙</span><small>Профиль</small></button>
   </nav>
@@ -13206,30 +13197,35 @@ function switchWalletMode(mode) {
     @media(max-width:700px){.sdx-header-catalog-btn{display:none!important}}
   </style>
 
-<style id="shopdrox-navigation-final-override-v2">
-  /* Final mobile navigation rules: placed after legacy v4 styles that reset the grid to five columns. */
+
+
+<style id="shopdrox-navigation-final-v3">
+  /* Hide notification UI everywhere and keep the requested five-item mobile dock. */
+  .sdx-notifications-wrap,.sdx-notification-bell,.sdx-notification-panel,
+  #sdx-notification-bell,#sdx-notification-panel{display:none!important}
   #sdx-mobile-menu-toggle{display:none!important}
   @media(max-width:700px){
     #sdx-mobile-bottom-nav{
-      display:grid!important;
-      grid-template-columns:repeat(6,minmax(0,1fr))!important;
+      position:fixed!important;z-index:10020!important;
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
       left:7px!important;right:7px!important;
-      gap:2px!important;
+      bottom:calc(8px + env(safe-area-inset-bottom))!important;
+      gap:3px!important;
+      padding:7px 6px calc(7px + env(safe-area-inset-bottom))!important;
+      visibility:visible!important;opacity:1!important;transform:none!important;
     }
     #sdx-mobile-bottom-nav .sdx-mobile-nav-item{
-      min-width:0!important;
-      min-height:52px!important;
-      padding:5px 1px!important;
+      display:flex!important;min-width:0!important;min-height:54px!important;
+      padding:5px 1px!important;align-items:center!important;justify-content:center!important;
     }
     #sdx-mobile-bottom-nav .sdx-mobile-nav-item small{
-      display:block!important;
-      white-space:nowrap!important;
-      font-size:clamp(.48rem,2.05vw,.58rem)!important;
+      display:block!important;white-space:nowrap!important;
+      font-size:clamp(.52rem,2.35vw,.65rem)!important;
     }
     #sdx-mobile-bottom-nav .sdx-mobile-nav-primary{
-      transform:translateY(-6px)!important;
-      min-height:58px!important;
+      transform:translateY(-7px)!important;min-height:60px!important;
     }
+    body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
   }
 </style>
 </body>
