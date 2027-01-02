@@ -10410,6 +10410,32 @@ function switchWalletMode(mode) {
   #sdx-mobile-bottom-nav .sdx-mobile-nav-primary{transform:translateY(-5px)!important}
 }
 </style>
+
+<style id="shopdrox-navigation-final-fix-v1">
+  /* The hamburger menu is no longer part of the ShopDrox header. Keep the notification bell. */
+  #sdx-mobile-menu-toggle{display:none!important}
+  @media(max-width:700px){
+    #sdx-mobile-bottom-nav{
+      display:grid!important;
+      grid-template-columns:repeat(6,minmax(0,1fr))!important;
+      gap:2px!important;
+      left:7px!important;right:7px!important;
+      padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+    }
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-item{
+      min-width:0!important;min-height:52px!important;
+      padding:5px 1px!important;gap:2px!important;
+    }
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-item span{font-size:19px!important;line-height:1.05!important}
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-item small{
+      display:block!important;white-space:nowrap!important;
+      font-size:clamp(.48rem,2.05vw,.58rem)!important;line-height:1.1!important;
+    }
+    #sdx-mobile-bottom-nav .sdx-mobile-nav-primary{
+      transform:translateY(-6px)!important;min-height:58px!important;
+    }
+  }
+</style>
 </body></html>`);
       win.document.close();
     }
