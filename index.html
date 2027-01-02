@@ -12595,8 +12595,8 @@ function switchWalletMode(mode) {
   <section id="sdx-bot-panel" aria-label="Автоматическая поддержка ShopDrox" aria-live="polite">
     <header class="sdx-bot-head"><div><strong>💬 ShopDrox · Чат 24/7</strong><small>Автоответы доступны круглосуточно</small></div><button id="sdx-bot-close" type="button" aria-label="Закрыть">×</button></header>
     <div id="sdx-bot-messages"></div>
-    <div id="sdx-bot-quick"><button type="button" data-question="Как купить донат?">Как купить?</button><button type="button" data-question="Как оплатить заказ?">Оплата</button><button type="button" data-question="Где мой заказ?">Мой заказ</button> </div>
-    <a id="sdx-bot-human" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer">Написать оператору в чате</a>
+    <div id="sdx-bot-quick" aria-label="Быстрые вопросы"><button type="button" data-question="Как купить донат?">Покупка</button><button type="button" data-question="Как оплатить заказ?">Оплата</button><button type="button" data-question="Где мой заказ?">Заказ</button></div>
+    <a id="sdx-bot-human" href="https://t.me/protocol_x7" target="_blank" rel="noopener noreferrer" aria-label="Написать оператору в чате">Оператор</a>
     <form id="sdx-bot-form"><input id="sdx-bot-input" maxlength="500" autocomplete="off" placeholder="Напишите свой вопрос..." aria-label="Ваш вопрос"><button type="submit">➤</button></form>
   </section>
   <script id="shopdrox-24h-bot">
@@ -13410,4 +13410,12 @@ function switchWalletMode(mode) {
 <style id="shopdrox-footer-chat-247-v1">
 .sdx-footer-socials .sdx-footer-chat-247{border-color:rgba(196,181,253,.55)!important;color:#fff!important;font-weight:800!important;background:linear-gradient(135deg,rgba(124,58,237,.32),rgba(76,29,149,.28))!important;}
 .sdx-footer-socials .sdx-footer-chat-247:hover{border-color:rgba(221,214,254,.9)!important;background:linear-gradient(135deg,rgba(139,92,246,.48),rgba(76,29,149,.42))!important;}
+</style>
+<style id="shopdrox-chat-compact-v1">
+/* Компактные быстрые разделы чата: короткие подписи, удобная область нажатия. */
+#sdx-bot-quick{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:0 10px 8px!important;}
+#sdx-bot-quick button{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:40px!important;padding:6px 4px!important;border-radius:11px!important;font-size:11px!important;line-height:1.15!important;font-weight:750!important;white-space:nowrap!important;}
+#sdx-bot-human{display:flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;margin:0 10px 8px!important;padding:6px 10px!important;border-radius:11px!important;font-size:11px!important;line-height:1.2!important;}
+@media(max-width:700px){#sdx-bot-quick{gap:6px!important;padding:0 9px 7px!important}#sdx-bot-quick button{min-height:40px!important;font-size:10.5px!important;padding:6px 3px!important}#sdx-bot-human{min-height:40px!important;margin:0 9px 7px!important;font-size:11px!important}}
+@media(max-width:360px){#sdx-bot-quick{gap:5px!important}#sdx-bot-quick button{font-size:10px!important}}
 </style>
