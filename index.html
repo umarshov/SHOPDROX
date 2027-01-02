@@ -12526,13 +12526,27 @@ function switchWalletMode(mode) {
 
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Firebase's module script has finished before DOMContentLoaded. Publish its handles
-      // before loading the marketplace module, which depends on this bridge.
-      const MARKET_FIREBASE = window.__SDX_FIREBASE__;
-      if (!MARKET_FIREBASE) {
-        console.error('ShopDrox Firebase initialization did not complete; marketplace was not loaded.');
-      } else {
-        const { db, ref, set, get, onValue, remove, runTransaction, auth, storage, storageRef, uploadBytes, getDownloadURL, compressImage, onAuthStateChanged } = MARKET_FIREBASE;
+      // Wait for the Firebase module bridge instead of assuming it is ready at DOMContentLoaded.
+      let marketplaceStarted = false;
+      let attempts = 0;
+      const marketplaceRoot = document.getElementById('sdx-marketplace-root');
+      const showMarketplaceLoadError = (message) => {
+        if (marketplaceRoot && !marketplaceStarted) {
+          marketplaceRoot.innerHTML = '<div role="alert" style="padding:14px;border:1px solid rgba(248,113,113,.35);border-radius:12px;color:#fecaca;background:rgba(127,29,29,.14)">Не удалось загрузить раздел продажи аккаунтов. Обновите страницу. <small style="display:block;margin-top:6px;opacity:.8">'+String(message || 'Проверьте соединение') .replace(/[&<>]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))+'</small></div>';
+        }
+      };
+      const startMarketplace = () => {
+        if (marketplaceStarted) return;
+        const MARKET_FIREBASE = window.__SDX_FIREBASE__;
+        if (!MARKET_FIREBASE) {
+          attempts += 1;
+          if (attempts < 120) { window.setTimeout(startMarketplace, 100); return; }
+          console.error('ShopDrox Firebase bridge did not become ready; marketplace startup timed out.');
+          showMarketplaceLoadError('Не удалось подключить Firebase.');
+          return;
+        }
+        marketplaceStarted = true;
+        const { db, ref, set, get, onValue, remove, runTransaction, auth, compressImage, onAuthStateChanged } = MARKET_FIREBASE;
         window.__SDX_MARKET_API__ = {
           db, ref, set, get, onValue, remove, runTransaction, auth, compressImage,
           getState: () => state,
@@ -12548,9 +12562,14 @@ function switchWalletMode(mode) {
         };
         const marketplaceModule = document.createElement('script');
         marketplaceModule.type = 'module';
-        marketplaceModule.src = './account-marketplace.js';
+        marketplaceModule.src = './account-marketplace.js?v=marketplace-fix-20270102';
+        marketplaceModule.onerror = () => {
+          console.error('ShopDrox marketplace module failed to load.');
+          showMarketplaceLoadError('Не удалось загрузить файл раздела.');
+        };
         document.body.appendChild(marketplaceModule);
-      }
+      };
+      startMarketplace();
       // Do not replay the old full-screen intro on page load.
       initKeyboardAccessibility();
 
