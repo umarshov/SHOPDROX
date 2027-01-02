@@ -12906,7 +12906,9 @@ function switchWalletMode(mode) {
   #bg-ambient-layer { opacity:.12!important; }
   #snow-layer { opacity:.18!important; }
   header {
-    position:relative!important;
+    position:sticky!important;
+    top:0!important;
+    z-index:10030!important;
     background:linear-gradient(110deg,#2454e8,#287fe9 65%,#38a4f4)!important;
     border:0!important;box-shadow:0 8px 24px rgba(22,67,170,.2)!important;
   }
@@ -12976,6 +12978,7 @@ function switchWalletMode(mode) {
   #view-MAIN #games-grid .game-tile-sub { color:#64748b!important;font-size:.6rem!important; }
   #sdx-mobile-bottom-nav {
     position:fixed!important;z-index:10020!important;left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    visibility:visible!important;opacity:1!important;transform:none!important;
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:7px!important;
     border:1px solid rgba(255,255,255,.8)!important;border-radius:28px!important;
     background:rgba(239,246,255,.9)!important;backdrop-filter:blur(20px)!important;
