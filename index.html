@@ -3606,6 +3606,9 @@
             <button type="button" class="sdx-account-logout" onclick="closeSdxAccountMenu();logoutGoogleProfile()"><span>↪</span><span>Выйти из аккаунта</span></button>
           </section>
         </div>
+        <button type="button" class="nav-pill sdx-header-catalog-btn" id="sdx-header-catalog-btn" onclick="toggleCategoriesDrawer()" aria-label="Открыть каталог разделов">
+          <span aria-hidden="true">▦</span> Каталог
+        </button>
         <button type="button" class="btn-ghost" id="adm-header-btn" onclick="openAdminSiteModal()" style="display:none;">
           <span class="ico" id="adm-btn-ico"></span> Админ
         </button>
@@ -3652,6 +3655,12 @@
       <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REFERRALS')"><span>🎁</span> Рефералы</button>
       <a href="https://t.me/ShopdroxPartnerBot" target="_blank" rel="noopener noreferrer"><span>🤝</span> Сотрудничество</a>
     </nav>
+    <div class="sdx-games-drawer-section-title">КАТАЛОГ РАЗДЕЛОВ</div>
+    <div class="sdx-drawer-nav sdx-drawer-catalog-shortcuts">
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('COMMUNITY')"><span>🖼️</span> Аватарки</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('DONATORS')"><span>🏆</span> Топ донатеры</button>
+      <button type="button" onclick="closeCategoriesDrawer();switchTopSection('REFERRALS')"><span>🎁</span> Реферальная ссылка</button>
+    </div>
     <div class="sdx-games-drawer-section-title">ИГРЫ</div><div class="sdx-drawer-game-list" id="sdx-game-drawer-list"></div>
   </aside>
   <style id="shopdrox-fullscreen-games-drawer-and-promo-v2">
@@ -13138,6 +13147,14 @@ function switchWalletMode(mode) {
       #sdx-mobile-bottom-nav .sdx-mobile-nav-primary span{font-size:23px!important}
       #sdx-mobile-bottom-nav .sdx-mobile-nav-item small{font-size:clamp(.53rem,2.4vw,.62rem)!important}
     }
+  </style>
+
+  <style id="shopdrox-header-catalog-shortcut-v1">
+    .sdx-header-catalog-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;white-space:nowrap;min-height:40px;padding:.55rem .8rem!important;border:1px solid rgba(192,132,252,.32)!important;border-radius:12px!important;background:linear-gradient(145deg,rgba(76,29,149,.32),rgba(30,20,50,.72))!important;color:#e9d5ff!important;font-weight:850!important}
+    .sdx-header-catalog-btn:hover{border-color:#c084fc!important;background:rgba(126,34,206,.3)!important}
+    .sdx-drawer-catalog-shortcuts{margin-bottom:4px}
+    .sdx-drawer-catalog-shortcuts button{min-height:58px!important}
+    @media(max-width:700px){.sdx-header-catalog-btn{display:none!important}}
   </style>
 </body>
 </html>
