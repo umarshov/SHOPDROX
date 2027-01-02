@@ -12912,5 +12912,71 @@ function switchWalletMode(mode) {
   #view-MAIN #games-grid .game-cover { height:103px!important; }
 }
 </style>
+
+<style id="shopdrox-mobile-ad-first-v5">
+@media(max-width:700px){
+  /* Keep the existing brand mark visible in the compact mobile header. */
+  .brand-crown{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    flex:0 0 43px!important;width:43px!important;height:43px!important;
+    overflow:visible!important;background:linear-gradient(145deg,#7c3aed,#2563eb)!important;
+    border:1px solid rgba(255,255,255,.58)!important;border-radius:14px!important;
+    box-shadow:0 0 0 3px rgba(255,255,255,.08),0 5px 18px rgba(76,29,149,.35)!important;
+    color:#fff!important;font-size:0!important;
+  }
+  .brand-crown:before{
+    content:"S"!important;display:block!important;font-family:Arial,sans-serif!important;
+    font-size:27px!important;font-weight:900!important;line-height:1!important;
+    color:#fff!important;text-shadow:0 2px 8px rgba(20,20,80,.3)!important;
+  }
+  .brand-crown:after{
+    content:"♛"!important;position:absolute!important;top:-8px!important;left:3px!important;
+    font-size:13px!important;color:#facc15!important;line-height:1!important;
+    text-shadow:0 1px 5px rgba(0,0,0,.35)!important;
+  }
+  .brand-crown{position:relative!important}
+  #view-MAIN .sdx-reference-hero{display:flex!important;flex-direction:column!important;gap:10px!important;padding:7px 0 2px!important}
+  #view-MAIN .sdx-reference-copy{display:contents!important}
+  #view-MAIN .sdx-reference-eyebrow,
+  #view-MAIN .sdx-reference-copy h1,
+  #view-MAIN .sdx-reference-copy p,
+  #view-MAIN .sdx-reference-stats,
+  #view-MAIN .sdx-reference-promo-kicker,
+  #view-MAIN .sdx-reference-promo-note{display:none!important}
+  #view-MAIN .sdx-reference-search{
+    display:flex!important;order:0!important;width:100%!important;max-width:none!important;
+    margin:0 0 2px!important;
+  }
+  #view-MAIN .sdx-reference-promo{display:contents!important}
+  #view-MAIN #ad-carousel-box{
+    order:1!important;width:100%!important;min-height:205px!important;
+    margin:0!important;padding:9px!important;border-radius:20px!important;
+  }
+  #view-MAIN #ad-media-stage .promo-banner-feature,
+  #view-MAIN #ad-media-stage .promo-banner-center{min-height:185px!important}
+  #view-MAIN #sdx-review-ticker{
+    order:2!important;display:block!important;width:100%!important;
+    margin:0!important;padding:9px 0!important;border-radius:15px!important;
+  }
+  #view-MAIN #catalog-section{order:3!important;margin-top:0!important}
+}
+</style>
+<script id="shopdrox-mobile-review-placement-v5">
+(function(){
+  function placeMobileReviewTicker(){
+    if(!window.matchMedia || !window.matchMedia('(max-width:700px)').matches) return;
+    var ticker=document.getElementById('sdx-review-ticker');
+    var ad=document.getElementById('ad-carousel-box');
+    if(ticker && ad && ad.parentNode && ticker.parentNode!==ad.parentNode){
+      ad.insertAdjacentElement('afterend',ticker);
+    } else if(ticker && ad && ticker.previousElementSibling!==ad){
+      ad.insertAdjacentElement('afterend',ticker);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeMobileReviewTicker,{once:true});
+  else placeMobileReviewTicker();
+  window.addEventListener('resize',placeMobileReviewTicker,{passive:true});
+})();
+</script>
 </body>
 </html>
