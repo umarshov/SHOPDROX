@@ -13181,3 +13181,13 @@ function switchWalletMode(mode) {
     #sdx-account-menu>button>span:first-child{width:23px!important;flex:0 0 23px!important;text-align:center!important}
   }
 </style>
+
+
+<style id="shopdrox-hide-home-header-extras-v1">
+  /* Keep section navigation, Cooperation and account/login controls on the home page only. */
+  body:not(:has(#view-MAIN.active)) #top-nav,
+  body:not(:has(#view-MAIN.active)) .header-right .cooperation-link,
+  body:not(:has(#view-MAIN.active)) .header-right #sdx-account-wrap {
+    display:none!important;
+  }
+</style>
