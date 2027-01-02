@@ -848,5 +848,14 @@ function start(){
   if(stopInbox)stopInbox();
   render();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+function showMarketplaceStartupError(error){
+  console.error('ShopDrox marketplace startup failed:',error);
+  const root=$('sdx-marketplace-root');
+  if(root)root.innerHTML='<div role="alert" style="padding:14px;border:1px solid rgba(248,113,113,.35);border-radius:12px;color:#fecaca;background:rgba(127,29,29,.14)">Не удалось открыть раздел продажи аккаунтов. Обновите страницу и попробуйте ещё раз.</div>';
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',()=>{try{start();}catch(error){showMarketplaceStartupError(error);}},{once:true});
+}else{
+  try{start();}catch(error){showMarketplaceStartupError(error);}
+}
 
